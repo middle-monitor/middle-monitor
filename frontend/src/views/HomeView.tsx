@@ -33,6 +33,7 @@ import {
 import type { IconType } from 'react-icons';
 import { useAuth } from '../contexts/AuthContext';
 import { SiteHeader } from '../components/SiteHeader';
+import { ProductHuntBanner } from '../components/ProductHuntBanner';
 import { isDemoMode } from '../demo/demoMode';
 import { useDocumentMeta } from '../seo/useDocumentMeta';
 import './HomeView.css';
@@ -156,6 +157,8 @@ export default function HomeView() {
       <div className='mm-bg-grid' />
       <div className='mm-bg-glow mm-glow-purple' />
       <div className='mm-bg-glow mm-glow-cyan' />
+
+      <ProductHuntBanner />
 
       {/* Navigation */}
       <SiteHeader active='home' />
