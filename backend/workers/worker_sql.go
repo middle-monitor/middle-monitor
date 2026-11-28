@@ -1,16 +1,23 @@
 package workers
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"strings"
 	"sync"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 	"middle-monitor/backend/services"
+
+	"github.com/go-sql-driver/mysql"
+	"github.com/lib/pq"
 )
 
 var (
@@ -60,7 +67,7 @@ func getSQLConnectionPool(driver, dsn string) (*sql.DB, error) {
 	}
 
 	// Configure connection pool for optimal performance
-	pool, err := sql.Open(driver, dsn)
+	pool, err := openGuardedSQL(driver, dsn)
 	if err != nil {
 		return nil, err
 	}
@@ -79,6 +86,43 @@ func getSQLConnectionPool(driver, dsn string) (*sql.DB, error) {
 
 	sqlConnectionPools[dsn] = pool
 	return pool, nil
+}
+
+// pqGuardedDialer routes lib/pq connections through the private-network guard.
+type pqGuardedDialer struct{}
+
+func (pqGuardedDialer) Dial(network, address string) (net.Conn, error) {
+	return netguard.Dialer(0).Dial(network, address)
+}
+
+func (pqGuardedDialer) DialTimeout(network, address string, timeout time.Duration) (net.Conn, error) {
+	return netguard.Dialer(timeout).Dial(network, address)
+}
+
+func (pqGuardedDialer) DialContext(ctx context.Context, network, address string) (net.Conn, error) {
+	return netguard.Dialer(0).DialContext(ctx, network, address)
+}
+
+// openGuardedSQL opens a pool whose connections go through the private-network guard.
+func openGuardedSQL(driver, dsn string) (*sql.DB, error) {
+	if driver == "mysql" {
+		cfg, err := mysql.ParseDSN(dsn)
+		if err != nil {
+			return nil, err
+		}
+		cfg.DialFunc = netguard.Dialer(cfg.Timeout).DialContext
+		connector, err := mysql.NewConnector(cfg)
+		if err != nil {
+			return nil, err
+		}
+		return sql.OpenDB(connector), nil
+	}
+	connector, err := pq.NewConnector(dsn)
+	if err != nil {
+		return nil, err
+	}
+	connector.Dialer(pqGuardedDialer{})
+	return sql.OpenDB(connector), nil
 }
 
 func executeSQLService(db *sql.DB, service models.Service) models.ServiceResult {
@@ -168,6 +212,9 @@ func executeSQLService(db *sql.DB, service models.Service) models.ServiceResult 
 	if err != nil {
 		result.Status = "failure"
 		msg := fmt.Sprintf("Failed to get database connection pool: %v", err)
+		if errors.Is(err, netguard.ErrPrivateTarget) {
+			msg = privateTargetMessage("Database")
+		}
 		result.Message = &msg
 		slog.Error("sql check: failed to get connection pool", "error", err)
 		return result

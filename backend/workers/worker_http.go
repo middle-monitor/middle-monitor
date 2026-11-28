@@ -3,10 +3,10 @@ package workers
 import (
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
-	"net"
 	"net/http"
 	"net/http/httptrace"
 	"strconv"
@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 	"middle-monitor/backend/services"
 )
@@ -26,10 +27,7 @@ var (
 // getSharedHTTPTransport returns a shared HTTP transport for connection reuse
 func getSharedHTTPTransport() *http.Transport {
 	httpTransportOnce.Do(func() {
-		dialer := &net.Dialer{
-			Timeout:   5 * time.Second,
-			KeepAlive: 30 * time.Second,
-		}
+		dialer := netguard.Dialer(5 * time.Second)
 
 		sharedHTTPTransport = &http.Transport{
 			DialContext: dialer.DialContext,
@@ -410,6 +408,9 @@ func executeHTTPService(service models.Service) models.ServiceResult {
 		latency := float64(elapsed.Milliseconds())
 		result.Status = "failure"
 		msg := fmt.Sprintf("HTTP error: %v", err)
+		if errors.Is(err, netguard.ErrPrivateTarget) {
+			msg = privateTargetMessage("HTTP")
+		}
 		result.Message = &msg
 		result.Latency = &latency
 		result.Metadata = phases.metadata(elapsed)

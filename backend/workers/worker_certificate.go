@@ -3,11 +3,12 @@ package workers
 import (
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"net"
 	"strings"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 )
 
@@ -35,7 +36,7 @@ func executeCertificateService(service models.Service) models.ServiceResult {
 	// check interval, which starves the retries meant to absorb a single flap.
 	// The dialer timeout covers the TLS handshake too, and is split across the
 	// resolved addresses, so a dead anycast IP falls through to the next one.
-	dialer := &net.Dialer{Timeout: 5 * time.Second}
+	dialer := netguard.Dialer(5 * time.Second)
 
 	// Check certificate validity
 	conn, err := tls.DialWithDialer(dialer, "tcp", address, &tls.Config{
@@ -44,6 +45,9 @@ func executeCertificateService(service models.Service) models.ServiceResult {
 	if err != nil {
 		result.Status = "failure"
 		msg := fmt.Sprintf("Certificate check error: %v", err)
+		if errors.Is(err, netguard.ErrPrivateTarget) {
+			msg = privateTargetMessage("Certificate")
+		}
 		result.Message = &msg
 		return result
 	}

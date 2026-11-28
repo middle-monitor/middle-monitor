@@ -2,6 +2,7 @@ package workers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os/exec"
 	"regexp"
@@ -10,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 )
 
@@ -51,6 +53,17 @@ func executePingService(service models.Service) models.ServiceResult {
 	// outer deadline a slow resolver hangs the check past the retry window.
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+
+	host, err := netguard.ResolveTarget(ctx, host)
+	if err != nil {
+		result.Status = "failure"
+		msg := fmt.Sprintf("Ping failed: %v", err)
+		if errors.Is(err, netguard.ErrPrivateTarget) {
+			msg = privateTargetMessage("Ping")
+		}
+		result.Message = &msg
+		return result
+	}
 
 	// -W is milliseconds on darwin/windows, seconds on linux.
 	var cmd *exec.Cmd

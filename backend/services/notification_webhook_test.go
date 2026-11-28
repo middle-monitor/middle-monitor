@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 )
 
@@ -428,5 +430,32 @@ func TestAcknowledgementsStayOnWebhookChannels(t *testing.T) {
 		if !channelWantsEvent(email, event) {
 			t.Fatalf("email lost %s", event)
 		}
+	}
+}
+
+// Alert webhooks run on the hosted platform with the user's URL: with the guard
+// on, an internal URL is never called and the delivery log keeps no address.
+func TestWebhookRefusesPrivateTargetWhenAsked(t *testing.T) {
+	server, got := receiver(t)
+	t.Setenv("BLOCK_PRIVATE_TARGETS", "true")
+
+	attempt := postWebhook(webhookSettings{URL: server.URL}, []byte(`{}`))
+	if !errors.Is(attempt.Err, netguard.ErrPrivateTarget) {
+		t.Fatalf("internal webhook not refused: %v", attempt.Err)
+	}
+	if strings.Contains(attempt.Err.Error(), "127.0.0.1") {
+		t.Fatalf("delivery error leaks the address: %v", attempt.Err)
+	}
+	if len(got()) != 0 {
+		t.Fatal("the internal receiver was called")
+	}
+}
+
+// Org SMTP hosts are user input too.
+func TestOrgSMTPRefusesPrivateHostWhenAsked(t *testing.T) {
+	t.Setenv("BLOCK_PRIVATE_TARGETS", "true")
+	err := checkOrgSMTPHost(&SMTPSettings{Host: "127.0.0.1", Port: "25"})
+	if !errors.Is(err, netguard.ErrPrivateTarget) {
+		t.Fatalf("private SMTP host accepted: %v", err)
 	}
 }
