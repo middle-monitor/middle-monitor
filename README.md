@@ -16,6 +16,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.producthunt.com/posts/middle-monitor-2?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-middle-monitor-2" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1334906&theme=dark" alt="Middle Monitor on Product Hunt" width="250" height="54" /></a>
+</p>
+
+<p align="center">
   <a href="https://middlemonitor.io/demo"><b>Live demo</b></a> (no sign-up) ·
   <a href="https://middlemonitor.io/docs">Docs</a> ·
   <a href="#self-hosting">Self-hosting</a> ·

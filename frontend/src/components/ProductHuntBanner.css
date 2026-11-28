@@ -1,0 +1,70 @@
+.ph-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 101;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2.75rem;
+  background: linear-gradient(90deg, var(--mm-brand-purple), var(--mm-brand-cyan));
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+/* The home header is fixed at top: 0, so it moves down under the banner. */
+.mm-home .ph-banner ~ .site-header {
+  top: 2.25rem;
+}
+
+.ph-banner-link {
+  display: inline-flex;
+  min-width: 0;
+  white-space: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.ph-banner-link span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ph-banner-icon {
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+.ph-banner-cta {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.ph-banner-close {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  padding: 0.25rem;
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .ph-banner {
+    padding: 0 2.5rem 0 0.75rem;
+    justify-content: flex-start;
+    font-size: 0.8rem;
+  }
+}
