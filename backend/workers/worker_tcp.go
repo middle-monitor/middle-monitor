@@ -1,11 +1,12 @@
 package workers
 
 import (
+	"errors"
 	"fmt"
-	"net"
 	"strings"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 )
 
@@ -21,11 +22,14 @@ func executeTCPService(service models.Service) models.ServiceResult {
 	target := strings.TrimSpace(service.Host)
 
 	start := time.Now()
-	conn, err := net.DialTimeout("tcp", target, tcpDialTimeout)
+	conn, err := netguard.Dialer(tcpDialTimeout).Dial("tcp", target)
 	latency := elapsedMs(start)
 	if err != nil {
 		result.Status = "failure"
 		msg := fmt.Sprintf("TCP connection to %s failed: %v", target, err)
+		if errors.Is(err, netguard.ErrPrivateTarget) {
+			msg = privateTargetMessage("TCP")
+		}
 		result.Message = &msg
 		return result
 	}
@@ -33,6 +37,12 @@ func executeTCPService(service models.Service) models.ServiceResult {
 
 	applyLatencyThresholds(&result, service, "TCP connect", latency, fmt.Sprintf("TCP port open on %s", target))
 	return result
+}
+
+// privateTargetMessage leaves out the resolved address: it would reveal the
+// instance's internal network to the check owner.
+func privateTargetMessage(label string) string {
+	return label + " target resolves to a private network address, which this instance does not monitor"
 }
 
 // elapsedMs keeps sub-millisecond precision: a connect on a LAN would read 0ms otherwise.

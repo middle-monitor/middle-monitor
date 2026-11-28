@@ -2,6 +2,7 @@ package services
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"html"
@@ -14,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 )
 
@@ -463,6 +465,9 @@ func sendEmail(channel models.NotificationChannel, title, message string) error 
 		return ErrOrgSMTPMissing
 	}
 	if cfg, ok := OrgSMTPProvider(channel.OrganizationID); ok && cfg.Usable() {
+		if err := checkOrgSMTPHost(cfg); err != nil {
+			return err
+		}
 		return sendSMTPWith(cfg.Host, cfg.Port, cfg.User, cfg.Pass, cfg.From, targets, title, alertEmailHTML(title, message))
 	}
 
@@ -494,6 +499,17 @@ func memberTargets(targets []string, members map[string]bool) []string {
 	return allowed
 }
 
+// checkOrgSMTPHost validates the name only: net/smtp takes no dialer, and the
+// name must stay as is for STARTTLS certificate verification.
+func checkOrgSMTPHost(cfg *SMTPSettings) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := netguard.ResolveTarget(ctx, cfg.Host); err != nil {
+		return fmt.Errorf("%w: %w", ErrSMTPSend, err)
+	}
+	return nil
+}
+
 // SendOrgTestEmail sends a test email to `to` using the organization's own SMTP
 // configuration. Used by the settings UI to validate the SMTP setup.
 func SendOrgTestEmail(orgID int64, to string) error {
@@ -503,6 +519,9 @@ func SendOrgTestEmail(orgID int64, to string) error {
 	cfg, ok := OrgSMTPProvider(orgID)
 	if !ok || !cfg.Usable() {
 		return ErrOrgSMTPUnusable
+	}
+	if err := checkOrgSMTPHost(cfg); err != nil {
+		return err
 	}
 	title := "Middle Monitor — SMTP test"
 	body := alertEmailHTML(title, "Your SMTP configuration works. Email alerts will be delivered through this server.")

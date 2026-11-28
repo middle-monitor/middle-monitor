@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -15,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 )
 
@@ -173,8 +175,11 @@ func postWebhook(settings webhookSettings, body []byte) webhookAttempt {
 	}
 	signWebhook(req, settings.Secret, body, time.Now().UTC())
 
-	client := &http.Client{Timeout: webhookTimeout}
-	resp, err := client.Do(req)
+	resp, err := netguard.HTTPClient(webhookTimeout).Do(req)
+	if errors.Is(err, netguard.ErrPrivateTarget) {
+		// The delivery log is shown to the org: keep the resolved address out of it.
+		return webhookAttempt{Err: netguard.ErrPrivateTarget}
+	}
 	if err != nil {
 		return webhookAttempt{Err: err}
 	}

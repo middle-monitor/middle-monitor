@@ -2,10 +2,12 @@ package workers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
+	"middle-monitor/backend/internal/netguard"
 	"middle-monitor/backend/models"
 
 	"github.com/gosnmp/gosnmp"
@@ -88,12 +90,16 @@ func executeSNMPService(service models.Service) models.ServiceResult {
 		Version:   gosnmp.Version2c,
 		Timeout:   5 * time.Second,
 		Retries:   1,
+		Control:   netguard.Control,
 	}
 
 	start := time.Now()
 	if err := g.Connect(); err != nil {
 		result.Status = "failure"
 		msg := fmt.Sprintf("SNMP connect failed: %v", err)
+		if errors.Is(err, netguard.ErrPrivateTarget) {
+			msg = privateTargetMessage("SNMP")
+		}
 		result.Message = &msg
 		return result
 	}
