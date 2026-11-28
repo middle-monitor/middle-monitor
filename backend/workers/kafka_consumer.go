@@ -156,21 +156,43 @@ func consumeTopic(brokers, topic, groupID string, handler func(kafka.Message)) {
 
 	slog.Info("kafka consumer listening", "topic", topic)
 
+	consumeLoop(context.Background(), r, topic, handler)
+
+	if err := r.Close(); err != nil {
+		slog.Error("kafka consumer close failed", "topic", topic, "error", err)
+	}
+}
+
+type messageReader interface {
+	FetchMessage(ctx context.Context) (kafka.Message, error)
+	CommitMessages(ctx context.Context, msgs ...kafka.Message) error
+}
+
+var fetchRetryDelay = 5 * time.Second
+
+// consumeLoop only returns when ctx ends. The reader rejoins the group by itself
+// after a broker hiccup; leaving on the first fetch error stopped ingestion for
+// days on 2026-11-22 while the worker kept running.
+func consumeLoop(ctx context.Context, r messageReader, topic string, handler func(kafka.Message)) {
 	for {
-		m, err := r.FetchMessage(context.Background())
+		m, err := r.FetchMessage(ctx)
 		if err != nil {
-			slog.Error("kafka consumer stopped", "topic", topic, "error", err)
-			break
+			if ctx.Err() != nil {
+				return
+			}
+			slog.Warn("kafka fetch failed, retrying", "topic", topic, "error", err)
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(fetchRetryDelay):
+			}
+			continue
 		}
 
 		handler(m)
 
-		if err := r.CommitMessages(context.Background(), m); err != nil {
+		if err := r.CommitMessages(ctx, m); err != nil {
 			slog.Error("kafka consumer commit failed", "topic", topic, "error", err)
 		}
-	}
-
-	if err := r.Close(); err != nil {
-		slog.Error("kafka consumer close failed", "topic", topic, "error", err)
 	}
 }
