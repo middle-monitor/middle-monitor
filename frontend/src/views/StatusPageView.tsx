@@ -13,6 +13,7 @@ import type { IconType } from 'react-icons';
 import { statusApi } from '../api';
 import type { StatusDay, StatusIncident, StatusLevel, StatusPage } from '../api';
 import { SiteHeader } from '../components/SiteHeader';
+import { DEMO_ORG_SLUG, isDemoMode } from '../demo/demoMode';
 import { useDocumentMeta } from '../seo/useDocumentMeta';
 import './StatusPageView.css';
 
@@ -117,7 +118,17 @@ function InstanceStatusPage() {
 // Middle Monitor site navigation, and a discreet credit at the bottom.
 function OrgStatusPage({ slug }: { slug: string }) {
   const { t } = useTranslation();
-  const load = useCallback(() => statusApi.getOrg(slug), [slug]);
+  // The demo org exists only in this tab: its page is generated, never fetched.
+  // Imported lazily so real status pages do not ship the demo generators.
+  const load = useCallback(
+    () =>
+      isDemoMode() && slug === DEMO_ORG_SLUG
+        ? import('../demo/demoApi').then(
+            (m) => ({ data: m.demoStatusPage() }) as AxiosResponse<StatusPage>,
+          )
+        : statusApi.getOrg(slug),
+    [slug],
+  );
   const onLoad = useCallback(
     (page: StatusPage) => {
       document.title = t('status.org_title', { name: page.name });

@@ -12,6 +12,7 @@ import { useOrgApi, useOrgQueryScope } from '../hooks/useOrgApi';
 import { useAuth } from '../contexts/AuthContext';
 import { Skeleton } from '../components/Skeleton';
 import { apiErrorMessage } from '../utils/apiError';
+import { isDemoMode } from '../demo/demoMode';
 
 function StatusPageSettingsView() {
   const { t } = useTranslation();
@@ -92,7 +93,8 @@ function StatusPageSettingsView() {
               <HiOutlineClipboardDocument />
               {copied ? t('common.copied') : t('status_page_settings.copy')}
             </button>
-            <a href={url} target='_blank' rel='noopener noreferrer' className='btn btn-secondary' style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
+            {/* A new tab would start without the tab-scoped demo flag and ask the real API. */}
+            <a href={url} target={isDemoMode() ? undefined : '_blank'} rel='noopener noreferrer' className='btn btn-secondary' style={{ display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
               <HiOutlineArrowTopRightOnSquare />
               {t('status_page_settings.open')}
             </a>
