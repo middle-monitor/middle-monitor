@@ -30,7 +30,7 @@ describe('demoStatusPage', () => {
 
     for (const component of page.components) {
       expect(component.days).toHaveLength(page.window_days);
-      expect(component.days.at(-1)!.date).toBe(today);
+      expect(component.days[component.days.length - 1].date).toBe(today);
     }
   });
 });
