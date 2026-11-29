@@ -24,6 +24,10 @@ import {
   type Service,
   type ServiceResult,
   type ServiceWithResults,
+  type StatusComponent,
+  type StatusIncident,
+  type StatusLevel,
+  type StatusPage,
   type SystemMetric,
   type TimeSeriesPoint,
   type TraceSpan,
@@ -1450,6 +1454,114 @@ function demoMaintenance(): MaintenanceWindow[] {
   ];
 }
 
+// ---------------------------------------------------------------------------
+// Public status page (/status/demo)
+// ---------------------------------------------------------------------------
+
+// The storefront-facing checks are the ones NovaShop publishes.
+const PUBLIC_CHECK_IDS = [5, 6];
+// Pro retention, the window the backend gives this plan.
+const STATUS_WINDOW_DAYS = 30;
+const DAY = 24 * HOUR;
+// Same rule as the backend: a day turns red past 5% failed samples.
+const DAY_OUTAGE_RATIO = 0.05;
+
+// Bars and uptime are counted from the results the Services view shows, so
+// the public page cannot tell a different story than the dashboard.
+function demoStatusComponent(check: CheckDef, startMs: number, now: number): StatusComponent {
+  const step = check.interval * 1000;
+  const counts = new Map<string, { failures: number; total: number }>();
+  let latest: ServiceResult | undefined;
+  for (let end = Math.floor(now / step) * step; end >= startMs; end -= MAX_CHECK_RESULTS * step) {
+    const results = genCheckResults(check, startMs, end);
+    latest ??= results[0];
+    for (const r of results) {
+      const day = r.timestamp.slice(0, 10);
+      const c = counts.get(day) ?? { failures: 0, total: 0 };
+      c.total += 1;
+      if (r.status === 'failure') c.failures += 1;
+      counts.set(day, c);
+    }
+  }
+
+  let ok = 0;
+  let total = 0;
+  const days = [];
+  for (let d = startMs; d <= now; d += DAY) {
+    const date = iso(d).slice(0, 10);
+    const c = counts.get(date);
+    if (!c) {
+      days.push({ date, status: 'unknown' as StatusLevel });
+      continue;
+    }
+    const status: StatusLevel =
+      c.failures / c.total >= DAY_OUTAGE_RATIO ? 'outage' : c.failures > 0 ? 'degraded' : 'operational';
+    const downtime = Math.ceil((c.failures * check.interval) / 60);
+    days.push(downtime > 0 ? { date, status, downtime_minutes: downtime } : { date, status });
+    ok += c.total - c.failures;
+    total += c.total;
+  }
+
+  return {
+    name: check.name,
+    status: latest?.status === 'failure' ? 'outage' : latest ? 'operational' : 'unknown',
+    uptime: total ? (ok / total) * 100 : 0,
+    days,
+  };
+}
+
+// Same classification the backend derives from incident titles.
+function statusIncidentKind(title: string): StatusIncident['kind'] {
+  if (title.startsWith('Check Failure:')) return 'unreachable';
+  if (title.startsWith('Certificate expiring soon:')) return 'cert_expiring';
+  if (title.includes(' threshold on ')) return 'degraded';
+  return 'disruption';
+}
+
+export function demoStatusPage(): StatusPage {
+  const now = Date.now();
+  const startMs = Math.floor(now / DAY) * DAY - (STATUS_WINDOW_DAYS - 1) * DAY;
+  const published = CHECKS.filter((c) => PUBLIC_CHECK_IDS.includes(c.id)).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const components = published.map((c) => demoStatusComponent(c, startMs, now));
+  const incidents = demoIncidents()
+    .filter(
+      (i) =>
+        i.service_id != null &&
+        PUBLIC_CHECK_IDS.includes(i.service_id) &&
+        (!i.resolved_at || Date.parse(i.resolved_at) >= now - STATUS_WINDOW_DAYS * DAY),
+    )
+    .map((i) => ({
+      component: published.find((c) => c.id === i.service_id)!.name,
+      kind: statusIncidentKind(i.title),
+      severity: i.severity,
+      started_at: i.started_at,
+      resolved_at: i.resolved_at,
+    }));
+  const publicHosts = published.map((c) => c.hostId);
+  const maintenance = demoMaintenance()
+    .filter((m) =>
+      m.target_type === 'service' ? PUBLIC_CHECK_IDS.includes(m.target_id) : publicHosts.includes(m.target_id),
+    )
+    .map((m) => ({ name: m.name, starts_at: m.starts_at, ends_at: m.ends_at }));
+  const status: StatusLevel = components.some((c) => c.status === 'outage')
+    ? 'outage'
+    : components.some((c) => c.status === 'degraded')
+      ? 'degraded'
+      : 'operational';
+
+  return {
+    name: demoOrganization.name,
+    status,
+    window_days: STATUS_WINDOW_DAYS,
+    updated_at: iso(now),
+    components,
+    incidents,
+    maintenance,
+  };
+}
+
 // Same classification the backend applies: new when the fingerprint first
 // appeared within the hour, chronic when it spans more than a day with volume.
 function errorRecurrence(def: ErrorDef) {
@@ -2116,7 +2228,7 @@ export function createDemoApi(): OrgApi {
             id: c.id,
             name: c.name,
             type: c.type,
-            public: c.id === 5 || c.id === 6,
+            public: PUBLIC_CHECK_IDS.includes(c.id),
           })),
         ),
       update: () => readOnly(),
