@@ -17,6 +17,10 @@ func orgRows() *sqlmock.Rows {
 		AddRow(int64(3), "Acme", "pro", nil, nil)
 }
 
+func componentRows() *sqlmock.Rows {
+	return sqlmock.NewRows([]string{"id", "name", "service_interval", "status", "timestamp", "heartbeat_config"})
+}
+
 func TestStatusPage_QueriesOnlyPublishedChecks(t *testing.T) {
 	db, mock := newDB(t)
 	mock.ExpectQuery("FROM organizations WHERE slug").WillReturnRows(orgRows())
@@ -24,7 +28,7 @@ func TestStatusPage_QueriesOnlyPublishedChecks(t *testing.T) {
 	// public filter from any of them would publish the whole self-monitoring
 	// org, internal checks included, and fail here.
 	mock.ExpectQuery(`FROM services s[\s\S]*s\.public`).
-		WillReturnRows(sqlmock.NewRows([]string{"id", "name", "service_interval", "status"}).AddRow(int64(1), "API", 60, "success"))
+		WillReturnRows(componentRows().AddRow(int64(1), "API", 60, "success", time.Now(), nil))
 	mock.ExpectQuery(`FROM service_results sr[\s\S]*s\.public`).
 		WillReturnRows(sqlmock.NewRows([]string{"service_id", "day", "failures", "total"}))
 	mock.ExpectQuery(`FROM incidents i[\s\S]*s\.public`).
@@ -45,7 +49,7 @@ func TestStatusPage_ExposesNoInternalFields(t *testing.T) {
 	db, mock := newDB(t)
 	mock.ExpectQuery("FROM organizations WHERE slug").WillReturnRows(orgRows())
 	mock.ExpectQuery("FROM services s").
-		WillReturnRows(sqlmock.NewRows([]string{"id", "name", "service_interval", "status"}).AddRow(int64(1), "API", 60, "failure"))
+		WillReturnRows(componentRows().AddRow(int64(1), "API", 60, "failure", time.Now(), nil))
 	mock.ExpectQuery("FROM service_results sr").
 		WillReturnRows(sqlmock.NewRows([]string{"service_id", "day", "failures", "total"}))
 	mock.ExpectQuery("FROM incidents i").
@@ -74,7 +78,7 @@ func TestStatusPage_NoPublishedCheckIsNotAPage(t *testing.T) {
 	db, mock := newDB(t)
 	mock.ExpectQuery("FROM organizations WHERE slug").WillReturnRows(orgRows())
 	mock.ExpectQuery("FROM services s").
-		WillReturnRows(sqlmock.NewRows([]string{"id", "name", "status"}))
+		WillReturnRows(componentRows())
 
 	if _, err := NewStatusPageService(db).Get("admin"); err != ErrStatusPageNotFound {
 		t.Fatalf("expected ErrStatusPageNotFound, got %v", err)
@@ -91,6 +95,7 @@ func TestStatusPage_OverallStatusIsTheWorstComponent(t *testing.T) {
 		{"one warning", []string{StatusOperational, StatusDegraded}, StatusDegraded},
 		{"one failure wins over warnings", []string{StatusDegraded, StatusOutage}, StatusOutage},
 		{"unknown does not raise the banner", []string{StatusOperational, StatusUnknown}, StatusOperational},
+		{"nothing fresh is not all green", []string{StatusUnknown, StatusUnknown}, StatusUnknown},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -350,5 +355,65 @@ func TestStatusPage_OnlyFailuresColourAndTimeADay(t *testing.T) {
 	}
 	if bars[1].Status != StatusOperational || bars[1].DowntimeMinutes != 0 {
 		t.Errorf("a clean day must be operational with no downtime, got %+v", bars[1])
+	}
+}
+
+func getComponents(t *testing.T, rows *sqlmock.Rows) *StatusPage {
+	t.Helper()
+	db, mock := newDB(t)
+	mock.ExpectQuery("FROM organizations WHERE slug").WillReturnRows(orgRows())
+	mock.ExpectQuery("FROM services s").WillReturnRows(rows)
+	mock.ExpectQuery("FROM service_results sr").
+		WillReturnRows(sqlmock.NewRows([]string{"service_id", "day", "failures", "total"}))
+	mock.ExpectQuery("FROM incidents i").
+		WillReturnRows(sqlmock.NewRows([]string{"service_id", "component", "title", "type", "severity", "started_at", "resolved_at"}))
+	mock.ExpectQuery("FROM maintenance_windows m").
+		WillReturnRows(sqlmock.NewRows([]string{"name", "starts_at", "ends_at"}))
+
+	page, err := NewStatusPageService(db).Get("admin")
+	if err != nil {
+		t.Fatalf("Get: %v", err)
+	}
+	return page
+}
+
+// When the prober stops (worker down, host offline) the last verdict freezes.
+// Showing it would claim an outage long over, or "operational" for a service
+// nobody is watching: past a few missed intervals the page must say it does not know.
+func TestStatusPage_StaleResultReadsAsUnknown(t *testing.T) {
+	stale := time.Now().Add(-10 * time.Minute)
+	page := getComponents(t, componentRows().
+		AddRow(int64(1), "API", 60, "failure", stale, nil).
+		AddRow(int64(2), "Web", 60, "success", stale, nil))
+
+	for _, c := range page.Components {
+		if c.Status != StatusUnknown {
+			t.Errorf("%s: a result 10 intervals old must read unknown, got %q", c.Name, c.Status)
+		}
+	}
+	if page.Status != StatusUnknown {
+		t.Errorf("with no fresh result the banner must be unknown, got %q", page.Status)
+	}
+}
+
+// One late run is scheduling jitter and must not flicker the page to unknown.
+func TestStatusPage_LateRunKeepsTheVerdict(t *testing.T) {
+	page := getComponents(t, componentRows().
+		AddRow(int64(1), "API", 60, "failure", time.Now().Add(-90*time.Second), nil))
+
+	if page.Components[0].Status != StatusOutage {
+		t.Errorf("a result 1.5 intervals old is still current, got %q", page.Components[0].Status)
+	}
+}
+
+// A heartbeat only gets a result when the job pings or when period plus grace
+// runs out, so a job pinging late but within its grace is healthy, not unknown.
+func TestStatusPage_HeartbeatGraceCountsTowardFreshness(t *testing.T) {
+	config := `{"grace_seconds": 300}`
+	page := getComponents(t, componentRows().
+		AddRow(int64(1), "Nightly backup", 60, "success", time.Now().Add(-5*time.Minute), config))
+
+	if page.Components[0].Status != StatusOperational {
+		t.Errorf("a heartbeat within its grace must stay operational, got %q", page.Components[0].Status)
 	}
 }
