@@ -30,6 +30,10 @@ const maxStatusWindowDays = 90
 // a blip does not reach max_attempts, so it never opens an incident either.
 const dayOutageRatio = 0.05
 
+// Missed sampling intervals after which the latest result no longer describes
+// the component. One late run is scheduling jitter; three is a stopped prober.
+const staleIntervals = 3
+
 type StatusDay struct {
 	Date   string `json:"date"`
 	Status string `json:"status"`
@@ -163,29 +167,36 @@ type publishedCheck struct {
 // user-facing endpoint. The returned checks match the components by index.
 func (s *StatusPageService) components(orgID int64) ([]StatusComponent, []publishedCheck, error) {
 	rows, err := s.db.Query(`
-		SELECT s.id, COALESCE(NULLIF(s.display_name, ''), s.name), s.service_interval, lr.status
+		SELECT s.id, COALESCE(NULLIF(s.display_name, ''), s.name), s.service_interval, lr.status, lr.timestamp,
+		       CASE WHEN s.type = $2 THEN s.credentials END
 		FROM services s
 		LEFT JOIN LATERAL (
-			SELECT status FROM service_results
+			SELECT status, timestamp FROM service_results
 			WHERE service_id = s.id ORDER BY timestamp DESC LIMIT 1
 		) lr ON true
 		WHERE s.organization_id = $1 AND s.public
 		  AND s.type NOT LIKE 'agent_%' AND s.type NOT LIKE 'error_service_%'
 		ORDER BY COALESCE(NULLIF(s.display_name, ''), s.name)
-	`, orgID)
+	`, orgID, HeartbeatType)
 	if err != nil {
 		return nil, nil, err
 	}
 	defer rows.Close()
 
+	now := time.Now()
 	var components []StatusComponent
 	var checks []publishedCheck
 	for rows.Next() {
 		var check publishedCheck
 		var name string
 		var status sql.NullString
-		if err := rows.Scan(&check.id, &name, &check.intervalSeconds, &status); err != nil {
+		var lastAt sql.NullTime
+		var heartbeatConfig *string
+		if err := rows.Scan(&check.id, &name, &check.intervalSeconds, &status, &lastAt, &heartbeatConfig); err != nil {
 			return nil, nil, err
+		}
+		if lastAt.Valid && now.Sub(lastAt.Time) > staleAfter(check.intervalSeconds, heartbeatConfig) {
+			status = sql.NullString{}
 		}
 		components = append(components, StatusComponent{Name: name, Status: statusFromResult(status)})
 		checks = append(checks, check)
@@ -438,6 +449,21 @@ func downtimeMinutes(failures, intervalSeconds int) int {
 	return seconds/60 + 1
 }
 
+// staleAfter is how old the latest result may be before the component reads as
+// unknown: a stopped prober must not keep showing its last verdict. A heartbeat
+// only records a result every period plus grace, so its grace counts too.
+func staleAfter(intervalSeconds int, heartbeatConfig *string) time.Duration {
+	if intervalSeconds <= 0 {
+		intervalSeconds = 60
+	}
+	window := time.Duration(intervalSeconds) * time.Second
+	if heartbeatConfig != nil {
+		cfg, _ := ParseHeartbeatConfig(heartbeatConfig)
+		window += time.Duration(cfg.GraceSeconds) * time.Second
+	}
+	return staleIntervals * window
+}
+
 func statusFromResult(status sql.NullString) string {
 	if !status.Valid {
 		return StatusUnknown
@@ -450,14 +476,20 @@ func statusFromResult(status sql.NullString) string {
 }
 
 // overallStatus is the worst component status: one outage makes the banner red.
+// When no component has a fresh result the page knows nothing, so it says so
+// instead of "all systems operational".
 func overallStatus(components []StatusComponent) string {
-	worst := StatusOperational
+	worst := StatusUnknown
 	for _, c := range components {
 		switch c.Status {
 		case StatusOutage:
 			return StatusOutage
 		case StatusDegraded:
 			worst = StatusDegraded
+		case StatusOperational:
+			if worst == StatusUnknown {
+				worst = StatusOperational
+			}
 		}
 	}
 	return worst
