@@ -132,8 +132,11 @@ func (s *AuthService) Register(req models.RegisterRequest) (*models.UserWithOrg,
 		slug = generateSlug(req.OrganizationName)
 	}
 
-	// Check if org slug already exists
+	// Check if org slug already exists; the outage tracker's slug is reserved.
 	err = s.db.QueryRow("SELECT id FROM organizations WHERE slug = $1", slug).Scan(&existingID)
+	if slug == OutagesOrgSlug {
+		err = nil
+	}
 	if err == nil {
 		if userChoseSlug {
 			return nil, nil, ErrOrgExists

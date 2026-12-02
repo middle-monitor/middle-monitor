@@ -11,6 +11,7 @@ import (
 	"github.com/gorilla/mux"
 
 	"middle-monitor/backend/middleware"
+	"middle-monitor/backend/services"
 )
 
 // PlatformOrganization is one row of the cross-org admin listing: just enough to
@@ -114,5 +115,17 @@ func handleSetPlatformOrganizationPlan(db *sql.DB) http.HandlerFunc {
 		slog.Info("org plan overridden", "org_id", orgID, "plan", req.Plan, "by", claims.Email)
 
 		respondJSON(w, map[string]string{"plan": req.Plan})
+	}
+}
+
+// handleOutagesSnapshot shows the outage tracker while it is being calibrated.
+func handleOutagesSnapshot(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		snap, err := services.GetOutageSnapshot(db)
+		if err != nil {
+			respondError(w, http.StatusInternalServerError, err)
+			return
+		}
+		respondJSON(w, snap)
 	}
 }
