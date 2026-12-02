@@ -6523,6 +6523,99 @@
         }
       }
     },
+    "/api/v1/outages/confirm": {
+      "post": {
+        "operationId": "outageLinkLimiter.Middleware",
+        "summary": "Outage link limiter.middleware",
+        "tags": [
+          "api"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/outages/subscribe": {
+      "post": {
+        "operationId": "outageSubscribeLimiter.Middleware",
+        "summary": "Outage subscribe limiter.middleware",
+        "tags": [
+          "api"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/outages/unsubscribe": {
+      "post": {
+        "operationId": "outageLinkLimiter.Middleware",
+        "summary": "Outage link limiter.middleware",
+        "tags": [
+          "api"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/api/v1/platform-admin/organizations": {
       "get": {
         "operationId": "handleListPlatformOrganizations",

@@ -7,7 +7,7 @@ import { isDemoMode } from '../demo/demoMode';
 import { LanguageSwitcher } from './LanguageSwitcher/LanguageSwitcher';
 import './SiteHeader.css';
 
-export type SitePage = 'home' | 'docs' | 'pricing' | 'status';
+export type SitePage = 'home' | 'docs' | 'pricing' | 'status' | 'outages';
 
 interface SiteHeaderProps {
   active: SitePage;

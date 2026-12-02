@@ -66,6 +66,7 @@ func TestPublicRouteMatchesTheUnauthenticatedSurface(t *testing.T) {
 		"/api/v1/contact", "/api/v1/status", "/api/v1/openapi.json",
 		"/api/v1/schemas/webhook-payload.json",
 		"/api/v1/agents/config",
+		"/api/v1/outages/subscribe",
 	}
 	for _, path := range public {
 		if !PublicRoute(path) {

@@ -23,6 +23,11 @@
       "title": "Contact Us — Middle Monitor",
       "description": "Get in touch with the Middle Monitor team: questions about the observability platform, pricing, onboarding or support. We respond as soon as possible."
     },
+    "outages": {
+      "path": "/outages",
+      "title": "Status pages vs reality — Middle Monitor outage tracker",
+      "description": "We measure around 50 developer services every minute and compare what we see with their official status pages. Get notified when the public outage tracker opens."
+    },
     "status": {
       "path": "/status",
       "title": "Status Page — Middle Monitor",

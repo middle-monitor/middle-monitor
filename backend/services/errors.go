@@ -466,3 +466,9 @@ type OfficialStatusHTTPError struct {
 func (e *OfficialStatusHTTPError) Error() string {
 	return fmt.Sprintf("official status %s: %d", e.URL, e.StatusCode)
 }
+
+// Outage alert subscription errors.
+var (
+	ErrOutageSubscriptionNotFound = errors.New("unknown outage link")
+	ErrOutageSubscriptionStore    = errors.New("failed to store outage subscription")
+)

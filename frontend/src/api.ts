@@ -348,6 +348,13 @@ export const contactApi = {
     api.post<{ status: string }>('/contact', data),
 };
 
+// Outage tracker waitlist (public): double opt-in, the token comes from the email link.
+export const outagesApi = {
+  subscribe: (email: string) => api.post<{ status: string }>('/outages/subscribe', { email }),
+  confirm: (token: string) => api.post<{ status: string }>('/outages/confirm', { token }),
+  unsubscribe: (token: string) => api.post<{ status: string }>('/outages/unsubscribe', { token }),
+};
+
 // Opt-out from an outreach email (public endpoint, token-signed link)
 export const unsubscribeApi = {
   confirm: (data: { email: string; token: string }) =>

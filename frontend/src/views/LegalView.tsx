@@ -21,6 +21,7 @@ export const LEGAL_SECTIONS: Record<LegalPage, string[]> = {
     'telemetry',
     'billing',
     'contact_form',
+    'outage_alerts',
     'analytics',
     'hosting',
     'retention',
