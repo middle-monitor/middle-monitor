@@ -59,6 +59,14 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	unsubLimiter := middleware.NewRateLimiter(20, 100)
 	api.Handle("/unsubscribe", unsubLimiter.Middleware(handleUnsubscribe(db))).Methods("POST")
 
+	// Outage tracker alerts: double opt-in from the public /outages page. The
+	// subscribe form sends email, so it is throttled like the contact form.
+	outageSubscribeLimiter := middleware.NewRateLimiter(1, 5)
+	outageLinkLimiter := middleware.NewRateLimiter(5, 20)
+	api.Handle("/outages/subscribe", outageSubscribeLimiter.Middleware(handleOutageSubscribe(db))).Methods("POST")
+	api.Handle("/outages/confirm", outageLinkLimiter.Middleware(handleOutageConfirm(db))).Methods("POST")
+	api.Handle("/outages/unsubscribe", outageLinkLimiter.Middleware(handleOutageUnsubscribe(db))).Methods("POST")
+
 	// Public status page. Read-only and cached, but it is the one page people
 	// hit hard during an outage, so it gets its own generous limit per IP.
 	statusLimiter := middleware.NewRateLimiter(5, 20)

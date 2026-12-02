@@ -213,3 +213,25 @@ func TestImagesShipTheAgentSchema(t *testing.T) {
 			"/api/v1/schemas/agent-config.json will answer 404 there", dist, schemas)
 	}
 }
+
+// The generator keeps its own list of public paths: when it drifts from
+// PublicRoute, the published spec tells clients to send a token to an endpoint
+// that takes none, or hides that one needs a session.
+func TestOpenAPISecurityMirrorsPublicRoute(t *testing.T) {
+	doc := loadSpec(t)
+	for path, operations := range doc.Paths {
+		for method, raw := range operations {
+			var op struct {
+				Security *[]json.RawMessage `json:"security"`
+			}
+			if err := json.Unmarshal(raw, &op); err != nil {
+				continue
+			}
+			specPublic := op.Security != nil && len(*op.Security) == 0
+			if specPublic != PublicRoute(path) {
+				t.Errorf("%s %s: spec public=%v, PublicRoute=%v (update PUBLIC in scripts/gen-openapi.mjs)",
+					strings.ToUpper(method), path, specPublic, PublicRoute(path))
+			}
+		}
+	}
+}

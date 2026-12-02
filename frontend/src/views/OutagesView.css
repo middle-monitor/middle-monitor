@@ -1,0 +1,395 @@
+/* Outage tracker waitlist. Same dark palette as the landing and the status
+   page; the --mm-* variables live in HomeView.css, hence the fallbacks. */
+
+.outages-page {
+  --outages-bg: var(--mm-bg, #09090b);
+  --outages-panel: var(--mm-bg-card, #18181b);
+  --outages-line: var(--mm-border, #27272a);
+  --outages-ink: var(--mm-text-main, #f4f4f5);
+  --outages-muted: var(--mm-text-muted, #a1a1aa);
+  --outages-up: rgba(16, 185, 129, 0.35);
+  --outages-down: var(--mm-brand-pink, #ec4899);
+  --outages-declared: var(--mm-brand-amber, #f59e0b);
+  --outages-accent: var(--mm-brand-purple, #8b5cf6);
+  /* Width of the track-name column, shared by ticks and the gap row. */
+  --outages-name: 7.5rem;
+
+  min-height: 100vh;
+  background: var(--outages-bg);
+  color: var(--outages-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.outages-main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 4rem;
+}
+
+.outages-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.outages-lead {
+  max-width: 62ch;
+  margin: 1.25rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--outages-muted);
+}
+
+/* --- Two tracks, one gap --- */
+.outages-figure {
+  margin: 3rem 0 0;
+  padding: 1.75rem 1.75rem 1.25rem;
+  background: var(--outages-panel);
+  border: 1px solid var(--outages-line);
+  border-radius: 14px;
+}
+
+.outages-ticks {
+  position: relative;
+  height: 1.25rem;
+  margin-left: var(--outages-name);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--outages-muted);
+}
+
+.outages-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.outages-ticks span:first-child {
+  transform: none;
+}
+
+.outages-ticks span:last-child {
+  transform: translateX(-100%);
+}
+
+.outages-track {
+  display: grid;
+  grid-template-columns: var(--outages-name) 1fr;
+  align-items: center;
+  margin-top: 0.875rem;
+}
+
+.outages-track-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.outages-bar {
+  position: relative;
+  height: 14px;
+}
+
+.outages-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+
+.outages-seg-up {
+  background: var(--outages-up);
+}
+
+.outages-seg-down {
+  background: var(--outages-down);
+}
+
+.outages-seg-declared {
+  background: var(--outages-declared);
+}
+
+.outages-gap-row {
+  position: relative;
+  height: 3.25rem;
+  margin-left: var(--outages-name);
+}
+
+/* A bracket under the stretch where we measured failures and the page said nothing. */
+.outages-gap {
+  position: absolute;
+  top: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--outages-down);
+  border-top: none;
+}
+
+.outages-gap span {
+  position: absolute;
+  top: 0.875rem;
+  left: 0;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--outages-ink);
+}
+
+.outages-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--outages-line);
+  font-size: 0.8125rem;
+  color: var(--outages-muted);
+}
+
+.outages-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outages-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.outages-swatch {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.5rem;
+  border-radius: 2px;
+}
+
+/* The one moment of motion: the measured outage draws in, then the gap shows. */
+@media (prefers-reduced-motion: no-preference) {
+  .outages-track-measured .outages-seg-down {
+    transform-origin: left;
+    animation: outages-draw 0.9s ease-out 0.2s both;
+  }
+
+  .outages-gap {
+    animation: outages-appear 0.4s ease-out 1.2s both;
+  }
+}
+
+@keyframes outages-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes outages-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- Signup --- */
+.outages-signup {
+  margin-top: 2rem;
+}
+
+.outages-form {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 560px;
+}
+
+.outages-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 1rem;
+  background: var(--outages-panel);
+  border: 1px solid var(--outages-line);
+  border-radius: 10px;
+  color: var(--outages-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.outages-form input::placeholder {
+  color: var(--outages-muted);
+}
+
+.outages-form button {
+  padding: 0.8rem 1.25rem;
+  background: var(--outages-accent);
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.outages-form button:hover:not(:disabled) {
+  background: var(--brand-primary-hover, #a78bfa);
+}
+
+.outages-form button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.outages-form input:focus-visible,
+.outages-form button:focus-visible,
+.outages-credit a:focus-visible {
+  outline: 2px solid var(--outages-accent);
+  outline-offset: 2px;
+}
+
+.outages-hint,
+.outages-notice {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--outages-muted);
+}
+
+.outages-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--outages-ink);
+}
+
+.outages-notice svg {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  font-size: 1.05rem;
+}
+
+.outages-notice-ok svg {
+  color: var(--status-success, #10b981);
+}
+
+.outages-notice-error svg {
+  color: var(--outages-down);
+}
+
+.outages-notice-progress svg {
+  color: var(--outages-muted);
+}
+
+.outages-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- Method --- */
+.outages-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin-top: 5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--outages-line);
+}
+
+.outages-details h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.outages-details p {
+  margin: 0 0 0.75rem;
+  line-height: 1.65;
+  color: var(--outages-muted);
+}
+
+.outages-examples {
+  color: var(--outages-ink);
+}
+
+.outages-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outages-rules li {
+  position: relative;
+  padding-left: 1.1rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.6;
+  color: var(--outages-muted);
+}
+
+.outages-rules li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--outages-line);
+  box-shadow: inset 0 0 0 1px var(--outages-muted);
+}
+
+.outages-credit {
+  margin: 4rem 0 0;
+  font-size: 0.875rem;
+  color: var(--outages-muted);
+}
+
+.outages-credit a {
+  color: var(--outages-ink);
+}
+
+@media (max-width: 767px) {
+  .outages-page {
+    --outages-name: 0;
+  }
+
+  .outages-main {
+    padding-top: 6rem;
+  }
+
+  .outages-figure {
+    padding: 1.25rem 1rem 1rem;
+  }
+
+  .outages-track {
+    grid-template-columns: 1fr;
+    gap: 0.375rem;
+  }
+
+  /* The gap label wraps to two lines here: room for both above the legend. */
+  .outages-gap-row {
+    height: 4.5rem;
+  }
+
+  .outages-gap span {
+    white-space: normal;
+    width: max(100%, 12rem);
+  }
+
+  .outages-form {
+    flex-direction: column;
+  }
+
+  .outages-details {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}

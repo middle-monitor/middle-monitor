@@ -53,6 +53,7 @@ import HomeView from './views/HomeView';
 const DocumentationView = lazy(() => import('./views/DocumentationView'));
 const PricingView = lazy(() => import('./views/PricingView'));
 const StatusPageView = lazy(() => import('./views/StatusPageView'));
+const OutagesView = lazy(() => import('./views/OutagesView'));
 const StatusPageSettingsView = lazy(() => import('./views/StatusPageSettingsView'));
 const LegalView = lazy(() => import('./views/LegalView'));
 const ComparisonView = lazy(() => import('./views/ComparisonView'));
@@ -115,6 +116,8 @@ function App() {
             {/* Public status page: Middle Monitor's own availability */}
             <Route path='/status' element={<StatusPageView />} />
             <Route path='/status/:slug' element={<StatusPageView />} />
+            {/* Outage tracker waitlist */}
+            <Route path='/outages' element={<OutagesView />} />
             {/* Contact Us */}
             <Route path='/contact' element={<ContactView />} />
 

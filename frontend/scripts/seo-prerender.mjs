@@ -163,6 +163,31 @@ function statusBody() {
     </nav>`;
 }
 
+// The waitlist page states the method, not a measurement: nothing live is baked in.
+function outagesBody() {
+  const o = en.outages;
+  return `
+    <h1>${esc(o.title)}</h1>
+    <p>${esc(o.lead)}</p>
+    <p><a href="/outages">${esc(o.submit)}</a></p>
+    <h2>${esc(o.measure_title)}</h2>
+    <p>${esc(o.measure_body)}</p>
+    <p>${esc(o.measure_examples)}</p>
+    <h2>${esc(o.decide_title)}</h2>
+    <ul>
+      <li>${esc(o.decide_run)}</li>
+      <li>${esc(o.decide_component)}</li>
+      <li>${esc(o.decide_sites)}</li>
+      <li>${esc(o.decide_unknown)}</li>
+    </ul>
+    <nav aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/pricing">${esc(en.home.nav.pricing)}</a>
+      <a href="/docs">${esc(en.home.nav.docs)}</a>
+      <a href="/contact">${esc(en.public.nav_contact)}</a>
+    </nav>`;
+}
+
 function contactBody() {
   const c = en.contact;
   return `
@@ -181,7 +206,7 @@ function contactBody() {
 const LEGAL_SECTIONS = {
   notice: ['publisher', 'contact', 'hosting', 'ip'],
   privacy: [
-    'account', 'telemetry', 'billing', 'contact_form', 'analytics', 'hosting',
+    'account', 'telemetry', 'billing', 'contact_form', 'outage_alerts', 'analytics', 'hosting',
     'retention', 'sharing', 'security', 'cookies', 'rights', 'changes',
   ],
   terms: [
@@ -285,6 +310,7 @@ const BODIES = {
   docs: docsBody,
   contact: contactBody,
   status: statusBody,
+  outages: outagesBody,
   legal: () => legalBody('notice'),
   privacy: () => legalBody('privacy'),
   terms: () => legalBody('terms'),
