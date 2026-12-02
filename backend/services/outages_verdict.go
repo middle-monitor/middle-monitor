@@ -17,9 +17,8 @@ const (
 	outageRunLength = 3
 	// Two failing controls out of three mean our own network is at fault.
 	outageControlsDownMin = 2
-	// That many targets failing in the same minute is more likely us than them.
-	// It also hides a real outage of a shared provider; the second site will
-	// let two independent vantage points overrule it.
+	// That many targets failing in the same minute may be us or a shared
+	// provider: nothing is published, the burst is kept for a second site.
 	outageCorrelatedRatio = 0.30
 	outageCorrelatedMin   = 5
 )
@@ -41,21 +40,40 @@ type OutageTargetSamples struct {
 	Samples         []OutageSample
 }
 
+// OutageVerdict is the state of every target, plus the targets caught in a burst.
+type OutageVerdict struct {
+	States []string
+	// Burst lists the targets failing together when that many failures at once
+	// made every state unknown: kept aside until a second site can confirm them.
+	Burst []int
+	// ControlsDown: we could not see anything this minute.
+	ControlsDown bool
+}
+
 // MeasuredStates decides the state of every target from its latest samples.
-func MeasuredStates(targets []OutageTargetSamples, now time.Time) []string {
-	// When the controls or a burst of simultaneous failures point at our side,
-	// every target reads unknown.
-	states := make([]string, len(targets))
-	if weAreTheProblem(targets, now) {
-		for i := range states {
-			states[i] = MeasuredUnknown
-		}
-		return states
+func MeasuredStates(targets []OutageTargetSamples, now time.Time) OutageVerdict {
+	verdict := OutageVerdict{States: make([]string, len(targets))}
+	// Failing controls mean our network is down: nothing measured is worth keeping.
+	if controlsDown(targets, now) {
+		allUnknown(verdict.States)
+		verdict.ControlsDown = true
+		return verdict
+	}
+	if failing := simultaneousFailures(targets, now); failing != nil {
+		allUnknown(verdict.States)
+		verdict.Burst = failing
+		return verdict
 	}
 	for i, t := range targets {
-		states[i] = targetState(t, now)
+		verdict.States[i] = targetState(t, now)
 	}
-	return states
+	return verdict
+}
+
+func allUnknown(states []string) {
+	for i := range states {
+		states[i] = MeasuredUnknown
+	}
 }
 
 func targetState(t OutageTargetSamples, now time.Time) string {
@@ -96,29 +114,42 @@ func fresh(t OutageTargetSamples, now time.Time) bool {
 	return now.Sub(t.Samples[0].At) <= staleIntervals*time.Duration(interval)*time.Second
 }
 
-func weAreTheProblem(targets []OutageTargetSamples, now time.Time) bool {
-	controlsDown, failing, measured := 0, 0, 0
+func latestFailed(t OutageTargetSamples, now time.Time) bool {
+	return fresh(t, now) && t.Samples[0].Failed && !t.Samples[0].Ours
+}
+
+func controlsDown(targets []OutageTargetSamples, now time.Time) bool {
+	down := 0
 	for _, t := range targets {
-		latestFailed := fresh(t, now) && t.Samples[0].Failed
+		if t.Control && (!fresh(t, now) || t.Samples[0].Failed) {
+			down++
+		}
+	}
+	return down >= outageControlsDownMin
+}
+
+// simultaneousFailures returns the failing targets when at least max(5, 30%)
+// of them fail in the same minute, or nil.
+func simultaneousFailures(targets []OutageTargetSamples, now time.Time) []int {
+	var failing []int
+	measured := 0
+	for i, t := range targets {
 		if t.Control {
-			if !fresh(t, now) || latestFailed {
-				controlsDown++
-			}
 			continue
 		}
 		measured++
-		if latestFailed {
-			failing++
+		if latestFailed(t, now) {
+			failing = append(failing, i)
 		}
-	}
-	if controlsDown >= outageControlsDownMin {
-		return true
 	}
 	threshold := int(math.Ceil(outageCorrelatedRatio * float64(measured)))
 	if threshold < outageCorrelatedMin {
 		threshold = outageCorrelatedMin
 	}
-	return failing >= threshold
+	if len(failing) < threshold {
+		return nil
+	}
+	return failing
 }
 
 // OutageRunStart is the first sample of the run that set the state, or zero without a full run.

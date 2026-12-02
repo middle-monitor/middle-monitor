@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"math"
 	"time"
+
+	"github.com/lib/pq"
 )
 
 const (
@@ -34,10 +36,18 @@ type OutageSnapshotEvent struct {
 	UnacknowledgedMinutes int `json:"unacknowledged_minutes"`
 }
 
+// OutageSnapshotBurst is many targets failing at once, held back from one site.
+type OutageSnapshotBurst struct {
+	StartedAt time.Time  `json:"started_at"`
+	EndedAt   *time.Time `json:"ended_at,omitempty"`
+	Targets   []string   `json:"targets"`
+}
+
 type OutageSnapshot struct {
 	GeneratedAt time.Time              `json:"generated_at"`
 	Targets     []OutageSnapshotTarget `json:"targets"`
 	Events      []OutageSnapshotEvent  `json:"events"`
+	Bursts      []OutageSnapshotBurst  `json:"bursts"`
 }
 
 // GetOutageSnapshot returns every target's current state and the last 30 days of outages.
@@ -73,7 +83,33 @@ func GetOutageSnapshot(db *sql.DB) (*OutageSnapshot, error) {
 		return nil, err
 	}
 	snap.Events = events
+	if snap.Bursts, err = outageSnapshotBursts(db); err != nil {
+		return nil, err
+	}
 	return snap, nil
+}
+
+func outageSnapshotBursts(db *sql.DB) ([]OutageSnapshotBurst, error) {
+	rows, err := db.Query(`
+		SELECT started_at, ended_at, targets FROM outage_bursts
+		 WHERE started_at > NOW() - make_interval(days => $1)
+		 ORDER BY started_at DESC LIMIT $2`, outageSnapshotDays, outageSnapshotMaxEvents)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	bursts := []OutageSnapshotBurst{}
+	for rows.Next() {
+		var b OutageSnapshotBurst
+		var ended sql.NullTime
+		if err := rows.Scan(&b.StartedAt, &ended, pq.Array(&b.Targets)); err != nil {
+			return nil, err
+		}
+		b.EndedAt = nullTimeToPtr(ended)
+		bursts = append(bursts, b)
+	}
+	return bursts, rows.Err()
 }
 
 func outageSnapshotEvents(db *sql.DB, now time.Time) ([]OutageSnapshotEvent, error) {

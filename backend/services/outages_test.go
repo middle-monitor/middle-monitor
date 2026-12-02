@@ -35,7 +35,7 @@ func healthyControls() []OutageTargetSamples {
 
 func stateOf(t *testing.T, tracked OutageTargetSamples) string {
 	t.Helper()
-	states := MeasuredStates(append(healthyControls(), tracked), outageNow)
+	states := MeasuredStates(append(healthyControls(), tracked), outageNow).States
 	return states[len(states)-1]
 }
 
@@ -88,34 +88,78 @@ func TestOutage_FailingControlsMakeEverythingUnknown(t *testing.T) {
 	controls := healthyControls()
 	controls[0].Samples = run(true, true, true)
 	controls[1].Samples = run(true, true, true)
-	states := MeasuredStates(append(controls, target(MeasuredUp, run(true, true, true))), outageNow)
-	for i, s := range states {
+	verdict := MeasuredStates(append(controls, target(MeasuredUp, run(true, true, true))), outageNow)
+	for i, s := range verdict.States {
 		if s != MeasuredUnknown {
 			t.Errorf("target %d: with 2 controls down every state must be unknown, got %q", i, s)
 		}
+	}
+	if !verdict.ControlsDown {
+		t.Error("the verdict must say we were blind, so an open burst is not closed on it")
 	}
 }
 
 func TestOutage_OneFailingControlIsNotEnough(t *testing.T) {
 	controls := healthyControls()
 	controls[0].Samples = run(true, true, true)
-	states := MeasuredStates(append(controls, target(MeasuredUp, run(true, true, true))), outageNow)
+	states := MeasuredStates(append(controls, target(MeasuredUp, run(true, true, true))), outageNow).States
 	if got := states[len(states)-1]; got != MeasuredOutage {
 		t.Errorf("one control down must not mask a real outage, got %q", got)
 	}
 }
 
-// Ten unrelated services failing in the same minute is far more likely us.
-func TestOutage_SimultaneousFailuresMakeEverythingUnknown(t *testing.T) {
+// Many services failing in the same minute may be us or a shared provider:
+// one site cannot tell, so nothing is published, but the burst is kept with
+// exactly the services it caught, for a second site to confirm.
+func TestOutage_SimultaneousFailuresAreHeldAsABurst(t *testing.T) {
 	targets := healthyControls()
 	for i := 0; i < 20; i++ {
 		failing := i < 6 // 30% of 20
 		targets = append(targets, target(MeasuredUp, run(failing, failing, failing)))
 	}
-	for i, s := range MeasuredStates(targets, outageNow) {
+	verdict := MeasuredStates(targets, outageNow)
+	for i, s := range verdict.States {
 		if s != MeasuredUnknown {
 			t.Errorf("target %d: 30%% failing at once must read unknown, got %q", i, s)
 		}
+	}
+	want := []int{3, 4, 5, 6, 7, 8}
+	if len(verdict.Burst) != len(want) {
+		t.Fatalf("the burst must hold the 6 failing targets, got %v", verdict.Burst)
+	}
+	for i := range want {
+		if verdict.Burst[i] != want[i] {
+			t.Errorf("burst = %v, want %v", verdict.Burst, want)
+			break
+		}
+	}
+}
+
+// With the controls down we saw nothing: a burst then would record our own
+// outage as a provider's.
+func TestOutage_NoBurstWhileControlsAreDown(t *testing.T) {
+	targets := healthyControls()
+	targets[0].Samples = run(true, true, true)
+	targets[1].Samples = run(true, true, true)
+	for i := 0; i < 10; i++ {
+		targets = append(targets, target(MeasuredUp, run(true, true, true)))
+	}
+	if verdict := MeasuredStates(targets, outageNow); verdict.Burst != nil {
+		t.Errorf("controls down must not record a burst, got %v", verdict.Burst)
+	}
+}
+
+// Failures our resolver caused are ours, not a provider's: they do not count
+// toward a burst.
+func TestOutage_OurFailuresDoNotMakeABurst(t *testing.T) {
+	targets := healthyControls()
+	for i := 0; i < 10; i++ {
+		samples := run(true, true, true)
+		samples[0].Ours = true
+		targets = append(targets, target(MeasuredUp, samples))
+	}
+	if verdict := MeasuredStates(targets, outageNow); verdict.Burst != nil {
+		t.Errorf("failures on our side must not form a burst, got %v", verdict.Burst)
 	}
 }
 
@@ -127,7 +171,7 @@ func TestOutage_FewSimultaneousFailuresStayReal(t *testing.T) {
 		failing := i < 4
 		targets = append(targets, target(MeasuredUp, run(failing, failing, failing)))
 	}
-	states := MeasuredStates(targets, outageNow)
+	states := MeasuredStates(targets, outageNow).States
 	if states[3] != MeasuredOutage {
 		t.Errorf("4 of 10 failing is under the floor of 5 and must stay an outage, got %q", states[3])
 	}

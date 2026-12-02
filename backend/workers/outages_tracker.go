@@ -6,6 +6,8 @@ import (
 	"os"
 	"time"
 
+	"github.com/lib/pq"
+
 	"middle-monitor/backend/services"
 )
 
@@ -86,7 +88,8 @@ func recordOfficialStatus(db *sql.DB, slug, status string, now time.Time) error 
 
 // trackedTarget is a target with its latest samples.
 type trackedTarget struct {
-	id int64
+	id   int64
+	slug string
 	services.OutageTargetSamples
 }
 
@@ -100,10 +103,14 @@ func evaluateOutages(db *sql.DB, now time.Time) {
 	for i, t := range targets {
 		samples[i] = t.OutageTargetSamples
 	}
-	for i, state := range services.MeasuredStates(samples, now) {
+	verdict := services.MeasuredStates(samples, now)
+	for i, state := range verdict.States {
 		if err := applyOutageState(db, targets[i], state); err != nil {
 			slog.Error("failed to apply outage state", "target_id", targets[i].id, "error", err)
 		}
+	}
+	if err := recordBurst(db, targets, verdict, now); err != nil {
+		slog.Error("failed to record outage burst", "error", err)
 	}
 	if err := acknowledgeOutages(db); err != nil {
 		slog.Error("failed to acknowledge outages", "error", err)
@@ -112,7 +119,7 @@ func evaluateOutages(db *sql.DB, now time.Time) {
 
 func loadTrackedTargets(db *sql.DB) ([]trackedTarget, error) {
 	rows, err := db.Query(`
-		SELECT t.id, t.control, t.measured_state, s.service_interval, r.status, r.message, r.timestamp
+		SELECT t.id, t.slug, t.control, t.measured_state, s.service_interval, r.status, r.message, r.timestamp
 		  FROM outage_targets t
 		  JOIN services s ON s.id = t.service_id
 		  LEFT JOIN LATERAL (
@@ -130,7 +137,7 @@ func loadTrackedTargets(db *sql.DB) ([]trackedTarget, error) {
 		var t trackedTarget
 		var status, message sql.NullString
 		var at sql.NullTime
-		if err := rows.Scan(&t.id, &t.Control, &t.Previous, &t.IntervalSeconds, &status, &message, &at); err != nil {
+		if err := rows.Scan(&t.id, &t.slug, &t.Control, &t.Previous, &t.IntervalSeconds, &status, &message, &at); err != nil {
 			return nil, err
 		}
 		if n := len(targets); n == 0 || targets[n-1].id != t.id {
@@ -186,5 +193,27 @@ func acknowledgeOutages(db *sql.DB) error {
 			    AND (e.ended_at IS NULL OR changed_at <= e.ended_at)))
 		 WHERE e.acknowledged_at IS NULL
 		   AND e.started_at > NOW() - INTERVAL '30 days'`, services.OfficialIncident)
+	return err
+}
+
+// recordBurst opens or extends the burst while one lasts, and ends it once the
+// targets fail one by one again. A minute without controls says nothing either way.
+func recordBurst(db *sql.DB, targets []trackedTarget, verdict services.OutageVerdict, now time.Time) error {
+	if verdict.ControlsDown {
+		return nil
+	}
+	if verdict.Burst == nil {
+		_, err := db.Exec(`UPDATE outage_bursts SET ended_at = $1 WHERE ended_at IS NULL`, now)
+		return err
+	}
+	slugs := make([]string, len(verdict.Burst))
+	for i, idx := range verdict.Burst {
+		slugs[i] = targets[idx].slug
+	}
+	_, err := db.Exec(`
+		INSERT INTO outage_bursts (started_at, targets) VALUES ($1, $2)
+		ON CONFLICT ((true)) WHERE ended_at IS NULL
+		DO UPDATE SET targets = ARRAY(SELECT DISTINCT unnest(outage_bursts.targets || EXCLUDED.targets) ORDER BY 1)`,
+		now, pq.Array(slugs))
 	return err
 }

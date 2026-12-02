@@ -39,3 +39,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_outage_events_open
     ON outage_events (target_id) WHERE ended_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_outage_events_started
     ON outage_events (started_at DESC);
+
+-- Many targets failing in the same minute: our network or a shared provider.
+-- Nothing is published from one site; the burst is kept, with every target it
+-- caught, so a second site or the official pages can tell which it was.
+CREATE TABLE IF NOT EXISTS outage_bursts (
+    id BIGSERIAL PRIMARY KEY,
+    started_at TIMESTAMPTZ NOT NULL,
+    ended_at TIMESTAMPTZ,
+    targets TEXT[] NOT NULL DEFAULT '{}'
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_outage_bursts_open
+    ON outage_bursts ((true)) WHERE ended_at IS NULL;

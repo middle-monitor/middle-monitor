@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lib/pq"
+
 	"middle-monitor/backend/services"
 )
 
@@ -207,5 +209,79 @@ func TestIntegrationOutageSnapshotAgesTheOfficialStatus(t *testing.T) {
 		if tg.Slug == "github" && tg.Official != services.OfficialUnknown {
 			t.Errorf("an official status read 10 minutes ago must show unknown, got %q", tg.Official)
 		}
+	}
+}
+
+func burstTestTargets() []services.OutageTarget {
+	targets := outageTestTargets()[:3]
+	for _, slug := range []string{"svc-1", "svc-2", "svc-3", "svc-4", "svc-5", "svc-6"} {
+		targets = append(targets, services.OutageTarget{Slug: slug, Name: slug, Category: "cloud", URL: "https://" + slug + ".example"})
+	}
+	return targets
+}
+
+func openBurst(t *testing.T, db *sql.DB) (targets []string, ended sql.NullTime) {
+	t.Helper()
+	err := db.QueryRow(`SELECT targets, ended_at FROM outage_bursts ORDER BY id DESC LIMIT 1`).Scan(pq.Array(&targets), &ended)
+	if err != nil {
+		t.Fatalf("burst: %v", err)
+	}
+	return targets, ended
+}
+
+// A shared provider going down is the biggest story of the month: one site
+// cannot publish it, but it must not be thrown away either.
+func TestIntegrationOutageBurstIsKeptNotPublished(t *testing.T) {
+	db := integrationDB(t)
+	syncOutages(t, db, burstTestTargets())
+	t0 := time.Now().UTC().Truncate(time.Second)
+	controlsAt := func(at time.Time, status string) {
+		for _, c := range []string{"control-a", "control-b", "control-c"} {
+			addResults(t, db, c, at, status, status, status)
+		}
+	}
+
+	controlsAt(t0, "success")
+	for _, s := range []string{"svc-1", "svc-2", "svc-3", "svc-4", "svc-5"} {
+		addResults(t, db, s, t0, "failure", "failure", "failure")
+	}
+	addResults(t, db, "svc-6", t0, "success", "success", "success")
+	evaluateOutages(db, t0)
+
+	if slugs, ended := openBurst(t, db); len(slugs) != 5 || ended.Valid {
+		t.Fatalf("an open burst with the 5 failing services is expected, got %v ended=%v", slugs, ended)
+	}
+	var events int
+	db.QueryRow(`SELECT count(*) FROM outage_events`).Scan(&events)
+	if events != 0 {
+		t.Errorf("a burst must not publish per-service outages, got %d events", events)
+	}
+
+	t1 := t0.Add(time.Minute)
+	controlsAt(t1, "success")
+	addResults(t, db, "svc-6", t1, "failure")
+	for _, s := range []string{"svc-1", "svc-2", "svc-3", "svc-4", "svc-5"} {
+		addResults(t, db, s, t1, "failure")
+	}
+	evaluateOutages(db, t1)
+	if slugs, _ := openBurst(t, db); len(slugs) != 6 {
+		t.Errorf("a service failing later in the burst joins it: got %v", slugs)
+	}
+
+	t2 := t1.Add(time.Minute)
+	controlsAt(t2, "failure")
+	evaluateOutages(db, t2)
+	if _, ended := openBurst(t, db); ended.Valid {
+		t.Error("a minute with the controls down says nothing: the burst must stay open")
+	}
+
+	t3 := t2.Add(time.Minute)
+	controlsAt(t3, "success")
+	for _, s := range []string{"svc-1", "svc-2", "svc-3", "svc-4", "svc-5", "svc-6"} {
+		addResults(t, db, s, t3, "success")
+	}
+	evaluateOutages(db, t3)
+	if _, ended := openBurst(t, db); !ended.Valid || !ended.Time.Equal(t3) {
+		t.Errorf("the burst ends when failures stop coming together: ended=%v, want %v", ended, t3)
 	}
 }
