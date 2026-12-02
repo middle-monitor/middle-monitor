@@ -447,3 +447,22 @@ var (
 	ErrHTTPAuthInvalid  = errors.New("http_auth: invalid credentials")
 	ErrHTTPAuthPreserve = errors.New("http_auth: cannot preserve the existing secret")
 )
+
+// Outage tracker errors.
+var (
+	ErrOutageTargetsInvalid = errors.New("invalid outage targets file")
+	ErrOutagesOrgSync       = errors.New("failed to sync outages organization")
+	ErrOutagesOrgSlugTaken  = errors.New("outages organization slug belongs to a customer")
+	ErrOutageTargetSync     = errors.New("failed to sync outage target")
+	ErrOfficialStatusFetch  = errors.New("failed to fetch official status")
+)
+
+// OfficialStatusHTTPError is an official status page answering with a non-200 status.
+type OfficialStatusHTTPError struct {
+	URL        string
+	StatusCode int
+}
+
+func (e *OfficialStatusHTTPError) Error() string {
+	return fmt.Sprintf("official status %s: %d", e.URL, e.StatusCode)
+}

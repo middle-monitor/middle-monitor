@@ -130,6 +130,7 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	platformAdmin.Use(middleware.RequireMFAEnrollment)
 	platformAdmin.HandleFunc("/organizations", handleListPlatformOrganizations(db)).Methods("GET")
 	platformAdmin.HandleFunc("/organizations/{id}/plan", handleSetPlatformOrganizationPlan(db)).Methods("PATCH")
+	platformAdmin.HandleFunc("/outages", handleOutagesSnapshot(db)).Methods("GET")
 
 	// Organization-scoped routes. Gated behind email verification AND 2FA enrollment:
 	// dashboard users get 403 until they confirm their address and (if the org enforces
