@@ -3,6 +3,7 @@ package services
 import (
 	"database/sql"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 )
@@ -10,6 +11,11 @@ import (
 // A second confirmation email for one address waits this long: the public form
 // must not become a way to flood someone's inbox.
 const outageConfirmResendAfter = 10 * time.Minute
+
+// The form sends to any address it is given, through the SMTP account that also
+// carries password resets and alerts: past this many confirmations an hour,
+// spraying addresses stops costing us our sender reputation.
+const outageConfirmHourlyCap = 300
 
 // OutageSubscription is what a subscribe request decided.
 type OutageSubscription struct {
@@ -33,9 +39,17 @@ func SubscribeToOutages(db *sql.DB, email string) (*OutageSubscription, error) {
 	if _, err := db.Exec(`INSERT INTO outage_subscribers (email, token) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING`, email, token); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrOutageSubscriptionStore, err)
 	}
+	sub := &OutageSubscription{Email: email}
+	var sentLastHour int
+	if err := db.QueryRow(`SELECT count(*) FROM outage_subscribers WHERE confirm_sent_at > NOW() - INTERVAL '1 hour'`).Scan(&sentLastHour); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrOutageSubscriptionStore, err)
+	}
+	if sentLastHour >= outageConfirmHourlyCap {
+		slog.Warn("outage confirmation cap reached", "sent_last_hour", sentLastHour)
+		return sub, nil
+	}
 	// One statement claims the send, so concurrent requests cannot each send one.
 	// Unsubscribing is final: anyone can type an address into the form.
-	sub := &OutageSubscription{Email: email}
 	err = db.QueryRow(`
 		UPDATE outage_subscribers SET confirm_sent_at = NOW()
 		 WHERE email = $1 AND confirmed_at IS NULL AND unsubscribed_at IS NULL

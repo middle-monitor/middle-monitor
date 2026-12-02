@@ -113,29 +113,28 @@ function OutageFigure() {
 }
 
 type Notice = { tone: 'ok' | 'error' | 'progress'; text: string } | null;
+type PendingLink = { kind: 'confirm' | 'unsubscribe'; token: string } | null;
 
-// Email links land here with ?confirm= or ?unsubscribe=; the token is dropped
-// from the address bar once used so a refresh or a shared URL does not replay it.
-function useLinkAction(setNotice: (n: Notice) => void) {
-  const { t } = useTranslation();
+// Email links land here with ?confirm= or ?unsubscribe=. Nothing runs until the
+// visitor clicks: mail scanners open links, and must neither confirm on the
+// owner's behalf nor unsubscribe them for good. The token leaves the address
+// bar at once so a refresh or a shared URL cannot replay it.
+function usePendingLink(): [PendingLink, () => void] {
   const [params, setParams] = useSearchParams();
-  const handled = useRef(false);
+  const [link, setLink] = useState<PendingLink>(null);
+  const read = useRef(false);
 
   useEffect(() => {
+    if (read.current) return;
+    read.current = true;
     const confirm = params.get('confirm');
     const unsubscribe = params.get('unsubscribe');
-    if (handled.current || (!confirm && !unsubscribe)) return;
-    handled.current = true;
+    if (!confirm && !unsubscribe) return;
+    setLink(confirm ? { kind: 'confirm', token: confirm } : { kind: 'unsubscribe', token: unsubscribe as string });
     setParams({}, { replace: true });
+  }, [params, setParams]);
 
-    const run = confirm
-      ? { call: outagesApi.confirm(confirm), progress: 'outages.confirming', done: 'outages.confirmed' }
-      : { call: outagesApi.unsubscribe(unsubscribe as string), progress: 'outages.unsubscribing', done: 'outages.unsubscribed' };
-    setNotice({ tone: 'progress', text: t(run.progress) });
-    run.call
-      .then(() => setNotice({ tone: 'ok', text: t(run.done) }))
-      .catch(() => setNotice({ tone: 'error', text: t('outages.link_invalid') }));
-  }, [params, setParams, setNotice, t]);
+  return [link, () => setLink(null)];
 }
 
 function OutagesSignup() {
@@ -143,7 +142,20 @@ function OutagesSignup() {
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
-  useLinkAction(setNotice);
+  const [link, clearLink] = usePendingLink();
+
+  const runLink = async () => {
+    if (!link) return;
+    const confirm = link.kind === 'confirm';
+    clearLink();
+    setNotice({ tone: 'progress', text: t(confirm ? 'outages.confirming' : 'outages.unsubscribing') });
+    try {
+      await (confirm ? outagesApi.confirm(link.token) : outagesApi.unsubscribe(link.token));
+      setNotice({ tone: 'ok', text: t(confirm ? 'outages.confirmed' : 'outages.unsubscribed') });
+    } catch {
+      setNotice({ tone: 'error', text: t('outages.link_invalid') });
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,6 +170,18 @@ function OutagesSignup() {
       setSending(false);
     }
   };
+
+  if (link) {
+    const confirm = link.kind === 'confirm';
+    return (
+      <div className='outages-signup outages-link-action'>
+        <p>{t(confirm ? 'outages.confirm_prompt' : 'outages.unsubscribe_prompt')}</p>
+        <button type='button' onClick={runLink} className={confirm ? 'outages-button-primary' : 'outages-button-quiet'}>
+          {t(confirm ? 'outages.confirm_button' : 'outages.unsubscribe_button')}
+        </button>
+      </div>
+    );
+  }
 
   const NoticeIcon = notice?.tone === 'error' ? HiExclamationCircle : notice?.tone === 'ok' ? HiCheckCircle : HiEnvelope;
 

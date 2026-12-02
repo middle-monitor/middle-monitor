@@ -172,3 +172,22 @@ func TestIntegrationOutageLinksRejectUnknownTokens(t *testing.T) {
 		t.Errorf("an invalid address: status %d, want 400", rec.Code)
 	}
 }
+
+// Spraying the form with fresh addresses must stop costing us confirmations
+// once the hourly cap is reached: they share the SMTP account of password
+// resets and alerts.
+func TestIntegrationOutageConfirmationsAreCappedPerHour(t *testing.T) {
+	db := outageSubscribersDB(t)
+	if _, err := db.Exec(`
+		INSERT INTO outage_subscribers (email, token, confirm_sent_at)
+		SELECT 'spray' || i || '@example.com', md5(i::text), NOW() FROM generate_series(1, 300) i`); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if sub := subscribe(t, db, "one-more@example.com"); sub.SendConfirmation {
+		t.Error("past 300 confirmations in an hour, no more may be sent")
+	}
+	db.Exec(`UPDATE outage_subscribers SET confirm_sent_at = NOW() - INTERVAL '2 hours'`)
+	if sub := subscribe(t, db, "next-hour@example.com"); !sub.SendConfirmation {
+		t.Error("the cap is per hour: older sends must not block new ones")
+	}
+}

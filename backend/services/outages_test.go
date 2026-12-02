@@ -3,6 +3,8 @@ package services
 import (
 	"database/sql"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -295,5 +297,23 @@ func TestSignup_OutagesSlugIsReserved(t *testing.T) {
 	})
 	if !errors.Is(err, ErrOrgExists) {
 		t.Fatalf("signing up with the reserved slug must fail as taken, got %v", err)
+	}
+}
+
+// A lapsed or hijacked status page domain could redirect the worker to an
+// internal service: the fetch goes through the same guard as the checks.
+func TestOfficial_FetchRefusesPrivateTargets(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Write([]byte(`{"status":{"indicator":"none"},"components":[]}`))
+	}))
+	defer srv.Close()
+
+	t.Setenv("BLOCK_PRIVATE_TARGETS", "false")
+	if _, err := FetchStatuspageSummary(srv.URL); err != nil {
+		t.Fatalf("control: an unguarded fetch must work, got %v", err)
+	}
+	t.Setenv("BLOCK_PRIVATE_TARGETS", "true")
+	if _, err := FetchStatuspageSummary(srv.URL); err == nil {
+		t.Error("with private targets blocked, a loopback status page must be refused")
 	}
 }
