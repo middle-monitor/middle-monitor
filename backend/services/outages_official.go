@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"time"
+
+	"middle-monitor/backend/internal/netguard"
 )
 
 // Official status of a tracked service, read from its status page. Maintenance
@@ -18,7 +20,7 @@ const (
 
 const officialStatusMaxBody = 4 << 20
 
-var officialStatusClient = &http.Client{Timeout: 10 * time.Second}
+const officialStatusTimeout = 10 * time.Second
 
 type statuspageSummary struct {
 	Status struct {
@@ -39,7 +41,9 @@ func FetchStatuspageSummary(baseURL string) ([]byte, error) {
 		return nil, fmt.Errorf("%w: %w", ErrOfficialStatusFetch, err)
 	}
 	req.Header.Set("User-Agent", "MiddleMonitorOutages/1.0 (+https://middlemonitor.io/outages)")
-	resp, err := officialStatusClient.Do(req)
+	// Status pages are third-party domains that can lapse or be taken over: a
+	// redirect must not walk the worker into the internal network.
+	resp, err := netguard.HTTPClient(officialStatusTimeout).Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrOfficialStatusFetch, err)
 	}

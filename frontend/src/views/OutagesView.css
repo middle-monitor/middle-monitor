@@ -253,6 +253,45 @@
   outline-offset: 2px;
 }
 
+/* An email link waits for a click: mail scanners open links too. */
+.outages-link-action {
+  max-width: 560px;
+  padding: 1.25rem 1.5rem;
+  background: var(--outages-panel);
+  border: 1px solid var(--outages-line);
+  border-radius: 12px;
+}
+
+.outages-link-action p {
+  margin: 0 0 1rem;
+  line-height: 1.6;
+}
+
+.outages-link-action button {
+  padding: 0.7rem 1.25rem;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.outages-button-primary {
+  background: var(--outages-accent);
+  border: none;
+  color: #ffffff;
+}
+
+.outages-button-quiet {
+  background: transparent;
+  border: 1px solid var(--outages-line);
+  color: var(--outages-ink);
+}
+
+.outages-link-action button:focus-visible {
+  outline: 2px solid var(--outages-accent);
+  outline-offset: 2px;
+}
+
 .outages-hint,
 .outages-notice {
   margin: 0.75rem 0 0;
