@@ -2173,11 +2173,6 @@
     "github": "Une étoile sur GitHub",
     "read_only": "Cette démo est en lecture seule."
   },
-  "launch": {
-    "ph_banner": "Nous sommes sur Product Hunt aujourd'hui.",
-    "ph_cta": "Venez nous dire bonjour",
-    "ph_dismiss": "Fermer"
-  },
   "legal": {
     "updated": "Dernière mise à jour : 19 juillet 2026",
     "contact_cta": "Des questions ? Contactez-nous.",

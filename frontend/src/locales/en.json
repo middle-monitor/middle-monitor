@@ -2173,11 +2173,6 @@
     "github": "Star on GitHub",
     "read_only": "This demo is read-only."
   },
-  "launch": {
-    "ph_banner": "We're live on Product Hunt today.",
-    "ph_cta": "Come say hi",
-    "ph_dismiss": "Dismiss"
-  },
   "legal": {
     "updated": "Last updated: July 19, 2026",
     "contact_cta": "Questions? Contact us.",
