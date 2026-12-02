@@ -285,3 +285,23 @@ func TestIntegrationOutageBurstIsKeptNotPublished(t *testing.T) {
 		t.Errorf("the burst ends when failures stop coming together: ended=%v, want %v", ended, t3)
 	}
 }
+
+// A customer owning the slug is permanent: retrying every minute would only
+// fill the logs, so the tracker stops instead of looping.
+func TestIntegrationOutageTrackerStopsOnACustomerOrg(t *testing.T) {
+	db := integrationDB(t)
+	orgID := seedOrg(t, db, services.OutagesOrgSlug)
+	if _, err := db.Exec(`INSERT INTO users (organization_id, email, password_hash, name) VALUES ($1, 'owner@example.com', 'x', 'Owner')`, orgID); err != nil {
+		t.Fatalf("seed user: %v", err)
+	}
+	done := make(chan bool, 1)
+	go func() { done <- syncOutagesUntilReady(db, outageTestTargets()) }()
+	select {
+	case ready := <-done:
+		if ready {
+			t.Error("the tracker must not start on a customer org")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("a customer org is a permanent error: the sync must stop, not retry")
+	}
+}

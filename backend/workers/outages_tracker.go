@@ -2,6 +2,7 @@ package workers
 
 import (
 	"database/sql"
+	"errors"
 	"log/slog"
 	"os"
 	"time"
@@ -24,14 +25,32 @@ func StartOutagesTracker(db *sql.DB) {
 		slog.Error("outages tracker not started", "error", err)
 		return
 	}
-	if err := services.SyncOutageTargets(db, targets); err != nil {
-		slog.Error("outages tracker not started", "error", err)
-		return
+	go func() {
+		if !syncOutagesUntilReady(db, targets) {
+			return
+		}
+		// Two loops: slow status pages must never delay or age the verdicts.
+		go everyMinute(func() { pollOfficialStatuses(db, targets) })
+		everyMinute(func() { evaluateOutages(db, time.Now().UTC()) })
+	}()
+}
+
+// syncOutagesUntilReady retries the sync: the api applies migrations, so on a
+// deploy the worker can start before the tables exist.
+func syncOutagesUntilReady(db *sql.DB, targets []services.OutageTarget) bool {
+	for {
+		err := services.SyncOutageTargets(db, targets)
+		if err == nil {
+			slog.Info("outages tracker started", "targets", len(targets))
+			return true
+		}
+		if errors.Is(err, services.ErrOutagesOrgSlugTaken) {
+			slog.Error("outages tracker not started", "error", err)
+			return false
+		}
+		slog.Warn("outages tracker sync failed, retrying", "error", err)
+		time.Sleep(outagesTrackerInterval)
 	}
-	// Two loops: slow status pages must never delay or age the verdicts.
-	go everyMinute(func() { pollOfficialStatuses(db, targets) })
-	go everyMinute(func() { evaluateOutages(db, time.Now().UTC()) })
-	slog.Info("outages tracker started", "targets", len(targets))
 }
 
 func everyMinute(run func()) {
