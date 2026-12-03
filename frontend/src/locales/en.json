@@ -863,7 +863,7 @@
     "cert_value": "{{issuer}}, expires in {{days}} days",
     "detail_checked": "Checked",
     "cta_title": "Know the next time {{host}} goes down",
-    "cta_body": "Middle Monitor checks it every minute and emails you when it fails. Free, no card.",
+    "cta_body": "Middle Monitor checks it every minute and alerts you when it fails. 14 days of Pro free, no card, then a free plan that keeps checking it.",
     "cta_button": "Monitor it free",
     "error_generic": "The check could not run. Try again in a minute.",
     "faq_title": "Questions",
@@ -872,7 +872,7 @@
     "q2": "Where do you check from?",
     "a2": "From our server in France. If the site works for you but not for us, the problem can be the route in between or a regional block.",
     "q3": "Can I check my own site every minute?",
-    "a3": "Yes: create a free account and add it as an HTTP check. You get an email when it fails, and a public status page if you want one.",
+    "a3": "Yes: create an account and add it as an HTTP check. The 14-day Pro trial, no card, includes alerts by email, Slack or webhook; after it, the free plan keeps checking one service every minute and its public status page.",
     "q4": "Do you keep the addresses I check?",
     "a4": "No. The address is checked once and not saved, unless you choose to monitor it."
   },

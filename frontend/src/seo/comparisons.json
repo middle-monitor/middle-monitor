@@ -261,6 +261,111 @@
           "a": "Checks are executed periodically by the Middle Monitor backend workers, so no agent is required on the machine or endpoint being checked."
         }
       ]
+    },
+    {
+      "slug": "atlassian-statuspage",
+      "competitor": "Atlassian Statuspage",
+      "h1": "A status page that updates itself from real checks",
+      "lead": "Middle Monitor publishes a public status page built from the checks it already runs: current state, daily uptime and incidents come from measurements, not from someone remembering to post an update.",
+      "fair": "Atlassian Statuspage is built for incident communication: writing updates by hand, notifying subscribers by email or SMS, custom domains and audience-specific pages. If that workflow is what you need, it is the specialist.",
+      "sections": [
+        {
+          "title": "Generated from measurements",
+          "body": "Pick which checks are public and they appear at middlemonitor.io/status/your-organization with their current state, uptime percentage and one bar per day. Incidents open and resolve with the checks, so the page cannot stay green while a service fails."
+        },
+        {
+          "title": "Honest when the data is old",
+          "body": "If results stop arriving, a component turns to unknown after three missed intervals instead of showing its last good state. Visitors never read a stale green page."
+        },
+        {
+          "title": "Downtime you can point at",
+          "body": "Each day bar carries the minutes the check spent failing that day, derived from its own sampling interval, and scheduled maintenance windows are shown on the page."
+        },
+        {
+          "title": "The monitoring is already there",
+          "body": "The same checks feed alerting, incidents and the dashboard: HTTP, ping, TCP, DNS, SQL, certificate, SNMP and heartbeat checks, next to host metrics, logs, traces and errors."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Can I write incident updates by hand?",
+          "a": "No. The page shows what the checks measured: incidents open and close with them. Teams that publish written updates to subscribers are better served by a dedicated incident communication tool."
+        },
+        {
+          "q": "Is the status page included in the free plan?",
+          "a": "Yes. Any organization can choose which checks to publish; the length of the daily history follows the plan's data retention, up to 90 days."
+        }
+      ]
+    },
+    {
+      "slug": "uptime-kuma",
+      "competitor": "Uptime Kuma",
+      "h1": "A self-hosted Uptime Kuma alternative that goes past uptime",
+      "lead": "Middle Monitor self-hosts from one Docker Compose file like Uptime Kuma does, and adds what an uptime tool leaves out: host metrics, logs, traces, errors and the context to tie a failed check to its cause.",
+      "fair": "Uptime Kuma is MIT-licensed, runs as a single lightweight container, has a large community and many notification integrations. If you only need uptime checks and status pages on a small server, it is lighter than Middle Monitor.",
+      "sections": [
+        {
+          "title": "One Compose file, no plan limits",
+          "body": "The self-hosted stack starts with one Docker Compose file: the api, workers and dashboard alongside Postgres, Kafka and OpenSearch. A self-hosted instance has no plan limits."
+        },
+        {
+          "title": "Checks and the machines behind them",
+          "body": "HTTP, ping, TCP, DNS, SQL, certificate, SNMP and heartbeat checks, plus an agent that reports CPU, RAM, disk and network and collects logs from files, Docker, Kubernetes and journald."
+        },
+        {
+          "title": "Applications too",
+          "body": "SDKs for Go, TypeScript, Python and Rust send errors, traces and logs, so a failing check sits next to the exceptions and slow requests from the same minutes."
+        },
+        {
+          "title": "Built for teams",
+          "body": "Organizations with admin, read-write and read-only roles, two-factor authentication, API keys, a REST API and a Terraform provider."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Middle Monitor open source like Uptime Kuma?",
+          "a": "It is source-available under FSL-1.1-ALv2: free to use, modify and self-host for any purpose except offering it as a competing commercial service, and each release becomes Apache 2.0 two years after it is published. Uptime Kuma is under the MIT license."
+        },
+        {
+          "q": "Does it need more resources than Uptime Kuma?",
+          "a": "Yes. Postgres, Kafka and OpenSearch run alongside the application to store metrics, logs and traces, so plan for a small server rather than a single container."
+        }
+      ]
+    },
+    {
+      "slug": "healthchecks-cronitor",
+      "competitor": "Healthchecks.io and Cronitor",
+      "h1": "Cron job monitoring next to the server the job runs on",
+      "lead": "Middle Monitor heartbeat checks tell you when a scheduled job stops checking in, and keep the host metrics and logs of the machine it runs on one click away.",
+      "fair": "Healthchecks.io and Cronitor are focused cron monitors: cron expression schedules, start and finish pings that time each run, and many integrations. If job monitoring is all you need, they go deeper on it.",
+      "sections": [
+        {
+          "title": "A URL per job",
+          "body": "Each heartbeat check has its own ping URL. The job calls it with GET, HEAD or POST when it succeeds; silence past the expected interval plus a grace period opens an incident."
+        },
+        {
+          "title": "Failures reported on the spot",
+          "body": "A job can call the fail URL to open an incident at once instead of waiting for the grace period, and pipe its output there so the alert shows what went wrong."
+        },
+        {
+          "title": "The machine behind the job",
+          "body": "The agent on the same server reports CPU, RAM, disk and network and collects logs from files and journald, so a missed run sits next to a full disk or an out-of-memory kill."
+        },
+        {
+          "title": "One alerting setup",
+          "body": "Heartbeats share incidents, maintenance windows and notification channels with every other check: email, Slack, webhooks and more."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Does it read cron expressions?",
+          "a": "No. A heartbeat expects a ping every interval you set, with a grace period for jobs that run long. Schedules that cron expressions describe precisely, such as weekdays only, are better served by a dedicated cron monitor."
+        },
+        {
+          "q": "Can a job send its error output?",
+          "a": "Yes. A POST to the fail URL opens an incident immediately and keeps the start of the body in the alert."
+        }
+      ]
     }
   ]
 }
