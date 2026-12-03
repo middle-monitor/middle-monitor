@@ -96,7 +96,7 @@
         },
         {
           "title": "Alerting built in, not bolted on",
-          "body": "Slack, email, Jira Service Management, WhatsApp and SMS, or a generic JSON webhook. Each channel can be toggled without touching configuration files. Alerts fire only after N consecutive bad results, so a single blip does not page anyone."
+          "body": "Email, Slack, Microsoft Teams, Discord, Telegram, WhatsApp, PagerDuty, Jira Service Management or a generic JSON webhook. Each channel can be toggled without touching configuration files. Alerts fire only after N consecutive bad results, so a single blip does not page anyone."
         },
         {
           "title": "Applications in the same place as infrastructure",
@@ -106,7 +106,7 @@
       "faq": [
         {
           "q": "Is Middle Monitor self-hostable?",
-          "a": "Yes. Middle Monitor is open source (github.com/middle-monitor/middle-monitor): one Docker Compose file runs it on your own servers, with no plan limits. The hosted Free and Pro plans are there if you would rather not operate it."
+          "a": "Yes. One Docker Compose file runs it on your own servers, with no plan limits. The code is source-available on GitHub (github.com/middle-monitor/middle-monitor) under the FSL-1.1-ALv2 license, and each release becomes Apache 2.0 two years after it is published. The hosted Free and Pro plans are there if you would rather not operate it."
         },
         {
           "q": "Does it support SNMP?",
@@ -248,7 +248,7 @@
         },
         {
           "title": "Notification channels",
-          "body": "Slack, email, Jira Service Management, WhatsApp and SMS, or a JSON webhook to your own API. Channels are toggled from the interface."
+          "body": "Email, Slack, Microsoft Teams, Discord, Telegram, WhatsApp, PagerDuty, Jira Service Management or a JSON webhook to your own API. Channels are toggled from the interface."
         }
       ],
       "faq": [
