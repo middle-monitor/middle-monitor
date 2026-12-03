@@ -191,3 +191,28 @@ func TestIntegrationOutageConfirmationsAreCappedPerHour(t *testing.T) {
 		t.Error("the cap is per hour: older sends must not block new ones")
 	}
 }
+
+// The admin panel counts the waitlist: an unsubscribed address that had
+// confirmed must leave the confirmed count, or the list looks bigger than it is.
+func TestIntegrationOutageSnapshotCountsSubscribers(t *testing.T) {
+	db := outageSubscribersDB(t)
+	subscribe(t, db, "pending@example.com")
+	confirmed := subscribe(t, db, "confirmed@example.com")
+	gone := subscribe(t, db, "gone@example.com")
+	for _, token := range []string{confirmed.Token, gone.Token} {
+		if err := services.ConfirmOutageSubscription(db, token); err != nil {
+			t.Fatalf("confirm: %v", err)
+		}
+	}
+	if err := services.UnsubscribeFromOutages(db, gone.Token); err != nil {
+		t.Fatalf("unsubscribe: %v", err)
+	}
+	snap, err := services.GetOutageSnapshot(db)
+	if err != nil {
+		t.Fatalf("snapshot: %v", err)
+	}
+	want := services.OutageSubscriberCounts{Pending: 1, Confirmed: 1, Unsubscribed: 1}
+	if snap.Subscribers != want {
+		t.Errorf("got %+v, want %+v", snap.Subscribers, want)
+	}
+}

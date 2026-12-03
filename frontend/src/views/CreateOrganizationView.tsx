@@ -137,6 +137,8 @@ export default function CreateOrganizationView() {
       const result = await register(email, password, name, organizationName, organizationSlug);
       const slug = result?.organization?.slug ?? 'default';
       if (monitor) rememberPendingMonitor(monitor, email);
+      // The only signal that an account exists: Signup Start counts clicks on the CTA.
+      (window as { plausible?: (event: string) => void }).plausible?.('Signup Complete');
       navigate(`/organizations/${slug}`);
     } catch (err: any) {
       setSubmitError(err.response?.data?.error || t('auth.create_org.error_generic'));
@@ -189,7 +191,7 @@ export default function CreateOrganizationView() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="auth-form" noValidate>
+            <form onSubmit={handleSubmit} className="auth-form plausible-event-name=Signup+Submit" noValidate>
               <div className="form-group">
                 <label htmlFor="organizationName">{t('auth.create_org.org_name')}</label>
                 <input

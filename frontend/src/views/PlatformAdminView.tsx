@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { HiOutlineBuildingOffice2, HiOutlineLockClosed, HiOutlineArrowLeft } from 'react-icons/hi2';
 import { useAuth } from '../contexts/AuthContext';
 import { platformAdminApi, type PlatformOrganization } from '../api';
+import { OutageTrackerCard } from '../components/OutageTrackerCard';
 
 const PLANS = ['free', 'pro', 'custom'] as const;
 
@@ -141,6 +142,8 @@ export default function PlatformAdminView() {
           </table>
         )}
       </div>
+
+      <OutageTrackerCard />
     </div>
   );
 }
