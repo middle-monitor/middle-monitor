@@ -4,9 +4,13 @@
 # expect:     the status code that means "the service answered". Omitted = any 2xx.
 #             An API that rejects an anonymous call with 401 is up: it answered.
 # statuspage: base URL of an Atlassian Statuspage (or compatible) official page.
+#             Other formats append their own path to it; status.io takes the full API URL.
 #             Omitted = no machine-readable official page; the official side stays unknown.
+# format:     reader for that page: omitted = Atlassian Statuspage, or statusio, slack, heroku, betterstack.
+#             Only add a format whose status values are documented: an unread value stays unknown.
 # component:  exact component name on that page. Omitted = the page's global indicator.
 #             It must match one non-group component exactly, or the official side reads unknown.
+# group:      Atlassian group of that component, when its name is used in several groups (Atlassian only).
 #
 # Before adding an entry, fetch the url with Go's default User-Agent: some sites
 # answer it with 403, which would read as an outage.
@@ -22,7 +26,7 @@ controls:
 targets:
   # Code and packages
   - {slug: github, name: GitHub, category: code, url: "https://api.github.com", statuspage: "https://www.githubstatus.com", component: "API Requests"}
-  - {slug: gitlab, name: GitLab.com, category: code, url: "https://gitlab.com/api/v4/version", expect: 401}
+  - {slug: gitlab, name: GitLab.com, category: code, url: "https://gitlab.com/api/v4/version", expect: 401, statuspage: "https://api.status.io/1.0/status/5b36dc6502d06804c08349f7", format: statusio, component: "API"}
   - {slug: npm, name: npm, category: code, url: "https://registry.npmjs.org/", statuspage: "https://status.npmjs.org", component: "Package installation"}
   - {slug: docker-hub, name: Docker Hub, category: code, url: "https://registry-1.docker.io/v2/", expect: 401, statuspage: "https://www.dockerstatus.com", component: "Docker Hub Registry"}
   - {slug: pypi, name: PyPI, category: code, url: "https://pypi.org/pypi/six/1.16.0/json", statuspage: "https://status.python.org", component: "pypi.org - General"}
@@ -37,7 +41,7 @@ targets:
   - {slug: vercel, name: Vercel, category: cloud, url: "https://api.vercel.com/v2/user", expect: 403, statuspage: "https://www.vercel-status.com", component: "API"}
   - {slug: netlify, name: Netlify, category: cloud, url: "https://api.netlify.com/api/v1/user", expect: 401, statuspage: "https://www.netlifystatus.com", component: "API"}
   - {slug: render, name: Render, category: cloud, url: "https://api.render.com/v1/services", expect: 401, statuspage: "https://status.render.com", component: "Render Platform API"}
-  - {slug: heroku, name: Heroku, category: cloud, url: "https://api.heroku.com/apps", expect: 400}
+  - {slug: heroku, name: Heroku, category: cloud, url: "https://api.heroku.com/apps", expect: 400, statuspage: "https://status.heroku.com", format: heroku, component: "Tools"}
   - {slug: digitalocean, name: DigitalOcean, category: cloud, url: "https://api.digitalocean.com/v2/account", expect: 401, statuspage: "https://status.digitalocean.com", component: "API"}
   - {slug: linode, name: Linode (Akamai), category: cloud, url: "https://api.linode.com/v4/account", expect: 401, statuspage: "https://status.linode.com", component: "Cloud Manager and API"}
   - {slug: supabase, name: Supabase, category: cloud, url: "https://api.supabase.com/v1/projects", expect: 401, statuspage: "https://status.supabase.com"}
@@ -51,17 +55,18 @@ targets:
   - {slug: mistral, name: Mistral AI, category: ai, url: "https://api.mistral.ai/v1/models", expect: 401, statuspage: "https://status.mistral.ai", component: "Completion API"}
   - {slug: groq, name: Groq, category: ai, url: "https://api.groq.com/openai/v1/models", expect: 401, statuspage: "https://groqstatus.com", component: "API"}
   - {slug: cohere, name: Cohere, category: ai, url: "https://api.cohere.com/v1/models", expect: 401, statuspage: "https://status.cohere.com", component: "All Endpoints"}
-  - {slug: hugging-face, name: Hugging Face, category: ai, url: "https://huggingface.co/api/models?limit=1"}
-  - {slug: replicate, name: Replicate, category: ai, url: "https://api.replicate.com/v1/models", expect: 401}
+  - {slug: hugging-face, name: Hugging Face, category: ai, url: "https://huggingface.co/api/models?limit=1", statuspage: "https://status.huggingface.co", format: betterstack, component: "Huggingface Hub"}
+  - {slug: replicate, name: Replicate, category: ai, url: "https://api.replicate.com/v1/models", expect: 401, statuspage: "https://www.cloudflarestatus.com", component: "Replicate"}
   - {slug: openrouter, name: OpenRouter, category: ai, url: "https://openrouter.ai/api/v1/key", expect: 401}
 
   # Payments
+  # status.stripe.com/current answers "up" but stopped changing in February 2024: do not wire it.
   - {slug: stripe, name: Stripe, category: payments, url: "https://api.stripe.com/v1/charges", expect: 401}
   - {slug: paypal, name: PayPal, category: payments, url: "https://api-m.paypal.com/v1/oauth2/token", expect: 401}
   - {slug: paddle, name: Paddle, category: payments, url: "https://api.paddle.com/products", expect: 403, statuspage: "https://paddlestatus.com"}
 
   # Collaboration
-  - {slug: slack, name: Slack, category: collaboration, url: "https://slack.com/api/api.test"}
+  - {slug: slack, name: Slack, category: collaboration, url: "https://slack.com/api/api.test", statuspage: "https://slack-status.com", format: slack, component: "Apps/Integrations/APIs"}
   - {slug: notion, name: Notion, category: collaboration, url: "https://api.notion.com/v1/users", expect: 401, statuspage: "https://www.notion-status.com", component: "Notion API"}
   - {slug: discord, name: Discord, category: collaboration, url: "https://discord.com/api/v10/gateway", statuspage: "https://discordstatus.com", component: "API"}
   - {slug: linear, name: Linear, category: collaboration, url: "https://api.linear.app/graphql", expect: 400, statuspage: "https://linearstatus.com", component: "US Region – Linear API"}
@@ -73,7 +78,7 @@ targets:
 
   # Developer services
   - {slug: twilio, name: Twilio, category: devtools, url: "https://api.twilio.com/2010-04-01", statuspage: "https://status.twilio.com", component: "REST API"}
-  - {slug: sendgrid, name: SendGrid, category: devtools, url: "https://api.sendgrid.com/v3/scopes", expect: 401}
+  - {slug: sendgrid, name: SendGrid, category: devtools, url: "https://api.sendgrid.com/v3/scopes", expect: 401, statuspage: "https://status.sendgrid.com", group: "MAIL SENDING US", component: "API v3"}
   - {slug: resend, name: Resend, category: devtools, url: "https://api.resend.com/domains", expect: 401, statuspage: "https://resend-status.com", component: "General API"}
   - {slug: postmark, name: Postmark, category: devtools, url: "https://api.postmarkapp.com/server", expect: 401}
   - {slug: clerk, name: Clerk, category: devtools, url: "https://api.clerk.com/v1/users", expect: 401, statuspage: "https://status.clerk.com", component: "Platform API"}
