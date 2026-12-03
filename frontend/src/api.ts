@@ -91,6 +91,11 @@ api.interceptors.response.use(
       );
     }
 
+    // Sending actions wait for a confirmed email: say so in the user's language.
+    if (status === 403 && error.response?.data?.error === 'email not verified') {
+      error.response.data.error = i18n.t('auth.verify.required_error');
+    }
+
     if (status !== 401 || isAuthCall || original?._retry) {
       return Promise.reject(error);
     }

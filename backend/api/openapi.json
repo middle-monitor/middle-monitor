@@ -957,8 +957,8 @@
         "security": []
       },
       "post": {
-        "operationId": "middleware.RequireMFAEnrollment",
-        "summary": "Middleware.require mfaenrollment",
+        "operationId": "middleware.RequireVerifiedEmail",
+        "summary": "Middleware.require verified email",
         "tags": [
           "api"
         ],
