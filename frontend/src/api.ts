@@ -332,9 +332,33 @@ export interface PlatformOrganization {
   created_at: string;
 }
 
+// Outage tracker calibration view, platform owner only.
+export interface OutageTrackerSnapshot {
+  generated_at: string;
+  targets: {
+    slug: string;
+    name: string;
+    category: string;
+    control: boolean;
+    measured: string;
+    official: string;
+  }[];
+  events: {
+    slug: string;
+    name: string;
+    started_at: string;
+    ended_at?: string;
+    acknowledged_at?: string;
+    unacknowledged_minutes: number;
+  }[];
+  bursts: { started_at: string; ended_at?: string; targets: string[] }[];
+  subscribers: { pending: number; confirmed: number; unsubscribed: number };
+}
+
 export const platformAdminApi = {
   listOrganizations: () =>
     api.get<PlatformOrganization[]>('/platform-admin/organizations'),
+  outages: () => api.get<OutageTrackerSnapshot>('/platform-admin/outages'),
   setPlan: (organizationId: number, plan: string) =>
     api.patch<{ plan: string }>(
       `/platform-admin/organizations/${organizationId}/plan`,
