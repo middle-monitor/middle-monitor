@@ -1046,6 +1046,20 @@
   }
 }
 
+/* Docs adds search, theme and menu buttons to the shared header: below
+   1024px the logo keeps its icon only, and the home anchors wait for 1400px. */
+@media (max-width: 1023px) {
+  .doc-view .site-logo > span {
+    display: none;
+  }
+}
+
+@media (max-width: 1399px) {
+  .doc-view .site-nav-secondary {
+    display: none;
+  }
+}
+
 /* ─── Header: theme toggle ─── */
 .doc-theme-toggle {
   display: flex;
