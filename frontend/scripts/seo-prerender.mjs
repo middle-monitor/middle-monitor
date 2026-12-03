@@ -80,6 +80,7 @@ function homeBody() {
       <a href="/docs">${esc(h.nav.docs)}</a>
       <a href="/alternatives">${esc(en.public.nav_alternatives)}</a>
       <a href="/status">${esc(en.public.nav_status)}</a>
+      <a href="/outages">${esc(en.public.nav_outages)}</a>
       <a href="/login">${esc(h.nav.sign_in)}</a>
       <a href="/get-started">${esc(h.nav.get_started)}</a>
     </nav>`;

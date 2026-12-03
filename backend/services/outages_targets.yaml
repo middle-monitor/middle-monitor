@@ -6,6 +6,10 @@
 # statuspage: base URL of an Atlassian Statuspage (or compatible) official page.
 #             Omitted = no machine-readable official page; the official side stays unknown.
 # component:  exact component name on that page. Omitted = the page's global indicator.
+#             It must match one non-group component exactly, or the official side reads unknown.
+#
+# Before adding an entry, fetch the url with Go's default User-Agent: some sites
+# answer it with 403, which would read as an outage.
 #
 # Entries under controls: are targets that almost never fail; when two of them
 # fail, the fault is ours. Only that section makes a control.
