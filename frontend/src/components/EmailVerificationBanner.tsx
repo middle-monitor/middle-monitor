@@ -9,13 +9,8 @@ type ResendState = 'idle' | 'sending' | 'sent' | 'error';
 
 // The dashboard is usable before the email is confirmed; only sending (alerts,
 // invites, channels) waits for it, so this asks instead of blocking.
-const REFRESH_MS = 30_000;
 
-/**
- * Asks an unverified user to confirm their email. It refreshes the session now
- * and then: once the address is confirmed (here or on another device), the new
- * token carries email_verified=true and the banner goes away.
- */
+/** Asks an unverified user to confirm their email, until a refreshed session says it is. */
 export function EmailVerificationBanner() {
   const { t } = useTranslation();
   const { user, refreshSession } = useAuth();
@@ -24,14 +19,16 @@ export function EmailVerificationBanner() {
   // An absent flag (legacy tokens) counts as verified.
   const verified = user?.email_verified !== false;
 
+  // The link is opened in another tab: coming back here is when to look again.
   useEffect(() => {
     if (verified) return;
-    const id = window.setInterval(() => {
+    const onFocus = () => {
       refreshSession().catch(() => {
         /* refresh token may be expired; the user can re-login */
       });
-    }, REFRESH_MS);
-    return () => window.clearInterval(id);
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
   }, [verified, refreshSession]);
 
   if (verified) return null;

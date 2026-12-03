@@ -187,7 +187,7 @@ func TestPublishingAStatusPageRequiresAnAdmin(t *testing.T) {
 // lose the signups the gate used to block. What reaches a third party (invites,
 // channels, tests), bills or calls a paid model still waits for the address.
 func TestUnverifiedAccountsWorkButCannotSendYet(t *testing.T) {
-	os.Setenv("JWT_SECRET", strings.Repeat("t", 48))
+	t.Setenv("JWT_SECRET", strings.Repeat("t", 48))
 	router := realRouter(t)
 	claims := services.JWTClaims{
 		UserID: 7, OrganizationID: 1, OrganizationSlug: "acme", Role: "admin",
@@ -218,6 +218,10 @@ func TestUnverifiedAccountsWorkButCannotSendYet(t *testing.T) {
 		{"PUT", "/subscription"},
 		{"POST", "/errors/1/explain"},
 		{"POST", "/services/results/1/explain"},
+		// A key or token authenticates as verified: minting one is the same as sending.
+		{"POST", "/api-keys"},
+		// A published page is read by anyone.
+		{"PUT", "/status-page"},
 	} {
 		if rec := call(r[0], r[1]); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "email not verified") {
 			t.Errorf("%s %s: got %d %q, want the email gate", r[0], r[1], rec.Code, rec.Body.String())
@@ -228,5 +232,12 @@ func TestUnverifiedAccountsWorkButCannotSendYet(t *testing.T) {
 		if rec.Body.String() == muxNotFound || strings.Contains(rec.Body.String(), "email not verified") {
 			t.Errorf("%s %s: got %d %q, a new account must reach it", r[0], r[1], rec.Code, rec.Body.String())
 		}
+	}
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("POST", "/api/v1/auth/api-tokens", strings.NewReader(`{}`))
+	req.Header.Set("Authorization", "Bearer "+token)
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "email not verified") {
+		t.Errorf("minting a personal token: got %d %q, want the email gate", rec.Code, rec.Body.String())
 	}
 }

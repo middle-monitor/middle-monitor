@@ -277,6 +277,7 @@
       "error_generic": "Échec de la création. Réessayez."
     },
     "verify": {
+      "required_error": "Confirmez d'abord votre email : nous vous avons envoyé un lien (voir le bandeau en haut).",
       "banner_message": "Confirmez votre email pour recevoir les alertes : nous avons envoyé un lien à {{email}}.",
       "resend": "Renvoyer l'email",
       "resending": "Envoi...",

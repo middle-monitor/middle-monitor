@@ -25,13 +25,15 @@ var methodLiteral = regexp.MustCompile(`"([A-Z]+)"`)
 // routerPrefixes maps the subrouter variables of server.go to the path prefix
 // they were created with.
 var routerPrefixes = map[string]string{
-	"r":             "",
-	"api":           "/api/v1",
-	"authRoutes":    "/api/v1/auth",
-	"protected":     "/api/v1",
-	"org":           "/api/v1/organizations/{org_slug}",
-	"orgAdmin":      "/api/v1/organizations/{org_slug}",
-	"platformAdmin": "/api/v1/platform-admin",
+	"r":                "",
+	"api":              "/api/v1",
+	"authRoutes":       "/api/v1/auth",
+	"protected":        "/api/v1",
+	"org":              "/api/v1/organizations/{org_slug}",
+	"orgAdmin":         "/api/v1/organizations/{org_slug}",
+	"verified":         "/api/v1/organizations/{org_slug}",
+	"orgAdminVerified": "/api/v1/organizations/{org_slug}",
+	"platformAdmin":    "/api/v1/platform-admin",
 }
 
 // ParseRegisteredRoutes reads the router setup source and returns the full paths

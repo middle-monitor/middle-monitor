@@ -277,6 +277,7 @@
       "error_generic": "Creation failed. Please try again."
     },
     "verify": {
+      "required_error": "Confirm your email first: we sent you a link (see the banner at the top).",
       "banner_message": "Confirm your email to receive alerts: we sent a link to {{email}}.",
       "resend": "Resend email",
       "resending": "Sending...",

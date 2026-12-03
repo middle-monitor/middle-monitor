@@ -123,8 +123,9 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	// MFAEnrollmentRequired unset, so a user still owing an authenticator could
 	// otherwise mint one and reach the org data the gate is holding them back from.
 	// Listing and deleting stay open — neither hands out new access.
+	// A token also authenticates as verified: minting one waits for the email too.
 	protected.Handle("/auth/api-tokens",
-		middleware.RequireMFAEnrollment(handleCreatePersonalToken(authService))).Methods("POST")
+		middleware.RequireVerifiedEmail(middleware.RequireMFAEnrollment(handleCreatePersonalToken(authService)))).Methods("POST")
 	protected.HandleFunc("/auth/api-tokens/{id}", handleDeletePersonalToken(authService)).Methods("DELETE")
 
 	// Cross-organization admin routes, gated to PLATFORM_ADMIN_EMAILS rather than
@@ -187,7 +188,7 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	orgAdminVerified.HandleFunc("/billing-portal", handleCreateBillingPortal(db)).Methods("POST")
 	// Send a test email through the org's own SMTP config.
 	orgAdminVerified.HandleFunc("/smtp/test", handleTestSMTP(db)).Methods("POST")
-	orgAdmin.HandleFunc("/status-page", handleSetStatusPageChecks(db)).Methods("PUT")
+	orgAdminVerified.HandleFunc("/status-page", handleSetStatusPageChecks(db)).Methods("PUT")
 	orgAdmin.HandleFunc("", handleDeleteOrganization(db, authService, opensearch)).Methods("DELETE")
 
 	// Errors
@@ -288,7 +289,8 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 
 	// API Keys
 	org.HandleFunc("/api-keys", handleGetAPIKeys(db)).Methods("GET")
-	org.HandleFunc("/api-keys", handleCreateAPIKey(db)).Methods("POST")
+	// An API key authenticates as verified: minting one would skip the email gate.
+	verified.HandleFunc("/api-keys", handleCreateAPIKey(db)).Methods("POST")
 	org.HandleFunc("/api-keys/{id}", handleDeleteAPIKey(db)).Methods("DELETE")
 
 	// Install Tokens

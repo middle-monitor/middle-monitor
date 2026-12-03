@@ -72,6 +72,8 @@ export default function CreateOrganizationView() {
         return '';
       case 'name':
         if (!value.trim()) return t('auth.create_org.your_name') + ' ' + t('common.required');
+        // It also names the organization when that field is left empty.
+        if (value.length > 255) return t('metrics_view.add_host.error_name_too_long');
         return '';
       case 'email':
         if (!EMAIL_RE.test(value)) return t('settings.modal.error_email_invalid');
@@ -112,8 +114,11 @@ export default function CreateOrganizationView() {
     setIsLoading(true);
     try {
       // Every field the form does not need is one more reason to leave: the org is
-      // named after the person unless they say otherwise, and the api derives its slug.
-      const result = await register(email, password, name, organizationName.trim() || name.trim(), '');
+      // named after the person unless they say otherwise. Its slug then must not
+      // carry their name, which public status page URLs would expose.
+      const orgName = organizationName.trim();
+      const orgSlug = orgName ? '' : `team-${Math.random().toString(36).slice(2, 8)}`;
+      const result = await register(email, password, name, orgName || name.trim(), orgSlug);
       const slug = result?.organization?.slug ?? 'default';
       if (monitor) rememberPendingMonitor(monitor, email);
       // The only signal that an account exists: Signup Start counts clicks on the CTA.
