@@ -213,7 +213,7 @@ func TestOfficial_ReadsTheMeasuredComponentOnly(t *testing.T) {
 		{"", OfficialIncident},
 	}
 	for _, tc := range cases {
-		if got := OfficialStatusFromSummary([]byte(summaryJSON), tc.component); got != tc.want {
+		if got := ReadOfficialStatus(OutageTarget{Component: tc.component}, []byte(summaryJSON)); got != tc.want {
 			t.Errorf("component %q: got %q, want %q", tc.component, got, tc.want)
 		}
 	}
@@ -229,7 +229,7 @@ func TestOfficial_UnreadableIsUnknownNeverOperational(t *testing.T) {
 	}
 	components := map[string]string{"renamed component": "API", "ambiguous component": "Dup", "not json": "API Requests"}
 	for name, body := range cases {
-		if got := OfficialStatusFromSummary(body, components[name]); got != OfficialUnknown {
+		if got := ReadOfficialStatus(OutageTarget{Component: components[name]}, body); got != OfficialUnknown {
 			t.Errorf("%s: got %q, want unknown", name, got)
 		}
 	}
@@ -246,12 +246,20 @@ func TestOutageTargets_EmbeddedListIsValid(t *testing.T) {
 			controls++
 		}
 		// A component without a page would silently compare against nothing.
-		if tg.Component != "" && tg.StatusPage == "" {
-			t.Errorf("%s names a component but no status page", tg.Slug)
+		if (tg.Component != "" || tg.Group != "" || tg.Format != "") && tg.StatusPage == "" {
+			t.Errorf("%s names a component, group or format but no status page", tg.Slug)
 		}
 	}
 	if controls < outageControlsDownMin+1 {
 		t.Errorf("the controls rule needs at least %d controls, got %d", outageControlsDownMin+1, controls)
+	}
+}
+
+// A typo in a format must fail the load, not read every page as unknown in silence.
+func TestOutageTargets_UnknownFormatIsRejected(t *testing.T) {
+	data := []byte("targets:\n  - {slug: a, name: A, url: \"https://a\", statuspage: \"https://s\", format: statsio}\n")
+	if _, err := parseOutageTargets(data); err == nil {
+		t.Error("an unknown format must be rejected")
 	}
 }
 
@@ -309,11 +317,11 @@ func TestOfficial_FetchRefusesPrivateTargets(t *testing.T) {
 	defer srv.Close()
 
 	t.Setenv("BLOCK_PRIVATE_TARGETS", "false")
-	if _, err := FetchStatuspageSummary(srv.URL); err != nil {
+	if _, err := FetchOfficialStatus(srv.URL); err != nil {
 		t.Fatalf("control: an unguarded fetch must work, got %v", err)
 	}
 	t.Setenv("BLOCK_PRIVATE_TARGETS", "true")
-	if _, err := FetchStatuspageSummary(srv.URL); err == nil {
+	if _, err := FetchOfficialStatus(srv.URL); err == nil {
 		t.Error("with private targets blocked, a loopback status page must be refused")
 	}
 }

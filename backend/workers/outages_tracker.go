@@ -69,20 +69,21 @@ func pollOfficialStatuses(db *sql.DB, targets []services.OutageTarget) {
 		if t.StatusPage == "" {
 			continue
 		}
-		summary, fetched := summaries[t.StatusPage]
+		url := services.OfficialStatusURL(t)
+		summary, fetched := summaries[url]
 		if !fetched {
 			var err error
-			if summary, err = services.FetchStatuspageSummary(t.StatusPage); err != nil {
+			if summary, err = services.FetchOfficialStatus(url); err != nil {
 				slog.Warn("official status unavailable", "page", t.StatusPage, "error", err)
 			}
-			summaries[t.StatusPage] = summary
+			summaries[url] = summary
 		}
 		// A failed fetch is not a change of status: the last one stands, and its
 		// check time ages until the snapshot reads it as unknown.
 		if summary == nil {
 			continue
 		}
-		status := services.OfficialStatusFromSummary(summary, t.Component)
+		status := services.ReadOfficialStatus(t, summary)
 		if err := recordOfficialStatus(db, t.Slug, status, time.Now().UTC()); err != nil {
 			slog.Error("failed to record official status", "target", t.Slug, "error", err)
 		}

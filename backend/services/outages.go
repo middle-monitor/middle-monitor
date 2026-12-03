@@ -33,6 +33,8 @@ type OutageTarget struct {
 	Expect     int    `yaml:"expect"`
 	StatusPage string `yaml:"statuspage"`
 	Component  string `yaml:"component"`
+	Group      string `yaml:"group"`
+	Format     string `yaml:"format"`
 	Control    bool   `yaml:"-"`
 }
 
@@ -56,7 +58,11 @@ func parseOutageTargets(data []byte) ([]OutageTarget, error) {
 		file.Controls[i].Category = outageControlCategory
 	}
 	for _, t := range append(file.Controls, file.Targets...) {
-		if t.Slug == "" || t.Name == "" || t.URL == "" || seen[t.Slug] {
+		_, readable := officialReaders[t.Format]
+		orphan := (t.Component != "" || t.Group != "" || t.Format != "") && t.StatusPage == ""
+		// Only the Atlassian reader knows groups: another would ignore one in silence.
+		misgrouped := t.Group != "" && t.Format != ""
+		if t.Slug == "" || t.Name == "" || t.URL == "" || seen[t.Slug] || !readable || orphan || misgrouped {
 			return nil, fmt.Errorf("%s: %w", t.Slug, ErrOutageTargetsInvalid)
 		}
 		if t.Category == "" {
