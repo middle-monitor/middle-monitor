@@ -101,6 +101,8 @@ func PublicRoute(path string) bool {
 		return true
 	case strings.HasPrefix(path, "/api/v1/outages/"):
 		return true
+	case strings.HasPrefix(path, "/api/v1/tools/"):
+		return true
 	default:
 		return false
 	}

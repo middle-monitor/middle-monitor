@@ -13,6 +13,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { DemoBanner } from './components/DemoBanner';
 import OrgSlugGuard from './components/OrgSlugGuard';
 import { EmailVerificationGate } from './components/EmailVerificationGate';
+import { PendingMonitor } from './components/PendingMonitor';
 import { MfaEnrollmentGate } from './components/MfaEnrollmentGate';
 import { Sidebar } from './components/Sidebar';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -54,6 +55,7 @@ const DocumentationView = lazy(() => import('./views/DocumentationView'));
 const PricingView = lazy(() => import('./views/PricingView'));
 const StatusPageView = lazy(() => import('./views/StatusPageView'));
 const OutagesView = lazy(() => import('./views/OutagesView'));
+const IsItDownView = lazy(() => import('./views/IsItDownView'));
 const StatusPageSettingsView = lazy(() => import('./views/StatusPageSettingsView'));
 const LegalView = lazy(() => import('./views/LegalView'));
 const ComparisonView = lazy(() => import('./views/ComparisonView'));
@@ -118,6 +120,8 @@ function App() {
             <Route path='/status/:slug' element={<StatusPageView />} />
             {/* Outage tracker waitlist */}
             <Route path='/outages' element={<OutagesView />} />
+            {/* Free "is it down?" checker */}
+            <Route path='/is-it-down' element={<IsItDownView />} />
             {/* Contact Us */}
             <Route path='/contact' element={<ContactView />} />
 
@@ -156,6 +160,7 @@ function App() {
                           <main className='main-content'>
                             <div className='content-wrapper'>
                               <DemoBanner />
+                              <PendingMonitor />
                               <TrialBanner />
                               <PlanOverLimitBanner />
                               <IngestLimitBanner />

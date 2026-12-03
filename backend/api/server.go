@@ -67,6 +67,10 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	api.Handle("/outages/confirm", outageLinkLimiter.Middleware(handleOutageConfirm(db))).Methods("POST")
 	api.Handle("/outages/unsubscribe", outageLinkLimiter.Middleware(handleOutageUnsubscribe(db))).Methods("POST")
 	outageStatusLimiter := middleware.NewRateLimiter(5, 20)
+	// Public "is it down?" tool: each check is an outbound request, so a
+	// visitor gets one every few seconds and the service caps the total.
+	siteCheckLimiter := middleware.NewRateLimiter(0.2, 5)
+	api.Handle("/tools/check", siteCheckLimiter.Middleware(handleSiteCheck())).Methods("POST")
 	api.Handle("/outages/status", outageStatusLimiter.Middleware(handleOutagesStatus(db))).Methods("GET")
 
 	// Public status page. Read-only and cached, but it is the one page people

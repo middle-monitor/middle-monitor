@@ -204,7 +204,8 @@ function PUBLIC(path) {
     path.startsWith('/api/v1/agents/') ||
     path.startsWith('/api/v1/heartbeats/') ||
     path.startsWith('/api/v1/status/') ||
-    path.startsWith('/api/v1/outages/')
+    path.startsWith('/api/v1/outages/') ||
+    path.startsWith('/api/v1/tools/')
   );
 }
 

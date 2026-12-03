@@ -23,6 +23,11 @@
       "title": "Contact Us — Middle Monitor",
       "description": "Get in touch with the Middle Monitor team: questions about the observability platform, pricing, onboarding or support. We respond as soon as possible."
     },
+    "isitdown": {
+      "path": "/is-it-down",
+      "title": "Is it down? Check if a website is down right now — Middle Monitor",
+      "description": "Check any website from our server right now: status code, response time and SSL certificate. Free, no signup. Get an email the next time it goes down."
+    },
     "outages": {
       "path": "/outages",
       "title": "Status pages vs reality — Middle Monitor outage tracker",

@@ -80,6 +80,7 @@ function homeBody() {
       <a href="/docs">${esc(h.nav.docs)}</a>
       <a href="/alternatives">${esc(en.public.nav_alternatives)}</a>
       <a href="/status">${esc(en.public.nav_status)}</a>
+      <a href="/is-it-down">${esc(en.public.nav_isitdown)}</a>
       <a href="/outages">${esc(en.public.nav_outages)}</a>
       <a href="/login">${esc(h.nav.sign_in)}</a>
       <a href="/get-started">${esc(h.nav.get_started)}</a>
@@ -161,6 +162,28 @@ function statusBody() {
       <a href="/pricing">${esc(en.home.nav.pricing)}</a>
       <a href="/docs">${esc(en.home.nav.docs)}</a>
       <a href="/contact">${esc(en.public.nav_contact)}</a>
+    </nav>`;
+}
+
+// The checker is interactive: the static page carries its promise and FAQ.
+function isItDownBody() {
+  const d = en.isitdown;
+  const faq = ['1', '2', '3', '4']
+    .map((n) => `<article><h3>${esc(d['q' + n])}</h3><p>${esc(d['a' + n])}</p></article>`)
+    .join('\n      ');
+  return `
+    <h1>${esc(d.title)}</h1>
+    <p>${esc(d.lead)}</p>
+    <section>
+      <h2>${esc(d.faq_title)}</h2>
+      ${faq}
+    </section>
+    <p><a href="/get-started">${esc(d.cta_button)}</a></p>
+    <nav aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/outages">${esc(en.public.nav_outages)}</a>
+      <a href="/pricing">${esc(en.home.nav.pricing)}</a>
+      <a href="/docs">${esc(en.home.nav.docs)}</a>
     </nav>`;
 }
 
@@ -312,6 +335,7 @@ const BODIES = {
   contact: contactBody,
   status: statusBody,
   outages: outagesBody,
+  isitdown: isItDownBody,
   legal: () => legalBody('notice'),
   privacy: () => legalBody('privacy'),
   terms: () => legalBody('terms'),
@@ -343,6 +367,17 @@ function jsonLd(key, url) {
         '@type': 'Question',
         name: q,
         acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    });
+  }
+  if (key === 'isitdown') {
+    blocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: ['1', '2', '3', '4'].map((n) => ({
+        '@type': 'Question',
+        name: en.isitdown['q' + n],
+        acceptedAnswer: { '@type': 'Answer', text: en.isitdown['a' + n] },
       })),
     });
   }

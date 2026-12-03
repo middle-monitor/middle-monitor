@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   HiBolt,
@@ -12,6 +12,8 @@ import {
   HiXMark,
 } from 'react-icons/hi2';
 import { useAuth } from '../contexts/AuthContext';
+import { rememberPendingMonitor } from '../components/PendingMonitor';
+import { pendingMonitorFrom } from '../utils/pendingMonitor';
 import { LanguageSwitcher } from '../components/LanguageSwitcher/LanguageSwitcher';
 import './AuthViews.css';
 import './CreateOrganizationView.css';
@@ -64,6 +66,9 @@ export default function CreateOrganizationView() {
   const [submitError, setSubmitError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { register } = useAuth();
+  // Set when the visitor came from the /is-it-down checker with a URL to monitor.
+  const [searchParams] = useSearchParams();
+  const monitor = pendingMonitorFrom(searchParams.get('monitor'));
   const navigate = useNavigate();
 
   const FREE_PLAN_FEATURES = [
@@ -131,6 +136,7 @@ export default function CreateOrganizationView() {
     try {
       const result = await register(email, password, name, organizationName, organizationSlug);
       const slug = result?.organization?.slug ?? 'default';
+      if (monitor) rememberPendingMonitor(monitor, email);
       // The only signal that an account exists: Signup Start counts clicks on the CTA.
       (window as { plausible?: (event: string) => void }).plausible?.('Signup Complete');
       navigate(`/organizations/${slug}`);
@@ -175,6 +181,7 @@ export default function CreateOrganizationView() {
               </div>
               <h1>{t('auth.create_org.title')}</h1>
               <p>{t('auth.create_org.subtitle')}</p>
+              {monitor && <p className="create-org-monitor-note">{t('auth.create_org.monitor_note', { host: new URL(monitor).hostname })}</p>}
             </div>
 
             {submitError && (
