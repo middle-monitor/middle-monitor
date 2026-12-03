@@ -119,6 +119,53 @@
       ]
     },
     {
+      "slug": "icinga",
+      "competitor": "Icinga",
+      "h1": "An Icinga alternative that keeps your plugins and adds the application side",
+      "lead": "Middle Monitor runs the Nagios-compatible plugins and check_nrpe calls an Icinga setup relies on, and keeps host metrics, logs, traces and errors next to them, so an alert comes with its likely cause instead of a list of red services.",
+      "fair": "Icinga is mature, self-hosted and very flexible: its configuration language, apply rules, Director and redundant satellite zones handle large estates. Middle Monitor does not import an Icinga configuration, runs one collector per zone with no zone failover, creates command checks through its API rather than a configuration language, and its self-hosted stack (PostgreSQL, Kafka and OpenSearch) needs about 3 GB of RAM. If Icinga already gives you everything you need, keep it.",
+      "sections": [
+        {
+          "title": "Your plugins and NRPE stay where they are",
+          "body": "Run the agent in collector mode on a machine that can reach your hosts, typically an existing satellite. It executes the Nagios-compatible plugins declared in its commands.d files, and check_nrpe is just another command, so the machines behind it keep their NRPE daemon and nothing new is installed on them. Exit codes map to OK, WARNING, CRITICAL and UNKNOWN, a problem stays soft until it has failed max_attempts times in a row and then turns hard, and performance data becomes metrics. The collector only opens outbound HTTPS connections."
+        },
+        {
+          "title": "Zones without object files",
+          "body": "A zone is a name in the collector's configuration file. The platform only sends a command name and its variable values: the binary and the shape of its arguments are declared on the collector, and a command that is not declared there never runs. Command checks are created through the REST API, at intervals of 30 seconds or more, with no templates or apply rules to maintain."
+        },
+        {
+          "title": "Checks that need nothing on the target",
+          "body": "HTTP and HTTPS with expected keywords and latency thresholds, ICMP ping, TCP, DNS, SQL connections, certificate expiry and SNMP run from the Middle Monitor platform itself. Scheduled jobs ping a heartbeat URL, and every missed run is alerted on."
+        },
+        {
+          "title": "Graphs, logs and alerting included",
+          "body": "Plugin performance data and the agent's CPU, memory, disk and network metrics are graphed without a separate time-series add-on. The agent can also collect logs from files, Docker, Kubernetes and journald. Alerts go to email, Slack, Microsoft Teams, Discord, Telegram, WhatsApp, PagerDuty, Jira Service Management or a webhook, and an organization can publish a public status page."
+        },
+        {
+          "title": "The application side in the same tool",
+          "body": "The Go, Node.js, Python, Rust and browser SDKs send traces, errors and logs over OpenTelemetry to the same platform. When something fails, Middle Monitor looks at what happened on the same host and its dependencies around that time and writes one sentence with the likely cause. That sentence comes from rules by default; an OpenAI-compatible model can be plugged in."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Can I import my Icinga configuration?",
+          "a": "No, there is no importer. Declare the plugins you use as commands on a collector, then create the checks through the API. The agent's host metrics cover the usual load, memory and disk checks without a check definition."
+        },
+        {
+          "q": "Do I need an agent on every machine?",
+          "a": "No. One collector per zone runs the plugin checks and reaches the other machines through check_nrpe. HTTP, ping, TCP, DNS, SQL, certificate and SNMP checks run from the platform. The agent is only needed on a host whose system metrics or logs you want."
+        },
+        {
+          "q": "Is Middle Monitor self-hostable?",
+          "a": "Yes. One Docker Compose file runs it on your own servers, with billing off and no plan limits. The code is source-available under the FSL-1.1-ALv2 license, and each release becomes Apache 2.0 two years after it is published. The hosted Free and Pro plans are there if you would rather not operate it."
+        },
+        {
+          "q": "What does a self-hosted install need?",
+          "a": "Docker with Compose and about 3 GB of RAM. PostgreSQL, Kafka and OpenSearch run inside the Compose stack, OpenSearch being the largest part."
+        }
+      ]
+    },
+    {
       "slug": "new-relic",
       "competitor": "New Relic and Dynatrace",
       "h1": "A New Relic and Dynatrace alternative scoped for engineering teams, not procurement",
