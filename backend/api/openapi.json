@@ -6554,6 +6554,27 @@
         "security": []
       }
     },
+    "/api/v1/outages/status": {
+      "get": {
+        "operationId": "outageStatusLimiter.Middleware",
+        "summary": "Outage status limiter.middleware",
+        "tags": [
+          "api"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": []
+      }
+    },
     "/api/v1/outages/subscribe": {
       "post": {
         "operationId": "outageSubscribeLimiter.Middleware",

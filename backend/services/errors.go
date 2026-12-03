@@ -470,5 +470,6 @@ func (e *OfficialStatusHTTPError) Error() string {
 // Outage alert subscription errors.
 var (
 	ErrOutageSubscriptionNotFound = errors.New("unknown outage link")
+	ErrOutagesUnavailable         = errors.New("outage tracker unavailable")
 	ErrOutageSubscriptionStore    = errors.New("failed to store outage subscription")
 )
