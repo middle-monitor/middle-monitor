@@ -472,4 +472,8 @@ var (
 	ErrOutageSubscriptionNotFound = errors.New("unknown outage link")
 	ErrOutagesUnavailable         = errors.New("outage tracker unavailable")
 	ErrOutageSubscriptionStore    = errors.New("failed to store outage subscription")
+	ErrSiteCheckURLInvalid        = errors.New("enter a website address, such as example.com")
+	ErrSiteCheckPrivate           = errors.New("private and local addresses cannot be checked")
+	ErrSiteCheckBusy              = errors.New("too many checks right now, try again in a minute")
+	errSiteCheckRedirectLoop      = errors.New("too many redirects")
 )

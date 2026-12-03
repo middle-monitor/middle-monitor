@@ -1,0 +1,247 @@
+/* "Is it down?" tool. Same dark palette as the landing and /outages; the
+   --mm-* variables live in HomeView.css, hence the fallbacks. */
+
+.isd-page {
+  --isd-bg: var(--mm-bg, #09090b);
+  --isd-panel: var(--mm-bg-card, #18181b);
+  --isd-line: var(--mm-border, #27272a);
+  --isd-ink: var(--mm-text-main, #f4f4f5);
+  --isd-muted: var(--mm-text-muted, #a1a1aa);
+  --isd-up: var(--status-success, #10b981);
+  --isd-down: var(--mm-brand-pink, #ec4899);
+  --isd-warn: var(--mm-brand-amber, #f59e0b);
+  --isd-accent: var(--mm-brand-purple, #8b5cf6);
+
+  min-height: 100vh;
+  background: var(--isd-bg);
+  color: var(--isd-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.isd-main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 4rem;
+}
+
+.isd-title {
+  margin: 0;
+  font-size: clamp(2rem, 5.5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.isd-lead {
+  max-width: 60ch;
+  margin: 1.25rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--isd-muted);
+}
+
+.isd-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.isd-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.95rem 1.1rem;
+  background: var(--isd-panel);
+  border: 1px solid var(--isd-line);
+  border-radius: 12px;
+  color: var(--isd-ink);
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.isd-form input::placeholder {
+  color: var(--isd-muted);
+}
+
+.isd-form button {
+  padding: 0.95rem 1.6rem;
+  background: var(--isd-accent);
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.isd-form button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.isd-form input:focus-visible,
+.isd-form button:focus-visible,
+.isd-cta-button:focus-visible {
+  outline: 2px solid var(--isd-accent);
+  outline-offset: 2px;
+}
+
+.isd-error {
+  margin: 1rem 0 0;
+  color: var(--isd-down);
+}
+
+/* --- Result: the verdict is the one loud thing on the page --- */
+.isd-result {
+  margin-top: 2rem;
+  padding: 1.75rem;
+  background: var(--isd-panel);
+  border: 1px solid var(--isd-line);
+  border-left: 4px solid var(--isd-up);
+  border-radius: 14px;
+}
+
+.isd-result.isd-down {
+  border-left-color: var(--isd-down);
+}
+
+.isd-verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.isd-verdict svg {
+  flex-shrink: 0;
+  color: var(--isd-up);
+}
+
+.isd-down .isd-verdict svg {
+  color: var(--isd-down);
+}
+
+.isd-reason {
+  margin: 0.5rem 0 0;
+  color: var(--isd-muted);
+  line-height: 1.6;
+}
+
+.isd-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 1.5rem 0 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.isd-details dt {
+  color: var(--isd-muted);
+}
+
+.isd-details dd {
+  margin: 0;
+}
+
+.isd-break {
+  word-break: break-all;
+}
+
+.isd-warn {
+  color: var(--isd-warn);
+  font-weight: 600;
+}
+
+.isd-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--isd-line);
+}
+
+.isd-cta h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.isd-cta p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--isd-muted);
+}
+
+.isd-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  padding: 0.75rem 1.25rem;
+  background: #ffffff;
+  border-radius: 10px;
+  color: #09090b;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.isd-cta-button:hover {
+  background: #e4e4e7;
+}
+
+/* --- FAQ --- */
+.isd-faq {
+  margin-top: 4.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--isd-line);
+}
+
+.isd-faq h2 {
+  margin: 0 0 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.isd-faq-item h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.isd-faq-item p {
+  margin: 0.4rem 0 1.5rem;
+  line-height: 1.65;
+  color: var(--isd-muted);
+}
+
+.isd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .isd-main {
+    padding-top: 6rem;
+  }
+
+  .isd-form,
+  .isd-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .isd-cta-button {
+    justify-content: center;
+  }
+}

@@ -46,10 +46,15 @@ func IsBlocked(addr netip.Addr) bool {
 
 // Control runs after DNS resolution, so a name that resolves to an internal
 // address is refused at connect time, rebinding included.
-func Control(_, address string, _ syscall.RawConn) error {
+func Control(network, address string, c syscall.RawConn) error {
 	if !Enabled() {
 		return nil
 	}
+	return strictControl(network, address, c)
+}
+
+// strictControl refuses internal addresses whatever BLOCK_PRIVATE_TARGETS says.
+func strictControl(_, address string, _ syscall.RawConn) error {
 	ap, err := netip.ParseAddrPort(address)
 	if err != nil {
 		return ErrPrivateTarget
@@ -74,6 +79,23 @@ var guardedTransport = sync.OnceValue(func() *http.Transport {
 		ForceAttemptHTTP2:   true,
 	}
 })
+
+var strictTransport = sync.OnceValue(func() *http.Transport {
+	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: strictControl}
+	return &http.Transport{
+		DialContext:         dialer.DialContext,
+		TLSHandshakeTimeout: 10 * time.Second,
+		IdleConnTimeout:     90 * time.Second,
+		MaxIdleConns:        100,
+		ForceAttemptHTTP2:   true,
+	}
+})
+
+// StrictHTTPClient always refuses internal addresses: for public, anonymous tools,
+// which must not reach a self-hosted instance's network even with the guard off.
+func StrictHTTPClient(timeout time.Duration) *http.Client {
+	return &http.Client{Timeout: timeout, Transport: strictTransport()}
+}
 
 // HTTPClient returns a client whose connections, redirects included, go
 // through Control. Disabled, it keeps the default transport.

@@ -167,3 +167,9 @@
     flex: 1 1 100%;
   }
 }
+
+/* Visitor arrived from /is-it-down: say what happens to the URL they chose. */
+.create-org-monitor-note {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}

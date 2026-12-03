@@ -342,6 +342,22 @@ export const platformAdminApi = {
     ),
 };
 
+// Public "is it down?" tool: one check from our servers, nothing stored.
+export interface SiteCheckResult {
+  url: string;
+  final_url?: string;
+  checked_at: string;
+  up: boolean;
+  status_code?: number;
+  response_ms: number;
+  failure?: 'dns' | 'timeout' | 'refused' | 'tls' | 'redirects' | 'error';
+  tls?: { issuer: string; expires_at: string; days_left: number };
+}
+
+export const toolsApi = {
+  check: (url: string) => api.post<SiteCheckResult>('/tools/check', { url }),
+};
+
 // Contact form (public endpoint, same-origin like every dashboard call)
 export const contactApi = {
   send: (data: { name: string; email: string; message: string }) =>
