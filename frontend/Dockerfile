@@ -27,6 +27,7 @@ FROM nginx:alpine
 # Rendered by the image entrypoint (envsubst) so the CSP can allow ANALYTICS_ORIGIN.
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 ENV ANALYTICS_ORIGIN=
+ENV TELEMETRY_ORIGIN=
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80
