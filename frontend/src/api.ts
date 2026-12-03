@@ -348,8 +348,32 @@ export const contactApi = {
     api.post<{ status: string }>('/contact', data),
 };
 
+export interface OutageChange {
+  at: string;
+  state: string;
+}
+
+export interface PublicOutageService {
+  slug: string;
+  name: string;
+  category: string;
+  has_official_page: boolean;
+  // Each side's changes, oldest first; the first may predate `since` and sets the opening state.
+  measured: OutageChange[];
+  official: OutageChange[];
+}
+
+export interface PublicOutages {
+  generated_at: string;
+  since: string;
+  // Periods the tracker itself was not running.
+  gaps: { from: string; to: string }[];
+  services: PublicOutageService[];
+}
+
 // Outage tracker waitlist (public): double opt-in, the token comes from the email link.
 export const outagesApi = {
+  status: () => api.get<PublicOutages>('/outages/status'),
   subscribe: (email: string) => api.post<{ status: string }>('/outages/subscribe', { email }),
   confirm: (token: string) => api.post<{ status: string }>('/outages/confirm', { token }),
   unsubscribe: (token: string) => api.post<{ status: string }>('/outages/unsubscribe', { token }),
