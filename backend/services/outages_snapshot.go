@@ -12,7 +12,7 @@ const (
 	outageSnapshotDays      = 30
 	outageSnapshotMaxEvents = 500
 	// The official status is polled every minute; past three missed polls it is not known.
-	officialStaleAfter = 3 * time.Minute
+	OutageStaleAfter = 3 * time.Minute
 )
 
 type OutageSnapshotTarget struct {
@@ -69,7 +69,7 @@ func GetOutageSnapshot(db *sql.DB) (*OutageSnapshot, error) {
 			return nil, err
 		}
 		t.OfficialCheckedAt = nullTimeToPtr(checked)
-		if !checked.Valid || now.Sub(checked.Time) > officialStaleAfter {
+		if !checked.Valid || now.Sub(checked.Time) > OutageStaleAfter {
 			t.Official = OfficialUnknown
 		}
 		snap.Targets = append(snap.Targets, t)

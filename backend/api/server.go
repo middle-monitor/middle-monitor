@@ -66,6 +66,8 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	api.Handle("/outages/subscribe", outageSubscribeLimiter.Middleware(handleOutageSubscribe(db))).Methods("POST")
 	api.Handle("/outages/confirm", outageLinkLimiter.Middleware(handleOutageConfirm(db))).Methods("POST")
 	api.Handle("/outages/unsubscribe", outageLinkLimiter.Middleware(handleOutageUnsubscribe(db))).Methods("POST")
+	outageStatusLimiter := middleware.NewRateLimiter(5, 20)
+	api.Handle("/outages/status", outageStatusLimiter.Middleware(handleOutagesStatus(db))).Methods("GET")
 
 	// Public status page. Read-only and cached, but it is the one page people
 	// hit hard during an outage, so it gets its own generous limit per IP.

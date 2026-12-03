@@ -6,6 +6,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"sync"
+	"time"
 
 	"middle-monitor/backend/services"
 )
@@ -80,5 +82,34 @@ func outageTokenHandler(db *sql.DB, action func(*sql.DB, string) error, done str
 			return
 		}
 		respondJSON(w, map[string]string{"status": done})
+	}
+}
+
+// The public page polls every minute: one query per minute however many visitors.
+const outagesStatusCacheFor = time.Minute
+
+// handleOutagesStatus serves the public tracker timelines from a one-minute cache.
+func handleOutagesStatus(db *sql.DB) http.HandlerFunc {
+	var mu sync.Mutex
+	var cached *services.PublicOutages
+	return func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		if cached == nil || time.Since(cached.GeneratedAt) >= outagesStatusCacheFor {
+			fresh, err := services.GetPublicOutages(db, time.Now().UTC())
+			// A failed refresh keeps the last snapshot: its generated_at tells its age.
+			if err != nil {
+				slog.Error("public outages refresh failed", "error", err)
+			} else {
+				cached = fresh
+			}
+		}
+		snap := cached
+		mu.Unlock()
+		if snap == nil {
+			respondError(w, http.StatusInternalServerError, services.ErrOutagesUnavailable)
+			return
+		}
+		w.Header().Set("Cache-Control", "public, max-age=60")
+		respondJSON(w, snap)
 	}
 }

@@ -78,9 +78,12 @@ func pollOfficialStatuses(db *sql.DB, targets []services.OutageTarget) {
 			}
 			summaries[url] = summary
 		}
-		// A failed fetch is not a change of status: the last one stands, and its
-		// check time ages until the snapshot reads it as unknown.
+		// A failed fetch is not a change of status at once: the last one stands
+		// until it is stale, then reads unknown from the last successful read.
 		if summary == nil {
+			if err := markOfficialStale(db, t.Slug, time.Now().UTC()); err != nil {
+				slog.Error("failed to mark official status stale", "target", t.Slug, "error", err)
+			}
 			continue
 		}
 		status := services.ReadOfficialStatus(t, summary)
@@ -106,6 +109,23 @@ func recordOfficialStatus(db *sql.DB, slug, status string, now time.Time) error 
 	return err
 }
 
+// markOfficialStale records unknown, from the last successful read, once the page is stale.
+func markOfficialStale(db *sql.DB, slug string, now time.Time) error {
+	_, err := db.Exec(`
+		WITH upd AS (
+			UPDATE outage_targets
+			   SET official_status = $2::varchar,
+			       official_changed_at = COALESCE(official_checked_at, $3::timestamptz)
+			 WHERE slug = $1 AND official_status <> $2::varchar
+			   AND (official_checked_at IS NULL OR official_checked_at < $3::timestamptz - make_interval(secs => $4))
+			RETURNING id, official_changed_at
+		)
+		INSERT INTO outage_official_changes (target_id, status, changed_at)
+		SELECT id, $2::varchar, official_changed_at FROM upd`,
+		slug, services.OfficialUnknown, now, services.OutageStaleAfter.Seconds())
+	return err
+}
+
 // trackedTarget is a target with its latest samples.
 type trackedTarget struct {
 	id   int64
@@ -125,7 +145,7 @@ func evaluateOutages(db *sql.DB, now time.Time) {
 	}
 	verdict := services.MeasuredStates(samples, now)
 	for i, state := range verdict.States {
-		if err := applyOutageState(db, targets[i], state); err != nil {
+		if err := applyOutageState(db, targets[i], state, now); err != nil {
 			slog.Error("failed to apply outage state", "target_id", targets[i].id, "error", err)
 		}
 	}
@@ -134,6 +154,10 @@ func evaluateOutages(db *sql.DB, now time.Time) {
 	}
 	if err := acknowledgeOutages(db); err != nil {
 		slog.Error("failed to acknowledge outages", "error", err)
+	}
+	// Beats only once something was measured: a failing evaluation is a gap too.
+	if err := recordHeartbeat(db, now); err != nil {
+		slog.Error("failed to record outages heartbeat", "error", err)
 	}
 }
 
@@ -175,17 +199,46 @@ func loadTrackedTargets(db *sql.DB) ([]trackedTarget, error) {
 	return targets, rows.Err()
 }
 
-// applyOutageState stores the state and opens or closes the target's outage.
-func applyOutageState(db *sql.DB, t trackedTarget, state string) error {
-	if _, err := db.Exec(`UPDATE outage_targets SET measured_state = $2 WHERE id = $1 AND measured_state <> $2`, t.id, state); err != nil {
+// recordHeartbeat beats once a minute and records the gap when beats were missed.
+func recordHeartbeat(db *sql.DB, now time.Time) error {
+	_, err := db.Exec(`
+		WITH gap AS (
+			INSERT INTO outage_tracker_gaps (started_at, ended_at)
+			SELECT beat_at, $1::timestamptz FROM outage_tracker_heartbeat
+			 WHERE beat_at < $1::timestamptz - make_interval(secs => $2)
+		)
+		INSERT INTO outage_tracker_heartbeat (id, beat_at) VALUES (TRUE, $1::timestamptz)
+		ON CONFLICT (id) DO UPDATE SET beat_at = EXCLUDED.beat_at`, now, services.OutageStaleAfter.Seconds())
+	return err
+}
+
+// applyOutageState stores the state, its change, and opens or closes the target's outage.
+func applyOutageState(db *sql.DB, t trackedTarget, state string, now time.Time) error {
+	runStart := services.OutageRunStart(t.Samples)
+	// Up and outage date from their run, like the events; unknown from now.
+	changedAt := now
+	if state != services.MeasuredUnknown && !runStart.IsZero() {
+		changedAt = runStart
+	}
+	_, err := db.Exec(`
+		WITH old AS (
+			SELECT id, measured_state FROM outage_targets WHERE id = $1 FOR UPDATE
+		), upd AS (
+			UPDATE outage_targets t SET measured_state = $2::varchar
+			  FROM old WHERE t.id = old.id AND old.measured_state <> $2::varchar
+			RETURNING t.id
+		)
+		INSERT INTO outage_measured_changes (target_id, state, changed_at)
+		SELECT id, $2::varchar, GREATEST($3::timestamptz,
+		       (SELECT max(changed_at) FROM outage_measured_changes WHERE target_id = $1))
+		  FROM upd`, t.id, state, changedAt)
+	if err != nil {
 		return err
 	}
-	runStart := services.OutageRunStart(t.Samples)
 	// No full run of samples behind the state: nothing to date an event with.
 	if t.Control || runStart.IsZero() {
 		return nil
 	}
-	var err error
 	switch state {
 	case services.MeasuredOutage:
 		_, err = db.Exec(`
@@ -205,14 +258,14 @@ func acknowledgeOutages(db *sql.DB) error {
 		UPDATE outage_events e SET acknowledged_at = COALESCE(
 			(SELECT p.changed_at FROM (
 				SELECT status, changed_at FROM outage_official_changes
-				 WHERE target_id = e.target_id AND changed_at <= e.started_at
+				 WHERE target_id = e.target_id AND changed_at <= e.started_at AND status <> $2
 				 ORDER BY changed_at DESC LIMIT 1) p
 			  WHERE p.status = $1),
 			(SELECT min(changed_at) FROM outage_official_changes
 			  WHERE target_id = e.target_id AND status = $1 AND changed_at > e.started_at
 			    AND (e.ended_at IS NULL OR changed_at <= e.ended_at)))
 		 WHERE e.acknowledged_at IS NULL
-		   AND e.started_at > NOW() - INTERVAL '30 days'`, services.OfficialIncident)
+		   AND e.started_at > NOW() - INTERVAL '30 days'`, services.OfficialIncident, services.OfficialUnknown)
 	return err
 }
 
