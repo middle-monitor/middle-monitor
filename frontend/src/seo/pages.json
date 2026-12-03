@@ -73,6 +73,11 @@
       "title": "Nagios, Icinga & Zabbix Alternative — Monitoring Without Check Config",
       "description": "A simpler alternative to Nagios, Icinga and Zabbix: system metrics from a one-command agent, your existing Nagios plugins and NRPE checks, plus HTTP, ping, SQL, certificate and SNMP checks with built-in alerting."
     },
+    "alt-icinga": {
+      "path": "/alternatives/icinga",
+      "title": "Icinga Alternative — Keep Your Plugins, Add Root Cause",
+      "description": "An Icinga alternative that runs your Nagios plugins and check_nrpe from a collector, with host metrics, logs, traces, errors and a likely cause for each alert."
+    },
     "alt-new-relic": {
       "path": "/alternatives/new-relic",
       "title": "New Relic & Dynatrace Alternative — Self-Serve APM",
