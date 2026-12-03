@@ -374,7 +374,10 @@
 
 .pricing-footer-links {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  min-width: 0;
 }
 
 .pricing-footer-links a {
