@@ -43,11 +43,19 @@ type OutageSnapshotBurst struct {
 	Targets   []string   `json:"targets"`
 }
 
+// OutageSubscriberCounts splits the /outages signups by where they stand.
+type OutageSubscriberCounts struct {
+	Pending      int `json:"pending"`
+	Confirmed    int `json:"confirmed"`
+	Unsubscribed int `json:"unsubscribed"`
+}
+
 type OutageSnapshot struct {
 	GeneratedAt time.Time              `json:"generated_at"`
 	Targets     []OutageSnapshotTarget `json:"targets"`
 	Events      []OutageSnapshotEvent  `json:"events"`
 	Bursts      []OutageSnapshotBurst  `json:"bursts"`
+	Subscribers OutageSubscriberCounts `json:"subscribers"`
 }
 
 // GetOutageSnapshot returns every target's current state and the last 30 days of outages.
@@ -84,6 +92,14 @@ func GetOutageSnapshot(db *sql.DB) (*OutageSnapshot, error) {
 	}
 	snap.Events = events
 	if snap.Bursts, err = outageSnapshotBursts(db); err != nil {
+		return nil, err
+	}
+	err = db.QueryRow(`
+		SELECT count(*) FILTER (WHERE confirmed_at IS NULL AND unsubscribed_at IS NULL),
+		       count(*) FILTER (WHERE confirmed_at IS NOT NULL AND unsubscribed_at IS NULL),
+		       count(*) FILTER (WHERE unsubscribed_at IS NOT NULL)
+		  FROM outage_subscribers`).Scan(&snap.Subscribers.Pending, &snap.Subscribers.Confirmed, &snap.Subscribers.Unsubscribed)
+	if err != nil {
 		return nil, err
 	}
 	return snap, nil

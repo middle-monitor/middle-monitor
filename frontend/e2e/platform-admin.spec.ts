@@ -50,6 +50,18 @@ async function signIn(page: Page, isPlatformAdmin: boolean) {
       },
     })
   );
+  // The outage tracker card loads its own snapshot: keep it quiet and empty here.
+  await page.route('**/api/v1/platform-admin/outages', (route) =>
+    route.fulfill({
+      json: {
+        generated_at: '2026-12-03T10:00:00Z',
+        targets: [],
+        events: [],
+        bursts: [],
+        subscribers: { pending: 0, confirmed: 0, unsubscribed: 0 },
+      },
+    })
+  );
 }
 
 test('the owner sees every organization with its plan', async ({ page }) => {
