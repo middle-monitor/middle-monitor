@@ -26,7 +26,7 @@
     "outages": {
       "path": "/outages",
       "title": "Status pages vs reality — Middle Monitor outage tracker",
-      "description": "We measure around 50 developer services every minute and compare what we see with their official status pages. Get notified when the public outage tracker opens."
+      "description": "Nearly 50 developer services checked every minute, shown next to what their official status pages said, over the last 7 days. No verdict: both sides, minute by minute."
     },
     "status": {
       "path": "/status",

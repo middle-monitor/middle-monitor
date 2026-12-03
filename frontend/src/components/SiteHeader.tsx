@@ -56,6 +56,11 @@ export function SiteHeader({ active, leadingActions, trailingActions }: SiteHead
             className={`site-nav-link${active === 'pricing' ? ' site-nav-active' : ''}`}>
             {t('public.nav_pricing')}
           </Link>
+          <Link
+            to='/outages'
+            className={`site-nav-link${active === 'outages' ? ' site-nav-active' : ''}`}>
+            {t('public.nav_outages_short')}
+          </Link>
           <Link to='/contact' className='site-nav-link'>
             {t('public.nav_contact')}
           </Link>
