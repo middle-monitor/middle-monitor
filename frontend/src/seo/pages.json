@@ -92,6 +92,21 @@
       "path": "/alternatives/pingdom-uptimerobot",
       "title": "Pingdom & UptimeRobot Alternative — Uptime Plus Full Observability",
       "description": "A Pingdom, UptimeRobot and Better Stack alternative: HTTP, ping, SQL, certificate and SNMP checks with incident alerting, in the same platform as your traces, logs and errors."
+    },
+    "alt-atlassian-statuspage": {
+      "path": "/alternatives/atlassian-statuspage",
+      "title": "Atlassian Statuspage Alternative — Status Pages Built From Real Checks",
+      "description": "A Statuspage alternative whose public page updates itself from uptime checks: live component state, daily uptime and downtime minutes, incidents and maintenance, never a stale green."
+    },
+    "alt-uptime-kuma": {
+      "path": "/alternatives/uptime-kuma",
+      "title": "Uptime Kuma Alternative — Self-Hosted Uptime, Metrics, Logs and Traces",
+      "description": "A self-hosted Uptime Kuma alternative from one Docker Compose file: HTTP, TCP, DNS, SQL, certificate and heartbeat checks plus host metrics, logs, traces and errors, with no plan limits."
+    },
+    "alt-healthchecks-cronitor": {
+      "path": "/alternatives/healthchecks-cronitor",
+      "title": "Healthchecks.io & Cronitor Alternative — Cron Monitoring With Host Context",
+      "description": "Heartbeat checks for cron jobs and workers: a ping URL per job, grace periods, a fail URL that carries the error output, next to the host metrics and logs of the server running it."
     }
   }
 }

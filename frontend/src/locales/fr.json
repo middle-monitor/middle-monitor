@@ -863,7 +863,7 @@
     "cert_value": "{{issuer}}, expire dans {{days}} jours",
     "detail_checked": "Testé",
     "cta_title": "Soyez prévenu la prochaine fois que {{host}} tombe",
-    "cta_body": "Middle Monitor le teste chaque minute et vous envoie un email quand il échoue. Gratuit, sans carte.",
+    "cta_body": "Middle Monitor le teste chaque minute et vous alerte quand il échoue. 14 jours de Pro gratuits, sans carte, puis un plan gratuit qui continue de le tester.",
     "cta_button": "Le surveiller gratuitement",
     "error_generic": "Le test n'a pas pu être lancé. Réessayez dans une minute.",
     "faq_title": "Questions",
@@ -872,7 +872,7 @@
     "q2": "D'où testez-vous ?",
     "a2": "Depuis notre serveur en France. Si le site marche chez vous mais pas chez nous, le problème peut venir du chemin réseau ou d'un blocage régional.",
     "q3": "Puis-je tester mon site chaque minute ?",
-    "a3": "Oui : créez un compte gratuit et ajoutez-le comme test HTTP. Vous recevez un email quand il échoue, et une status page publique si vous le souhaitez.",
+    "a3": "Oui : créez un compte et ajoutez-le comme test HTTP. L'essai Pro de 14 jours, sans carte, inclut les alertes par email, Slack ou webhook ; ensuite, le plan gratuit continue de tester un service chaque minute, avec sa status page publique.",
     "q4": "Gardez-vous les adresses que je teste ?",
     "a4": "Non. L'adresse est testée une fois et n'est pas enregistrée, sauf si vous choisissez de la surveiller."
   },
