@@ -206,7 +206,7 @@ function roastBody() {
     </nav>`;
 }
 
-// The waitlist page states the method, not a measurement: nothing live is baked in.
+// The tracker page states the method, not a measurement: nothing live is baked in.
 function outagesBody() {
   const o = en.outages;
   return `

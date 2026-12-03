@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import type { PublicOutageService } from '../api';
+import { measuredFailures, toSegments } from './outageTimeline';
+
+// Minutes from a fixed origin keep the cases readable.
+const T0 = Date.parse('2026-12-10T00:00:00Z');
+const at = (min: number) => T0 + min * 60_000;
+const iso = (min: number) => new Date(at(min)).toISOString();
+
+const service: PublicOutageService = {
+  slug: 'github',
+  name: 'GitHub',
+  category: 'code',
+  has_official_page: true,
+  measured: [],
+  official: [],
+};
+
+describe('toSegments', () => {
+  it('opens with the last state before the window and drops older changes', () => {
+    const segs = toSegments(
+      [
+        { at: iso(-500), state: 'outage' },
+        { at: iso(-100), state: 'up' },
+        { at: iso(30), state: 'outage' },
+      ],
+      at(0),
+      at(60),
+      [],
+    );
+    expect(segs).toEqual([
+      { from: at(0), to: at(30), kind: 'up' },
+      { from: at(30), to: at(60), kind: 'down' },
+    ]);
+  });
+
+  // A green bar must mean we measured the service up, never that nothing was recorded.
+  it('draws the time before any recorded change as unknown', () => {
+    const segs = toSegments([{ at: iso(20), state: 'up' }], at(0), at(60), []);
+    expect(segs[0]).toEqual({ from: at(0), to: at(20), kind: 'unknown' });
+  });
+
+  it('draws tracker gaps as unknown whatever the last state says', () => {
+    const segs = toSegments([{ at: iso(-10), state: 'up' }], at(0), at(60), [
+      { from: at(10), to: at(20) },
+      { from: at(50), to: at(90) },
+    ]);
+    expect(segs).toEqual([
+      { from: at(0), to: at(10), kind: 'up' },
+      { from: at(10), to: at(20), kind: 'unknown' },
+      { from: at(20), to: at(50), kind: 'up' },
+      { from: at(50), to: at(60), kind: 'unknown' },
+    ]);
+  });
+
+  // A recorded gap and the open one can overlap: the bar must not draw twice.
+  it('merges overlapping gaps into one unknown stretch', () => {
+    const segs = toSegments([{ at: iso(-10), state: 'up' }], at(0), at(60), [
+      { from: at(10), to: at(30) },
+      { from: at(20), to: at(40) },
+    ]);
+    expect(segs).toEqual([
+      { from: at(0), to: at(10), kind: 'up' },
+      { from: at(10), to: at(40), kind: 'unknown' },
+      { from: at(40), to: at(60), kind: 'up' },
+    ]);
+  });
+
+  it('never turns a state it does not know into green', () => {
+    const segs = toSegments([{ at: iso(-1), state: 'degraded' }], at(0), at(10), []);
+    expect(segs).toEqual([{ from: at(0), to: at(10), kind: 'unknown' }]);
+  });
+});
+
+describe('measuredFailures', () => {
+  const measured = toSegments(
+    [
+      { at: iso(-1), state: 'up' },
+      { at: iso(10), state: 'outage' },
+      { at: iso(40), state: 'up' },
+    ],
+    at(0),
+    at(60),
+    [],
+  );
+
+  it('dates the declaration inside the failure', () => {
+    const official = toSegments(
+      [
+        { at: iso(-1), state: 'operational' },
+        { at: iso(25), state: 'incident' },
+      ],
+      at(0),
+      at(60),
+      [],
+    );
+    const [failure] = measuredFailures(service, measured, official, at(60));
+    expect(failure.official).toEqual({ kind: 'declared', at: at(25), before: false });
+    expect(failure.ongoing).toBe(false);
+  });
+
+  it('keeps an incident declared before the failure started', () => {
+    const official = toSegments([{ at: iso(-5), state: 'incident' }], at(0), at(60), []);
+    const [failure] = measuredFailures(service, measured, official, at(60));
+    expect(failure.official).toEqual({ kind: 'declared', at: at(10), before: true });
+  });
+
+  it('says silent only when the page was read as operational', () => {
+    const read = toSegments([{ at: iso(-1), state: 'operational' }], at(0), at(60), []);
+    const unread = toSegments([{ at: iso(-1), state: 'unknown' }], at(0), at(60), []);
+    expect(measuredFailures(service, measured, read, at(60))[0].official).toEqual({ kind: 'silent' });
+    expect(measuredFailures(service, measured, unread, at(60))[0].official).toEqual({ kind: 'unread' });
+    expect(measuredFailures(service, measured, null, at(60))[0].official).toEqual({ kind: 'no_page' });
+  });
+
+  it('marks a failure still running at the end of the window as ongoing', () => {
+    const now = toSegments([{ at: iso(50), state: 'outage' }], at(0), at(60), []);
+    expect(measuredFailures(service, now, null, at(60))[0].ongoing).toBe(true);
+  });
+});

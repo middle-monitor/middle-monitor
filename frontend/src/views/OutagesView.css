@@ -1,4 +1,4 @@
-/* Outage tracker waitlist. Same dark palette as the landing and the status
+/* Outage tracker. Same dark palette as the landing and the status
    page; the --mm-* variables live in HomeView.css, hence the fallbacks. */
 
 .outages-page {
@@ -11,8 +11,8 @@
   --outages-down: var(--mm-brand-pink, #ec4899);
   --outages-declared: var(--mm-brand-amber, #f59e0b);
   --outages-accent: var(--mm-brand-purple, #8b5cf6);
-  /* Width of the track-name column, shared by ticks and the gap row. */
-  --outages-name: 7.5rem;
+  /* Width of the service-name column, shared by the board and the failures list. */
+  --outages-name: 9rem;
 
   min-height: 100vh;
   background: var(--outages-bg);
@@ -42,106 +42,26 @@
   color: var(--outages-muted);
 }
 
-/* --- Two tracks, one gap --- */
-.outages-figure {
-  margin: 3rem 0 0;
-  padding: 1.75rem 1.75rem 1.25rem;
-  background: var(--outages-panel);
-  border: 1px solid var(--outages-line);
-  border-radius: 14px;
+.outages-now {
+  margin: 1.5rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-.outages-ticks {
-  position: relative;
-  height: 1.25rem;
-  margin-left: var(--outages-name);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
+.outages-status-line {
+  margin: 2rem 0 0;
   color: var(--outages-muted);
 }
 
-.outages-ticks span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
+/* --- Board: one row per service, measured over official, 7 days wide --- */
+.outages-board {
+  margin-top: 4rem;
 }
 
-.outages-ticks span:first-child {
-  transform: none;
-}
-
-.outages-ticks span:last-child {
-  transform: translateX(-100%);
-}
-
-.outages-track {
-  display: grid;
-  grid-template-columns: var(--outages-name) 1fr;
-  align-items: center;
-  margin-top: 0.875rem;
-}
-
-.outages-track-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.outages-bar {
-  position: relative;
-  height: 14px;
-}
-
-.outages-seg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 3px;
-}
-
-.outages-seg-up {
-  background: var(--outages-up);
-}
-
-.outages-seg-down {
-  background: var(--outages-down);
-}
-
-.outages-seg-declared {
-  background: var(--outages-declared);
-}
-
-.outages-gap-row {
-  position: relative;
-  height: 3.25rem;
-  margin-left: var(--outages-name);
-}
-
-/* A bracket under the stretch where we measured failures and the page said nothing. */
-.outages-gap {
-  position: absolute;
-  top: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid var(--outages-down);
-  border-top: none;
-}
-
-.outages-gap span {
-  position: absolute;
-  top: 0.875rem;
-  left: 0;
-  white-space: nowrap;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--outages-ink);
-}
-
-.outages-figure figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--outages-line);
+.outages-board > .outages-legend {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--outages-line);
   font-size: 0.8125rem;
   color: var(--outages-muted);
 }
@@ -168,41 +88,169 @@
   border-radius: 2px;
 }
 
-/* The one moment of motion: the measured outage draws in, then the gap shows. */
-@media (prefers-reduced-motion: no-preference) {
-  .outages-track-measured .outages-seg-down {
-    transform-origin: left;
-    animation: outages-draw 0.9s ease-out 0.2s both;
-  }
-
-  .outages-gap {
-    animation: outages-appear 0.4s ease-out 1.2s both;
-  }
+.outages-group {
+  margin-top: 2.5rem;
 }
 
-@keyframes outages-draw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+.outages-group-head,
+.outages-row {
+  display: grid;
+  grid-template-columns: var(--outages-name) 7rem 1fr;
+  column-gap: 1rem;
+  align-items: center;
 }
 
-@keyframes outages-appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.outages-group-head h2 {
+  grid-column: 1 / 3;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.outages-window {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--outages-muted);
+}
+
+.outages-row {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--outages-line);
+}
+
+.outages-row-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.outages-row-now {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--outages-muted);
+}
+
+.outages-now-measured.outages-now-down {
+  color: var(--outages-down);
+  font-weight: 600;
+}
+
+.outages-now-official.outages-now-declared {
+  color: var(--outages-declared);
+  font-weight: 600;
+}
+
+.outages-row-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* The bar itself is the up state: only what is not up is drawn on it. */
+.outages-track-bar {
+  position: relative;
+  overflow: hidden;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--outages-up);
+}
+
+.outages-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* A four-minute failure is a fraction of a pixel over a week. */
+  min-width: 2px;
+}
+
+.outages-seg-up {
+  background: var(--outages-up);
+}
+
+.outages-seg-down {
+  background: var(--outages-down);
+}
+
+.outages-seg-declared {
+  background: var(--outages-declared);
+}
+
+.outages-seg-unknown {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--outages-line) 0 3px,
+    var(--outages-panel) 3px 6px
+  );
+}
+
+.outages-seg-none {
+  background: transparent;
+  border: 1px dashed var(--outages-line);
+}
+
+/* --- Failures list --- */
+.outages-failures {
+  margin-top: 3rem;
+}
+
+.outages-failures h2,
+.outages-signup-section h2 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.outages-failures ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outages-failure {
+  display: grid;
+  grid-template-columns: var(--outages-name) 1fr 1fr;
+  column-gap: 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--outages-line);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.outages-failure-name {
+  font-weight: 600;
+}
+
+.outages-failure-minutes {
+  margin-left: 0.375rem;
+  color: var(--outages-down);
+  font-weight: 600;
+}
+
+.outages-failure-official {
+  color: var(--outages-muted);
+}
+
+.outages-failure-declared {
+  color: var(--outages-declared);
+}
+
+.outages-failure-silent {
+  color: var(--outages-ink);
+}
+
+.outages-timezone {
+  margin: 0.75rem 0 0;
+  font-size: 0.75rem;
+  color: var(--outages-muted);
+}
+
+.outages-signup-section {
+  margin-top: 4rem;
 }
 
 /* --- Signup --- */
-.outages-signup {
-  margin-top: 2rem;
-}
-
 .outages-form {
   display: flex;
   gap: 0.75rem;
@@ -396,31 +444,33 @@
 }
 
 @media (max-width: 767px) {
-  .outages-page {
-    --outages-name: 0;
-  }
-
   .outages-main {
     padding-top: 6rem;
   }
 
-  .outages-figure {
-    padding: 1.25rem 1rem 1rem;
+  .outages-group-head,
+  .outages-row {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.5rem;
   }
 
-  .outages-track {
+  .outages-group-head h2 {
+    grid-column: 1 / -1;
+  }
+
+  .outages-window,
+  .outages-row-tracks {
+    grid-column: 1 / -1;
+  }
+
+  .outages-row-now {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+
+  .outages-failure {
     grid-template-columns: 1fr;
-    gap: 0.375rem;
-  }
-
-  /* The gap label wraps to two lines here: room for both above the legend. */
-  .outages-gap-row {
-    height: 4.5rem;
-  }
-
-  .outages-gap span {
-    white-space: normal;
-    width: max(100%, 12rem);
+    row-gap: 0.125rem;
   }
 
   .outages-form {
