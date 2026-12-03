@@ -12,7 +12,7 @@ import { enterDemoMode, DEMO_ORG_SLUG } from './demo/demoMode';
 import ProtectedRoute from './components/ProtectedRoute';
 import { DemoBanner } from './components/DemoBanner';
 import OrgSlugGuard from './components/OrgSlugGuard';
-import { EmailVerificationGate } from './components/EmailVerificationGate';
+import { EmailVerificationBanner } from './components/EmailVerificationBanner';
 import { PendingMonitor } from './components/PendingMonitor';
 import { MfaEnrollmentGate } from './components/MfaEnrollmentGate';
 import { Sidebar } from './components/Sidebar';
@@ -151,128 +151,127 @@ function App() {
             path='/organizations/:orgSlug/*'
             element={
               <ProtectedRoute>
-                <EmailVerificationGate>
-                  <MfaEnrollmentGate>
-                    <OrgSlugGuard>
-                      <DateRangeProvider>
-                        <div className='app'>
-                          <Sidebar />
-                          <main className='main-content'>
-                            <div className='content-wrapper'>
-                              <DemoBanner />
-                              <PendingMonitor />
-                              <TrialBanner />
-                              <PlanOverLimitBanner />
-                              <IngestLimitBanner />
-                              <ErrorBoundary>
-                                {/* Inner boundary: the sidebar stays put while a view loads. */}
-                                <Suspense fallback={null}>
-                                <Routes>
-                                  {/* Dashboards */}
-                                  <Route index element={<OverviewView />} />
-                                  <Route
-                                    path='dashboards'
-                                    element={<DashboardsView />}
-                                  />
+                <MfaEnrollmentGate>
+                  <OrgSlugGuard>
+                    <DateRangeProvider>
+                      <div className='app'>
+                        <Sidebar />
+                        <main className='main-content'>
+                          <div className='content-wrapper'>
+                            <DemoBanner />
+                            <PendingMonitor />
+                            <EmailVerificationBanner />
+                            <TrialBanner />
+                            <PlanOverLimitBanner />
+                            <IngestLimitBanner />
+                            <ErrorBoundary>
+                              {/* Inner boundary: the sidebar stays put while a view loads. */}
+                              <Suspense fallback={null}>
+                              <Routes>
+                                {/* Dashboards */}
+                                <Route index element={<OverviewView />} />
+                                <Route
+                                  path='dashboards'
+                                  element={<DashboardsView />}
+                                />
 
-                                  {/* APM */}
-                                  <Route
-                                    path='errors'
-                                    element={<ErrorsView />}
-                                  />
-                                  <Route
-                                    path='services'
-                                    element={<ServicesView />}
-                                  />
-                                  <Route
-                                    path='services/:id'
-                                    element={<ServiceDetailView />}
-                                  />
-                                  <Route
-                                    path='status-page'
-                                    element={<StatusPageSettingsView />}
-                                  />
-                                  <Route
-                                    path='traces'
-                                    element={<TracesView />}
-                                  />
+                                {/* APM */}
+                                <Route
+                                  path='errors'
+                                  element={<ErrorsView />}
+                                />
+                                <Route
+                                  path='services'
+                                  element={<ServicesView />}
+                                />
+                                <Route
+                                  path='services/:id'
+                                  element={<ServiceDetailView />}
+                                />
+                                <Route
+                                  path='status-page'
+                                  element={<StatusPageSettingsView />}
+                                />
+                                <Route
+                                  path='traces'
+                                  element={<TracesView />}
+                                />
 
-                                  {/* Infrastructure */}
-                                  <Route path='hosts' element={<HostsView />} />
-                                  <Route
-                                    path='hosts/groups'
-                                    element={<HostGroupsView />}
-                                  />
-                                  <Route
-                                    path='hosts/:id'
-                                    element={<HostDetailView />}
-                                  />
-                                  <Route
-                                    path='metrics'
-                                    element={<MetricsExplorerView />}
-                                  />
-                                  <Route
-                                    path='profiling'
-                                    element={<ProfilingView />}
-                                  />
-                                  <Route
-                                    path='network'
-                                    element={<NetworkView />}
-                                  />
+                                {/* Infrastructure */}
+                                <Route path='hosts' element={<HostsView />} />
+                                <Route
+                                  path='hosts/groups'
+                                  element={<HostGroupsView />}
+                                />
+                                <Route
+                                  path='hosts/:id'
+                                  element={<HostDetailView />}
+                                />
+                                <Route
+                                  path='metrics'
+                                  element={<MetricsExplorerView />}
+                                />
+                                <Route
+                                  path='profiling'
+                                  element={<ProfilingView />}
+                                />
+                                <Route
+                                  path='network'
+                                  element={<NetworkView />}
+                                />
 
-                                  {/* Events & Logs */}
-                                  <Route
-                                    path='timeline'
-                                    element={<TimelineView />}
-                                  />
-                                  <Route path='logs' element={<LogsView />} />
+                                {/* Events & Logs */}
+                                <Route
+                                  path='timeline'
+                                  element={<TimelineView />}
+                                />
+                                <Route path='logs' element={<LogsView />} />
 
-                                  {/* Alerts */}
-                                  <Route
-                                    path='alerts/incidents'
-                                    element={<IncidentsView />}
-                                  />
-                                  <Route
-                                    path='alerts/rules'
-                                    element={<AlertRulesView />}
-                                  />
-                                  <Route
-                                    path='alerts/channels'
-                                    element={<NotificationChannelsView />}
-                                  />
-                                  <Route
-                                    path='alerts/maintenance'
-                                    element={<MaintenanceView />}
-                                  />
+                                {/* Alerts */}
+                                <Route
+                                  path='alerts/incidents'
+                                  element={<IncidentsView />}
+                                />
+                                <Route
+                                  path='alerts/rules'
+                                  element={<AlertRulesView />}
+                                />
+                                <Route
+                                  path='alerts/channels'
+                                  element={<NotificationChannelsView />}
+                                />
+                                <Route
+                                  path='alerts/maintenance'
+                                  element={<MaintenanceView />}
+                                />
 
-                                  {/* Personal account settings */}
-                                  <Route
-                                    path='account'
-                                    element={<AccountView />}
-                                  />
-                                  {/* Organization settings (org tokens + agent tokens live here now) */}
-                                  <Route
-                                    path='settings'
-                                    element={<SettingsView />}
-                                  />
-                                  {/* Legacy: API keys are now inside org settings. */}
-                                  <Route
-                                    path='api-keys'
-                                    element={
-                                      <Navigate to='../settings' replace />
-                                    }
-                                  />
-                                </Routes>
-                                </Suspense>
-                              </ErrorBoundary>
-                            </div>
-                          </main>
-                          <ServiceModal />
-                        </div>
-                      </DateRangeProvider>
-                    </OrgSlugGuard>
-                  </MfaEnrollmentGate>
-                </EmailVerificationGate>
+                                {/* Personal account settings */}
+                                <Route
+                                  path='account'
+                                  element={<AccountView />}
+                                />
+                                {/* Organization settings (org tokens + agent tokens live here now) */}
+                                <Route
+                                  path='settings'
+                                  element={<SettingsView />}
+                                />
+                                {/* Legacy: API keys are now inside org settings. */}
+                                <Route
+                                  path='api-keys'
+                                  element={
+                                    <Navigate to='../settings' replace />
+                                  }
+                                />
+                              </Routes>
+                              </Suspense>
+                            </ErrorBoundary>
+                          </div>
+                        </main>
+                        <ServiceModal />
+                      </div>
+                    </DateRangeProvider>
+                  </OrgSlugGuard>
+                </MfaEnrollmentGate>
               </ProtectedRoute>
             }
           />

@@ -182,3 +182,51 @@ func TestPublishingAStatusPageRequiresAnAdmin(t *testing.T) {
 		t.Fatalf("got %d %q, want the admin gate", rec.Code, rec.Body.String())
 	}
 }
+
+// A new account works before it confirms its email: what does not wait would
+// lose the signups the gate used to block. What reaches a third party (invites,
+// channels, tests), bills or calls a paid model still waits for the address.
+func TestUnverifiedAccountsWorkButCannotSendYet(t *testing.T) {
+	os.Setenv("JWT_SECRET", strings.Repeat("t", 48))
+	router := realRouter(t)
+	claims := services.JWTClaims{
+		UserID: 7, OrganizationID: 1, OrganizationSlug: "acme", Role: "admin",
+		Email: "new@example.com", EmailVerified: false,
+		RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))},
+	}
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(strings.Repeat("t", 48)))
+	if err != nil {
+		t.Fatalf("sign: %v", err)
+	}
+	call := func(method, path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(method, "/api/v1/organizations/acme"+path, strings.NewReader(`{}`))
+		req.Header.Set("Authorization", "Bearer "+token)
+		router.ServeHTTP(rec, req)
+		return rec
+	}
+
+	for _, r := range [][2]string{
+		{"POST", "/users"},
+		{"POST", "/notification-channels"},
+		{"PUT", "/notification-channels/1"},
+		{"POST", "/notification-channels/1/test"},
+		{"POST", "/notification-channels/1/deliveries/1/replay"},
+		{"POST", "/smtp/test"},
+		{"POST", "/checkout"},
+		{"POST", "/billing-portal"},
+		{"PUT", "/subscription"},
+		{"POST", "/errors/1/explain"},
+		{"POST", "/services/results/1/explain"},
+	} {
+		if rec := call(r[0], r[1]); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "email not verified") {
+			t.Errorf("%s %s: got %d %q, want the email gate", r[0], r[1], rec.Code, rec.Body.String())
+		}
+	}
+	for _, r := range [][2]string{{"GET", "/services"}, {"POST", "/services"}, {"POST", "/hosts"}, {"GET", "/notification-channels"}} {
+		rec := call(r[0], r[1])
+		if rec.Body.String() == muxNotFound || strings.Contains(rec.Body.String(), "email not verified") {
+			t.Errorf("%s %s: got %d %q, a new account must reach it", r[0], r[1], rec.Code, rec.Body.String())
+		}
+	}
+}

@@ -146,12 +146,11 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	platformAdmin.HandleFunc("/organizations/{id}/plan", handleSetPlatformOrganizationPlan(db)).Methods("PATCH")
 	platformAdmin.HandleFunc("/outages", handleOutagesSnapshot(db)).Methods("GET")
 
-	// Organization-scoped routes. Gated behind email verification AND 2FA enrollment:
-	// dashboard users get 403 until they confirm their address and (if the org enforces
-	// it) enroll an authenticator. API keys are exempt from both.
+	// Organization-scoped routes. Gated behind 2FA enrollment when the org enforces
+	// it. A new account works before confirming its email; only what reaches a
+	// third party or costs money (verified below) waits for it. API keys are exempt.
 	org := protected.PathPrefix("/organizations/{org_slug}").Subrouter()
 	org.Use(middleware.OrgAccessMiddleware)
-	org.Use(middleware.RequireVerifiedEmail)
 	org.Use(middleware.RequireMFAEnrollment)
 	// Per-user permissions: read_only users may read (GET) but never mutate. This
 	// gates every mutating method on org routes; admin-only routes layer AdminOnly
@@ -167,28 +166,34 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	org.HandleFunc("/stats", handleGetOrganizationStats(db)).Methods("GET")
 	org.HandleFunc("/status-page", handleGetStatusPageChecks(db)).Methods("GET")
 
+	// Sends to addresses, endpoints or vendors the user names: a confirmed email first.
+	verified := org.PathPrefix("").Subrouter()
+	verified.Use(middleware.RequireVerifiedEmail)
+
 	// Admin-only org routes
 	orgAdmin := org.PathPrefix("").Subrouter()
 	orgAdmin.Use(middleware.AdminOnly)
+	orgAdminVerified := orgAdmin.PathPrefix("").Subrouter()
+	orgAdminVerified.Use(middleware.RequireVerifiedEmail)
 	// Listing, inviting and removing users is admin-only.
 	orgAdmin.HandleFunc("/users", handleGetOrganizationUsers(authService)).Methods("GET")
-	orgAdmin.HandleFunc("/users", handleInviteUser(authService)).Methods("POST")
+	orgAdminVerified.HandleFunc("/users", handleInviteUser(authService)).Methods("POST")
 	orgAdmin.HandleFunc("/users/{id}", handleUpdateUserRole(authService)).Methods("PUT")
 	orgAdmin.HandleFunc("/users/{id}", handleDeleteUser(authService)).Methods("DELETE")
-	orgAdmin.HandleFunc("/checkout", handleCreateCheckoutSession()).Methods("POST")
-	orgAdmin.HandleFunc("/checkout/custom", handleCreateCustomCheckoutSession()).Methods("POST")
+	orgAdminVerified.HandleFunc("/checkout", handleCreateCheckoutSession()).Methods("POST")
+	orgAdminVerified.HandleFunc("/checkout/custom", handleCreateCustomCheckoutSession()).Methods("POST")
 	orgAdmin.HandleFunc("/subscription", handleGetSubscription(db)).Methods("GET")
-	orgAdmin.HandleFunc("/subscription", handleUpdateSubscription(db)).Methods("PUT")
-	orgAdmin.HandleFunc("/billing-portal", handleCreateBillingPortal(db)).Methods("POST")
+	orgAdminVerified.HandleFunc("/subscription", handleUpdateSubscription(db)).Methods("PUT")
+	orgAdminVerified.HandleFunc("/billing-portal", handleCreateBillingPortal(db)).Methods("POST")
 	// Send a test email through the org's own SMTP config.
-	orgAdmin.HandleFunc("/smtp/test", handleTestSMTP(db)).Methods("POST")
+	orgAdminVerified.HandleFunc("/smtp/test", handleTestSMTP(db)).Methods("POST")
 	orgAdmin.HandleFunc("/status-page", handleSetStatusPageChecks(db)).Methods("PUT")
 	orgAdmin.HandleFunc("", handleDeleteOrganization(db, authService, opensearch)).Methods("DELETE")
 
 	// Errors
 	org.HandleFunc("/errors", handleGetErrors(db)).Methods("GET")
 	org.HandleFunc("/errors/{id}/correlation", handleGetErrorCorrelation(db, opensearch)).Methods("GET")
-	org.HandleFunc("/errors/{id}/explain", handleExplainError(db)).Methods("POST")
+	verified.HandleFunc("/errors/{id}/explain", handleExplainError(db)).Methods("POST")
 	org.HandleFunc("/errors/services", handleGetErrorServices(db)).Methods("GET")
 	// Registered after /errors/services so that literal path is not swallowed by {id}.
 	org.HandleFunc("/errors/{id}", handleGetError(db)).Methods("GET")
@@ -234,7 +239,7 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	org.HandleFunc("/services/{id}", handleDeleteService(db)).Methods("DELETE")
 	org.HandleFunc("/services/{id}/results", handleGetServiceResults(db)).Methods("GET")
 	org.HandleFunc("/services/results/{resultId}/correlation", handleGetServiceResultCorrelation(db)).Methods("GET")
-	org.HandleFunc("/services/results/{resultId}/explain", handleExplainServiceResult(db)).Methods("POST")
+	verified.HandleFunc("/services/results/{resultId}/explain", handleExplainServiceResult(db)).Methods("POST")
 	org.HandleFunc("/services/{id}/agent-metrics", handleGetAgentMetrics(db)).Methods("GET")
 
 	// Events
@@ -262,12 +267,12 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 
 	// Notification Channels
 	org.HandleFunc("/notification-channels", handleGetNotificationChannels(db)).Methods("GET")
-	org.HandleFunc("/notification-channels", handleCreateNotificationChannel(db)).Methods("POST")
-	org.HandleFunc("/notification-channels/{id}", handleUpdateNotificationChannel(db)).Methods("PUT")
+	verified.HandleFunc("/notification-channels", handleCreateNotificationChannel(db)).Methods("POST")
+	verified.HandleFunc("/notification-channels/{id}", handleUpdateNotificationChannel(db)).Methods("PUT")
 	org.HandleFunc("/notification-channels/{id}", handleDeleteNotificationChannel(db)).Methods("DELETE")
-	org.HandleFunc("/notification-channels/{id}/test", handleTestNotificationChannel(db)).Methods("POST")
+	verified.HandleFunc("/notification-channels/{id}/test", handleTestNotificationChannel(db)).Methods("POST")
 	org.HandleFunc("/notification-channels/{id}/deliveries", handleListDeliveries(db)).Methods("GET")
-	org.HandleFunc("/notification-channels/{id}/deliveries/{deliveryID}/replay", handleReplayDelivery(db)).Methods("POST")
+	verified.HandleFunc("/notification-channels/{id}/deliveries/{deliveryID}/replay", handleReplayDelivery(db)).Methods("POST")
 
 	// Incidents
 	org.HandleFunc("/incidents", handleGetIncidents(db)).Methods("GET")

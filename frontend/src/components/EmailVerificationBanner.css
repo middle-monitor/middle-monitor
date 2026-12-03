@@ -1,0 +1,42 @@
+.email-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 0.6rem;
+  color: var(--text-color);
+  font-size: 0.875rem;
+}
+
+.email-banner-icon {
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  color: #d97706;
+}
+
+.email-banner-text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.email-banner-cta {
+  flex-shrink: 0;
+  padding: 0.4rem 0.85rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.825rem;
+  color: var(--text-color);
+  background: transparent;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 0.45rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.email-banner-cta:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

@@ -19,16 +19,6 @@ import './AuthViews.css';
 import './CreateOrganizationView.css';
 
 const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-}
 
 function PasswordStrength({ password }: { password: string }) {
   const { t } = useTranslation();
@@ -56,12 +46,9 @@ function PasswordStrength({ password }: { password: string }) {
 export default function CreateOrganizationView() {
   const { t } = useTranslation();
   const [organizationName, setOrganizationName] = useState('');
-  const [organizationSlug, setOrganizationSlug] = useState('');
-  const [slugEdited, setSlugEdited] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -81,21 +68,13 @@ export default function CreateOrganizationView() {
   const validateField = (field: string, value: string): string => {
     switch (field) {
       case 'organizationName':
-        if (!value.trim()) return t('auth.create_org.org_name') + ' ' + t('common.required');
         if (value.length > 255) return t('metrics_view.add_host.error_name_too_long');
-        return '';
-      case 'organizationSlug':
-        if (!value.trim()) return t('auth.create_org.slug') + ' ' + t('common.required');
-        if (!SLUG_RE.test(value)) return t('auth.create_org.error_slug_format');
         return '';
       case 'name':
         if (!value.trim()) return t('auth.create_org.your_name') + ' ' + t('common.required');
         return '';
       case 'email':
         if (!EMAIL_RE.test(value)) return t('settings.modal.error_email_invalid');
-        return '';
-      case 'confirmPassword':
-        if (value !== password) return t('auth.create_org.error_password_mismatch');
         return '';
       default:
         return '';
@@ -119,10 +98,8 @@ export default function CreateOrganizationView() {
 
     const errors = {
       organizationName: validateField('organizationName', organizationName),
-      organizationSlug: validateField('organizationSlug', organizationSlug),
       name: validateField('name', name),
       email: validateField('email', email),
-      confirmPassword: validateField('confirmPassword', confirmPassword),
     };
     setFieldErrors(errors);
     if (Object.values(errors).some(Boolean)) return;
@@ -134,7 +111,9 @@ export default function CreateOrganizationView() {
 
     setIsLoading(true);
     try {
-      const result = await register(email, password, name, organizationName, organizationSlug);
+      // Every field the form does not need is one more reason to leave: the org is
+      // named after the person unless they say otherwise, and the api derives its slug.
+      const result = await register(email, password, name, organizationName.trim() || name.trim(), '');
       const slug = result?.organization?.slug ?? 'default';
       if (monitor) rememberPendingMonitor(monitor, email);
       // The only signal that an account exists: Signup Start counts clicks on the CTA.
@@ -193,53 +172,6 @@ export default function CreateOrganizationView() {
 
             <form onSubmit={handleSubmit} className="auth-form plausible-event-name=Signup+Submit" noValidate>
               <div className="form-group">
-                <label htmlFor="organizationName">{t('auth.create_org.org_name')}</label>
-                <input
-                  id="organizationName"
-                  type="text"
-                  value={organizationName}
-                  onChange={(e) => {
-                    setOrganizationName(e.target.value);
-                    clearFieldError('organizationName');
-                    if (!slugEdited) {
-                      setOrganizationSlug(slugify(e.target.value));
-                      clearFieldError('organizationSlug');
-                    }
-                  }}
-                  onBlur={(e) => handleBlur('organizationName', e.target.value)}
-                  placeholder={t('auth.create_org.org_name_placeholder')}
-                  className={fieldErrors.organizationName ? 'input-invalid' : ''}
-                />
-                {fieldErrors.organizationName && <p className="field-error">{fieldErrors.organizationName}</p>}
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="organizationSlug">{t('auth.create_org.slug')}</label>
-                <input
-                  id="organizationSlug"
-                  type="text"
-                  value={organizationSlug}
-                  onChange={(e) => {
-                    setSlugEdited(true);
-                    setOrganizationSlug(e.target.value);
-                    clearFieldError('organizationSlug');
-                  }}
-                  onBlur={(e) => handleBlur('organizationSlug', e.target.value)}
-                  placeholder={t('auth.create_org.slug_placeholder')}
-                  className={fieldErrors.organizationSlug ? 'input-invalid' : ''}
-                />
-                {fieldErrors.organizationSlug ? (
-                  <p className="field-error">{fieldErrors.organizationSlug}</p>
-                ) : (
-                  organizationSlug && (
-                    <p className="password-hint">
-                      {t('auth.create_org.slug_preview')}: /organizations/{organizationSlug}
-                    </p>
-                  )
-                )}
-              </div>
-
-              <div className="form-group">
                 <label htmlFor="name">{t('auth.create_org.your_name')}</label>
                 <input
                   id="name"
@@ -269,35 +201,37 @@ export default function CreateOrganizationView() {
                 {fieldErrors.email && <p className="field-error">{fieldErrors.email}</p>}
               </div>
 
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="password">{t('auth.create_org.password')}</label>
-                  <input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => { setPassword(e.target.value); clearFieldError('confirmPassword'); }}
-                    placeholder="••••••••"
-                    autoComplete="new-password"
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="confirmPassword">{t('auth.create_org.confirm')}</label>
-                  <input
-                    id="confirmPassword"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => { setConfirmPassword(e.target.value); clearFieldError('confirmPassword'); }}
-                    onBlur={(e) => handleBlur('confirmPassword', e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete="new-password"
-                    className={fieldErrors.confirmPassword ? 'input-invalid' : ''}
-                  />
-                  {fieldErrors.confirmPassword && <p className="field-error">{fieldErrors.confirmPassword}</p>}
-                </div>
+              <div className="form-group">
+                <label htmlFor="password">{t('auth.create_org.password')}</label>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                />
               </div>
 
               <PasswordStrength password={password} />
+
+              <div className="form-group">
+                <label htmlFor="organizationName">{t('auth.create_org.org_name_optional')}</label>
+                <input
+                  id="organizationName"
+                  type="text"
+                  value={organizationName}
+                  onChange={(e) => { setOrganizationName(e.target.value); clearFieldError('organizationName'); }}
+                  onBlur={(e) => handleBlur('organizationName', e.target.value)}
+                  placeholder={name.trim() || t('auth.create_org.org_name_placeholder')}
+                  className={fieldErrors.organizationName ? 'input-invalid' : ''}
+                />
+                {fieldErrors.organizationName ? (
+                  <p className="field-error">{fieldErrors.organizationName}</p>
+                ) : (
+                  <p className="password-hint">{t('auth.create_org.org_name_hint')}</p>
+                )}
+              </div>
 
               <button type="submit" className="auth-button" disabled={isLoading}>
                 {isLoading ? t('auth.create_org.submitting') : t('auth.create_org.submit')}
