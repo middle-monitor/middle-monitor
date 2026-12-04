@@ -9,7 +9,6 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"sync"
 	"time"
 
 	"middle-monitor/backend/services"
@@ -18,50 +17,12 @@ import (
 const (
 	githubStateCookie = "mm_github_state"
 	githubCookiePath  = "/api/v1/auth/github"
-	// The browser trades the handoff code right after the redirect.
-	githubHandoffTTL = time.Minute
 )
-
-// Session answers waiting for the browser, keyed by a one-time code: tokens never
-// travel in a URL, where history and logs would keep them.
-var githubHandoffs = struct {
-	sync.Mutex
-	byCode map[string]githubHandoff
-}{byCode: map[string]githubHandoff{}}
-
-type githubHandoff struct {
-	body    map[string]interface{}
-	expires time.Time
-}
 
 func randomHex(n int) string {
 	b := make([]byte, n)
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)
-}
-
-func storeGitHubHandoff(body map[string]interface{}, now time.Time) string {
-	code := randomHex(24)
-	githubHandoffs.Lock()
-	defer githubHandoffs.Unlock()
-	for c, h := range githubHandoffs.byCode {
-		if now.After(h.expires) {
-			delete(githubHandoffs.byCode, c)
-		}
-	}
-	githubHandoffs.byCode[code] = githubHandoff{body: body, expires: now.Add(githubHandoffTTL)}
-	return code
-}
-
-func takeGitHubHandoff(code string, now time.Time) (map[string]interface{}, bool) {
-	githubHandoffs.Lock()
-	defer githubHandoffs.Unlock()
-	h, ok := githubHandoffs.byCode[code]
-	delete(githubHandoffs.byCode, code)
-	if !ok || now.After(h.expires) {
-		return nil, false
-	}
-	return h.body, true
 }
 
 // handleGitHubStart sends the browser to GitHub with a state bound to this browser.
@@ -114,7 +75,7 @@ func handleGitHubCallback(authService *services.AuthService) http.HandlerFunc {
 			}
 			return
 		}
-		user, tokens, mfaChallenge, created, err := authService.LoginWithGitHub(identity)
+		userID, created, err := authService.GitHubAccount(identity)
 		if err != nil {
 			slog.Warn("github login failed", "github_id", identity.ID, "error", err)
 			if errors.Is(err, services.ErrGitHubEmailTaken) {
@@ -124,30 +85,36 @@ func handleGitHubCallback(authService *services.AuthService) http.HandlerFunc {
 			}
 			return
 		}
-
-		body := map[string]interface{}{"created": created}
-		if mfaChallenge != "" {
-			body["mfa_required"] = true
-			body["mfa_token"] = mfaChallenge
-		} else {
-			body["user"] = user
-			body["tokens"] = tokens
-			slog.Info("github login", "user_id", user.User.ID, "created", created)
-		}
 		if created {
-			go func() {
-				if err := services.SendWelcomeEmail(user.User.Email, user.User.Name, user.Organization.Name); err != nil {
-					slog.Error("welcome email failed", "user_id", user.User.ID, "error", err)
-				}
-			}()
+			sendGitHubWelcome(authService, userID)
 		}
-		code := storeGitHubHandoff(body, time.Now())
+		// The session itself is minted when the browser trades the code, on
+		// whichever replica it reaches: only the user to sign in is stored.
+		code, err := authService.StoreGitHubHandoff(userID, created, time.Now())
+		if err != nil {
+			slog.Error("github handoff store failed", "user_id", userID, "error", err)
+			fail("failed")
+			return
+		}
 		http.Redirect(w, r, frontendBaseURL()+"/auth/github?code="+url.QueryEscape(code), http.StatusFound)
 	}
 }
 
+func sendGitHubWelcome(authService *services.AuthService, userID int64) {
+	user, err := authService.GetUserByID(userID)
+	if err != nil {
+		slog.Error("welcome email skipped", "user_id", userID, "error", err)
+		return
+	}
+	go func() {
+		if err := services.SendWelcomeEmail(user.User.Email, user.User.Name, user.Organization.Name); err != nil {
+			slog.Error("welcome email failed", "user_id", userID, "error", err)
+		}
+	}()
+}
+
 // handleGitHubExchange trades the one-time handoff code for the session.
-func handleGitHubExchange() http.HandlerFunc {
+func handleGitHubExchange(authService *services.AuthService) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			Code string `json:"code"`
@@ -156,10 +123,27 @@ func handleGitHubExchange() http.HandlerFunc {
 			respondError(w, http.StatusBadRequest, ErrRequestBodyInvalid)
 			return
 		}
-		body, ok := takeGitHubHandoff(req.Code, time.Now())
-		if !ok {
+		userID, created, err := authService.TakeGitHubHandoff(req.Code, time.Now())
+		if errors.Is(err, services.ErrGitHubHandoffUnknown) {
 			respondError(w, http.StatusBadRequest, ErrGitHubHandoffInvalid)
 			return
+		} else if err != nil {
+			respondError(w, http.StatusInternalServerError, err)
+			return
+		}
+		user, tokens, mfaChallenge, err := authService.SessionForUser(userID)
+		if err != nil {
+			respondError(w, http.StatusInternalServerError, err)
+			return
+		}
+		body := map[string]interface{}{"created": created}
+		if mfaChallenge != "" {
+			body["mfa_required"] = true
+			body["mfa_token"] = mfaChallenge
+		} else {
+			body["user"] = user
+			body["tokens"] = tokens
+			slog.Info("github login", "user_id", userID, "created", created)
 		}
 		respondJSON(w, body)
 	}

@@ -1,12 +1,10 @@
 package api
 
 import (
-	"bytes"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 )
 
 func configureGitHub(t *testing.T) {
@@ -51,30 +49,5 @@ func TestGitHubCallbackRefusesAStateFromAnotherBrowser(t *testing.T) {
 	handleGitHubCallback(nil)(rec, req)
 	if loc := rec.Header().Get("Location"); loc != "https://app.example.com/login?github_error=state" {
 		t.Fatalf("redirect = %s", loc)
-	}
-}
-
-// The handoff code stands in for the session tokens: replaying it must not
-// open a second session.
-func TestGitHubHandoffCodeWorksOnce(t *testing.T) {
-	code := storeGitHubHandoff(map[string]interface{}{"tokens": "t"}, time.Now())
-	exchange := func() int {
-		rec := httptest.NewRecorder()
-		body := bytes.NewBufferString(`{"code":"` + code + `"}`)
-		handleGitHubExchange()(rec, httptest.NewRequest(http.MethodPost, "/api/v1/auth/github/exchange", body))
-		return rec.Code
-	}
-	if got := exchange(); got != http.StatusOK {
-		t.Fatalf("first exchange = %d, want 200", got)
-	}
-	if got := exchange(); got != http.StatusBadRequest {
-		t.Fatalf("replayed exchange = %d, want 400", got)
-	}
-}
-
-func TestGitHubHandoffCodeExpires(t *testing.T) {
-	code := storeGitHubHandoff(map[string]interface{}{"tokens": "t"}, time.Now().Add(-2*githubHandoffTTL))
-	if _, ok := takeGitHubHandoff(code, time.Now()); ok {
-		t.Fatal("an expired handoff code still returned the session")
 	}
 }

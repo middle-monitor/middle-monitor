@@ -1,9 +1,13 @@
 package services
 
 import (
+	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -22,6 +26,9 @@ type GitHubIdentity struct {
 }
 
 // Variables so tests can stand in for GitHub.
+// GitHubHandoffTTL bounds how long the browser has to trade its one-time code.
+const GitHubHandoffTTL = time.Minute
+
 var (
 	githubOAuthBase = "https://github.com"
 	githubAPIBase   = "https://api.github.com"
@@ -137,29 +144,61 @@ func githubGet(token, path string, out interface{}) error {
 	return nil
 }
 
-// LoginWithGitHub signs a GitHub identity in, linking or creating the account.
-// created is true when a new account and organization were made for it.
-func (s *AuthService) LoginWithGitHub(identity *GitHubIdentity) (user *models.UserWithOrg, tokens *models.AuthTokens, mfaChallenge string, created bool, err error) {
-	userID, created, err := s.githubUserID(identity)
-	if err != nil {
-		return nil, nil, "", false, err
-	}
+// SessionForUser starts a session for an account whose first factor is proven:
+// a 2FA challenge when enrolled, otherwise tokens for the default organization.
+func (s *AuthService) SessionForUser(userID int64) (*models.UserWithOrg, *models.AuthTokens, string, error) {
 	var u models.User
-	err = s.db.QueryRow(`
+	err := s.db.QueryRow(`
 		SELECT id, organization_id, email, name, COALESCE(email_verified, false), COALESCE(totp_enabled, false), created_at, updated_at
 		FROM users WHERE id = $1
 	`, userID).Scan(&u.ID, &u.OrganizationID, &u.Email, &u.Name, &u.EmailVerified, &u.TOTPEnabled, &u.CreatedAt, &u.UpdatedAt)
 	if err != nil {
-		return nil, nil, "", false, fmt.Errorf("%w: %w", ErrUserFind, err)
+		return nil, nil, "", fmt.Errorf("%w: %w", ErrUserFind, err)
 	}
-	user, tokens, mfaChallenge, err = s.startSession(&u)
-	return user, tokens, mfaChallenge, created, err
+	return s.startSession(&u)
 }
 
-// githubUserID finds the account for a GitHub identity, linking or creating it.
-func (s *AuthService) githubUserID(identity *GitHubIdentity) (int64, bool, error) {
-	var userID int64
-	err := s.db.QueryRow(`SELECT id FROM users WHERE github_id = $1`, identity.ID).Scan(&userID)
+// StoreGitHubHandoff keeps a one-time code that signs userID in when traded.
+func (s *AuthService) StoreGitHubHandoff(userID int64, created bool, now time.Time) (string, error) {
+	raw := make([]byte, 24)
+	if _, err := rand.Read(raw); err != nil {
+		return "", fmt.Errorf("%w: %w", ErrGitHubHandoff, err)
+	}
+	code := hex.EncodeToString(raw)
+	if _, err := s.db.Exec(`DELETE FROM github_login_handoffs WHERE expires_at < $1`, now); err != nil {
+		slog.Warn("github handoff cleanup failed", "error", err)
+	}
+	_, err := s.db.Exec(`INSERT INTO github_login_handoffs (code_hash, user_id, created, expires_at) VALUES ($1, $2, $3, $4)`,
+		handoffHash(code), userID, created, now.Add(GitHubHandoffTTL))
+	if err != nil {
+		return "", fmt.Errorf("%w: %w", ErrGitHubHandoff, err)
+	}
+	return code, nil
+}
+
+// TakeGitHubHandoff redeems a code once, on whichever replica the browser reaches.
+func (s *AuthService) TakeGitHubHandoff(code string, now time.Time) (userID int64, created bool, err error) {
+	var expires time.Time
+	err = s.db.QueryRow(`DELETE FROM github_login_handoffs WHERE code_hash = $1 RETURNING user_id, created, expires_at`,
+		handoffHash(code)).Scan(&userID, &created, &expires)
+	if err == sql.ErrNoRows || (err == nil && now.After(expires)) {
+		return 0, false, ErrGitHubHandoffUnknown
+	} else if err != nil {
+		return 0, false, fmt.Errorf("%w: %w", ErrGitHubHandoff, err)
+	}
+	return userID, created, nil
+}
+
+// A leaked database row must not be redeemable: only the code's hash is stored.
+func handoffHash(code string) string {
+	sum := sha256.Sum256([]byte(code))
+	return hex.EncodeToString(sum[:])
+}
+
+// GitHubAccount finds the account for a GitHub identity, linking or creating it.
+// created is true when a new account and organization were made for it.
+func (s *AuthService) GitHubAccount(identity *GitHubIdentity) (userID int64, created bool, err error) {
+	err = s.db.QueryRow(`SELECT id FROM users WHERE github_id = $1`, identity.ID).Scan(&userID)
 	if err == nil {
 		return userID, false, nil
 	} else if err != sql.ErrNoRows {

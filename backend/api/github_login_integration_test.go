@@ -3,6 +3,7 @@ package api
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"middle-monitor/backend/models"
 	"middle-monitor/backend/services"
@@ -22,7 +23,7 @@ func TestIntegrationGitHubSignInCreatesThenReusesTheAccount(t *testing.T) {
 	auth, count := githubAuthService(t)
 	identity := &services.GitHubIdentity{ID: 77, Login: "octo", Email: "octo@example.com"}
 
-	first, tokens, _, created, err := auth.LoginWithGitHub(identity)
+	first, tokens, _, created, err := githubSignIn(auth, identity)
 	if err != nil || !created || tokens == nil {
 		t.Fatalf("first sign-in: created=%v tokens=%v err=%v", created, tokens != nil, err)
 	}
@@ -31,7 +32,7 @@ func TestIntegrationGitHubSignInCreatesThenReusesTheAccount(t *testing.T) {
 	}
 
 	identity.Email = "renamed@example.com" // GitHub email changed since: the id still finds them
-	again, _, _, created, err := auth.LoginWithGitHub(identity)
+	again, _, _, created, err := githubSignIn(auth, identity)
 	if err != nil || created || again.User.ID != first.User.ID {
 		t.Fatalf("second sign-in: user=%v created=%v err=%v", again, created, err)
 	}
@@ -50,7 +51,7 @@ func TestIntegrationGitHubSignInLinksAVerifiedAccount(t *testing.T) {
 	}
 	markVerified(t, count, owner.User.ID)
 
-	user, _, _, created, err := auth.LoginWithGitHub(&services.GitHubIdentity{ID: 88, Login: "dev", Email: "dev@example.com"})
+	user, _, _, created, err := githubSignIn(auth, &services.GitHubIdentity{ID: 88, Login: "dev", Email: "dev@example.com"})
 	if err != nil || created || user.User.ID != owner.User.ID {
 		t.Fatalf("link: user=%v created=%v err=%v", user, created, err)
 	}
@@ -68,12 +69,54 @@ func TestIntegrationGitHubSignInRefusesAnUnverifiedAccount(t *testing.T) {
 		t.Fatalf("register: %v", err)
 	}
 
-	_, tokens, _, _, err := auth.LoginWithGitHub(&services.GitHubIdentity{ID: 99, Login: "victim", Email: "victim@example.com"})
+	_, tokens, _, _, err := githubSignIn(auth, &services.GitHubIdentity{ID: 99, Login: "victim", Email: "victim@example.com"})
 	if !errors.Is(err, services.ErrGitHubEmailTaken) || tokens != nil {
 		t.Fatalf("err = %v tokens = %v, want ErrGitHubEmailTaken and no session", err, tokens != nil)
 	}
 	if n := count(`SELECT count(*) FROM users WHERE id = $1 AND github_id IS NOT NULL`, squatter.User.ID); n != 0 {
 		t.Fatal("unverified account was linked to the GitHub identity")
+	}
+}
+
+// githubSignIn runs the callback's account step, then the exchange's session step.
+func githubSignIn(auth *services.AuthService, identity *services.GitHubIdentity) (*models.UserWithOrg, *models.AuthTokens, string, bool, error) {
+	userID, created, err := auth.GitHubAccount(identity)
+	if err != nil {
+		return nil, nil, "", false, err
+	}
+	user, tokens, mfa, err := auth.SessionForUser(userID)
+	return user, tokens, mfa, created, err
+}
+
+// The browser trades its code on whichever api replica the load balancer picks:
+// a code kept in one replica's memory failed there. Once, and only in time.
+func TestIntegrationGitHubHandoffWorksAcrossReplicasOnce(t *testing.T) {
+	callbackReplica, count := githubAuthService(t)
+	exchangeReplica := services.NewAuthService(callbackReplica.DB())
+	userID, _, err := callbackReplica.GitHubAccount(&services.GitHubIdentity{ID: 5, Login: "octo", Email: "octo@example.com"})
+	if err != nil {
+		t.Fatalf("account: %v", err)
+	}
+	now := time.Now()
+	code, err := callbackReplica.StoreGitHubHandoff(userID, true, now)
+	if err != nil {
+		t.Fatalf("store: %v", err)
+	}
+	if count(`SELECT count(*) FROM github_login_handoffs WHERE code_hash = $1`, code) != 0 {
+		t.Fatal("the redeemable code itself is stored")
+	}
+
+	got, created, err := exchangeReplica.TakeGitHubHandoff(code, now)
+	if err != nil || got != userID || !created {
+		t.Fatalf("take on the other replica: user=%d created=%v err=%v", got, created, err)
+	}
+	if _, _, err := exchangeReplica.TakeGitHubHandoff(code, now); !errors.Is(err, services.ErrGitHubHandoffUnknown) {
+		t.Fatalf("replayed code: err = %v, want ErrGitHubHandoffUnknown", err)
+	}
+
+	late, _ := callbackReplica.StoreGitHubHandoff(userID, false, now)
+	if _, _, err := exchangeReplica.TakeGitHubHandoff(late, now.Add(services.GitHubHandoffTTL+time.Second)); !errors.Is(err, services.ErrGitHubHandoffUnknown) {
+		t.Fatalf("expired code: err = %v, want ErrGitHubHandoffUnknown", err)
 	}
 }
 
