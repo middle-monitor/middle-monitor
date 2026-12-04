@@ -50,6 +50,7 @@ func main() {
 	workers.StartWebhookRecovery(db)
 	workers.StartWebhookHeartbeat(db)
 	workers.StartOutagesTracker(db)
+	workers.StartTrialEmailWorker(db)
 
 	// Keep the process running until interrupted
 	sigChan := make(chan os.Signal, 1)
