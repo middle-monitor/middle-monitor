@@ -112,6 +112,36 @@
       "path": "/alternatives/healthchecks-cronitor",
       "title": "Healthchecks.io & Cronitor Alternative — Cron Monitoring With Host Context",
       "description": "Heartbeat checks for cron jobs and workers: a ping URL per job, grace periods, a fail URL that carries the error output, next to the host metrics and logs of the server running it."
+    },
+    "alt-better-stack": {
+      "path": "/alternatives/better-stack",
+      "title": "Better Stack Alternative — Self-Hostable, With Root Cause",
+      "description": "A self-hostable Better Stack alternative: uptime and heartbeat checks, status pages, logs, traces and errors, with a likely cause on every alert."
+    },
+    "alt-grafana-cloud": {
+      "path": "/alternatives/grafana-cloud",
+      "title": "Grafana Cloud Alternative — Monitoring Without Building Dashboards",
+      "description": "A Grafana Cloud alternative with ready-made views for hosts, checks, logs, traces and errors, Prometheus scraping, OTLP ingestion and a likely cause on each alert."
+    },
+    "alt-checkly": {
+      "path": "/alternatives/checkly",
+      "title": "Checkly Alternative — Uptime Checks Plus the Servers Behind Them",
+      "description": "A Checkly alternative that runs uptime and heartbeat checks and keeps host metrics, logs, traces and errors next to them, with Terraform and a REST API."
+    },
+    "alt-honeycomb": {
+      "path": "/alternatives/honeycomb",
+      "title": "Honeycomb Alternative — Traces Plus Uptime and Host Monitoring",
+      "description": "A Honeycomb alternative that takes your OpenTelemetry traces and adds uptime checks, heartbeats, host metrics, logs and errors, self-hosted or hosted."
+    },
+    "alt-signoz": {
+      "path": "/alternatives/signoz",
+      "title": "SigNoz Alternative — OpenTelemetry APM With Uptime and Status Pages",
+      "description": "A SigNoz alternative built on OpenTelemetry that adds HTTP, TCP, DNS, SQL and SNMP checks, heartbeats, Nagios plugins and status pages to traces, logs and errors."
+    },
+    "alt-zabbix": {
+      "path": "/alternatives/zabbix",
+      "title": "Zabbix Alternative — Less Configuration, Applications Included",
+      "description": "A Zabbix alternative: host metrics without item definitions, checks without templates, and application traces, errors and logs, with a likely cause on each alert."
     }
   }
 }
