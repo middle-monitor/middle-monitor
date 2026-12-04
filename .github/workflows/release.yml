@@ -81,6 +81,8 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version=${GITHUB_REF_NAME#v}
+          # The images Artifact Hub scans are the ones this release ships.
+          sed -i -E "s#(ghcr.io/middle-monitor/middle-monitor-[a-z]+):[0-9][0-9.]*#\1:$version#" deploy/helm/middle-monitor/Chart.yaml
           helm package deploy/helm/middle-monitor --version "$version" --app-version "$version"
           echo "$TOKEN" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
           helm push "middle-monitor-$version.tgz" oci://ghcr.io/middle-monitor/charts
