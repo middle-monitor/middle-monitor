@@ -92,3 +92,55 @@ jobs:
         with:
           name: playwright-report
           path: frontend/playwright-report
+
+  # Installs the Helm chart with the images built from this commit on a
+  # throwaway kind cluster, then signs in as the seeded admin through the api.
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render both dependency modes
+        run: |
+          chart=deploy/helm/middle-monitor
+          seed="--set seedAdmin.email=admin@example.com --set seedAdmin.password=ChartTest123"
+          helm lint $chart $seed
+          helm template mm $chart $seed > /dev/null
+          helm template mm $chart $seed \
+            --set postgresql.enabled=false --set postgresql.external.host=db --set postgresql.external.password=p \
+            --set opensearch.enabled=false --set opensearch.externalUrl=http://opensearch:9200 \
+            --set kafka.enabled=false --set kafka.externalBrokers=kafka:9092 > /dev/null
+      - uses: docker/setup-buildx-action@v3
+      - name: Build images
+        run: |
+          for target in api receiver worker; do
+            docker buildx build --load --target $target -f backend/Dockerfile \
+              --cache-from type=gha,scope=$target -t ghcr.io/middle-monitor/middle-monitor-$target:ci .
+          done
+          docker buildx build --load --build-arg VITE_SELF_HOSTED=true \
+            --cache-from type=gha,scope=frontend -t ghcr.io/middle-monitor/middle-monitor-frontend:ci frontend
+      - uses: helm/kind-action@v1
+      - name: Install the chart
+        run: |
+          for name in api receiver worker frontend; do
+            kind load docker-image ghcr.io/middle-monitor/middle-monitor-$name:ci --name chart-testing
+          done
+          helm install mm deploy/helm/middle-monitor --wait --timeout 15m \
+            --set image.tag=ci --set image.pullPolicy=Never --set ingress.enabled=false \
+            --set seedAdmin.email=admin@example.com --set seedAdmin.password=ChartTest123 \
+            --set opensearch.persistence.size=2Gi --set postgresql.persistence.size=1Gi --set kafka.persistence.size=1Gi
+      - name: Sign in through the api
+        run: |
+          kubectl port-forward svc/mm-middle-monitor-api 8080:8080 >/dev/null &
+          sleep 5
+          curl -fsS http://localhost:8080/readyz
+          curl -fsS -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"admin@example.com","password":"ChartTest123"}' | grep -q access_token
+          kubectl rollout status deployment/mm-middle-monitor-worker --timeout 2m
+          kubectl rollout status deployment/mm-middle-monitor-receiver --timeout 2m
+      - name: Show the cluster on failure
+        if: failure()
+        run: |
+          kubectl get pods -o wide
+          kubectl describe pods | tail -n 200
+          for c in api receiver worker; do kubectl logs deployment/mm-middle-monitor-$c --all-containers --tail 80 || true; done

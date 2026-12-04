@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mm.fullname" . }}-worker
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  # The worker schedules checks and evaluates alerts in-process: a second
+  # replica, even briefly during a rollout, runs them and alerts twice.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "mm.selector" (dict "ctx" . "component" "worker") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mm.selector" (dict "ctx" . "component" "worker") | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- include "mm.scheduling" . | nindent 6 }}
+      initContainers:
+        {{- include "mm.waitForApi" . | nindent 8 }}
+      containers:
+        - name: worker
+          image: {{ include "mm.image" (dict "ctx" . "name" "worker") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- include "mm.appEnv" . | nindent 12 }}
+            {{- include "mm.smtpEnv" . | nindent 12 }}
+          {{- with .Values.worker.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

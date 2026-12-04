@@ -1,0 +1,20 @@
+Middle Monitor {{ .Chart.AppVersion }} is starting. The api runs its database
+migrations first; the receiver and the worker wait for it.
+
+Open {{ .Values.publicUrl }} and sign in as {{ .Values.seedAdmin.email }}.
+{{- if not .Values.ingress.enabled }}
+
+The ingress is disabled. Route {{ .Values.publicUrl }} the way it does:
+  /v1/*, /api/v1/agents/*, /api/v1/collectors/*, /api/v1/health/* and
+  /api/v1/{errors,metrics,profiles,frontend-errors} -> {{ include "mm.fullname" . }}-receiver:8081
+  /api/*                                            -> {{ include "mm.fullname" . }}-api:8080
+  everything else                                   -> {{ include "mm.fullname" . }}-frontend:80
+{{- end }}
+{{- if or .Values.postgresql.enabled .Values.opensearch.enabled .Values.kafka.enabled }}
+
+Bundled single-instance dependencies are on ({{ if .Values.postgresql.enabled }}PostgreSQL {{ end }}{{ if .Values.opensearch.enabled }}OpenSearch {{ end }}{{ if .Values.kafka.enabled }}Kafka{{ end }}).
+They are meant for evaluation: for production, point the chart to your own.
+{{- end }}
+
+Generated secrets live in the Secret {{ include "mm.secretName" . }}, kept on
+uninstall. Back it up: CREDENTIALS_ENCRYPTION_KEY decrypts stored credentials.

@@ -1,0 +1,114 @@
+# Address people and agents use to reach this instance: scheme and host, no path.
+publicUrl: http://middle-monitor.local
+
+image:
+  registry: ghcr.io/middle-monitor
+  # Defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# First admin account, created at the first start. While these stay set, the
+# password is reset to this value at every api start.
+seedAdmin:
+  email: ""
+  password: ""
+# Who sees the cross-organization admin page. Defaults to seedAdmin.email.
+platformAdminEmails: ""
+
+secrets:
+  # Use your own Secret instead of the generated one. Keys: JWT_SECRET,
+  # CREDENTIALS_ENCRYPTION_KEY, SEED_ADMIN_PASSWORD, SMTP_PASS, and DB_PASSWORD
+  # when postgresql.enabled is true.
+  existingSecret: ""
+  # Generated once and kept across upgrades when left empty.
+  jwtSecret: ""
+  # Encrypts stored credentials (SMTP, webhooks). 32 bytes, base64. Generated
+  # once when empty: back up the Secret, a lost key makes them unreadable.
+  credentialsEncryptionKey: ""
+
+smtp:
+  host: ""
+  port: 587
+  user: ""
+  password: ""
+  from: ""
+
+# Refuse checks and alert destinations on private, loopback and link-local
+# addresses. Off by default: a self-hosted instance usually monitors its own network.
+blockPrivateTargets: false
+logLevel: info
+# Extra environment for the api, receiver and worker (OPENAI_*, EXPLAIN_MODE...).
+extraEnv: []
+
+api:
+  replicaCount: 1
+  resources: {}
+receiver:
+  replicaCount: 1
+  resources: {}
+# Always a single replica: it schedules the checks and evaluates alerts, so a
+# second one would run every check and send every alert twice.
+worker:
+  resources: {}
+frontend:
+  replicaCount: 1
+  resources: {}
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+  host: middle-monitor.local
+  # - secretName: middle-monitor-tls
+  #   hosts: [middle-monitor.local]
+  tls: []
+
+# Bundled single-instance PostgreSQL, Kafka and OpenSearch get an evaluation
+# running in minutes. For production, disable them and point to your own.
+postgresql:
+  enabled: true
+  image: postgres:16-alpine
+  database: middlemonitor
+  user: middlemonitor
+  # Generated once and kept across upgrades when left empty.
+  password: ""
+  persistence:
+    size: 10Gi
+    storageClass: ""
+  resources: {}
+  external:
+    host: ""
+    port: 5432
+    database: middlemonitor
+    user: middlemonitor
+    sslmode: require
+    password: ""
+    # Or a Secret of yours holding the password, and its key.
+    existingSecret: ""
+    passwordKey: password
+
+opensearch:
+  enabled: true
+  image: opensearchproject/opensearch:2.19.7
+  javaOpts: -Xms512m -Xmx512m
+  persistence:
+    size: 10Gi
+    storageClass: ""
+  resources: {}
+  # e.g. https://user:password@opensearch.example.com:9200
+  externalUrl: ""
+
+kafka:
+  enabled: true
+  image: apache/kafka:4.4.0
+  persistence:
+    size: 5Gi
+    storageClass: ""
+  resources: {}
+  # Comma-separated host:port list.
+  externalBrokers: ""
