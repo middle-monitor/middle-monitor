@@ -1057,7 +1057,7 @@
     "channels_email": "Email: Summary email. Specify one or more addresses separated by commas.",
     "channels_slack": "Slack: Rich message via Slack Webhook. Provide Webhook URL.",
     "channels_jsm": "Jira Service Management (JSM): Auto-create incident ticket. Requires email and Atlassian API token.",
-    "channels_whatsapp": "WhatsApp / SMS: Direct mobile notifications.",
+    "channels_whatsapp": "WhatsApp: Direct mobile notifications.",
     "channels_webhook": "Custom Webhook: Send HTTP POST JSON to your own API.",
     "channels_toggle": "Each channel can be enabled or disabled at any time from the Communication Channels interface.",
     "incidents_desc": "Middle Monitor uses a Root Cause Analysis (RCA) engine that automatically correlates anomalies to create qualified incidents.",

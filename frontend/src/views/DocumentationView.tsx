@@ -818,7 +818,7 @@ export default function DocumentationView() {
                 <ShareAnchor />
               </h3>
               <p>
-                Middle Monitor is open source: the platform lives at{' '}
+                Middle Monitor is source-available: the platform lives at{' '}
                 <a
                   href={`${GITHUB_ORG}/middle-monitor`}
                   target='_blank'
@@ -2808,15 +2808,16 @@ init_with_config(
                 in your privacy policy — or <code>off</code> to record none.
               </p>
               <p style={{ marginTop: '1rem' }}>
-                <strong>Source code.</strong> The platform itself is open
-                source (
+                <strong>Source code.</strong> The platform itself is
+                source-available under FSL-1.1-ALv2 (
                 <a
                   href={`${GITHUB_ORG}/middle-monitor`}
                   target='_blank'
                   rel='noopener noreferrer'>
                   middle-monitor/middle-monitor
                 </a>
-                ), and so are every SDK and the Terraform provider:
+                ), and every SDK and the Terraform provider are open source
+                under the MIT license:
               </p>
               <table className='doc-param-table'>
                 <thead>
