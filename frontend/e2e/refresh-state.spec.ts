@@ -435,3 +435,19 @@ test('Profiling keeps its RAM chart on screen through a refresh', async ({ page 
 
   expect(await page.evaluate(() => (window as unknown as { __ramSwapped: boolean }).__ramSwapped)).toBe(false);
 });
+
+// "Updated at 10:58:08" in proportional digits changed width with the clock,
+// and a header subtitle beside it rewrapped: the page moved 18px depending on
+// the time of day, which is why the Profiling scroll check failed only sometimes.
+test('the refresh status keeps its width as the clock ticks', async ({ page }) => {
+  await enterDemo(page, 'profiling');
+  const status = page.getByTestId('refresh-status').first();
+  await expect(status).toBeVisible();
+  const widths = await status.evaluate((el) =>
+    ['Updated at 11:11:11 AM', 'Updated at 10:08:08 AM'].map((text) => {
+      el.textContent = text;
+      return el.getBoundingClientRect().width;
+    }),
+  );
+  expect(widths[0]).toBeCloseTo(widths[1], 1);
+});

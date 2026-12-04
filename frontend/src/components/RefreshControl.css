@@ -55,6 +55,8 @@ select.refresh-control-select {
   font-size: 0.75rem;
   color: var(--text-tertiary);
   white-space: nowrap;
+  /* Same width at every second: a moving status rewrapped the header beside it. */
+  font-variant-numeric: tabular-nums;
 }
 
 .refresh-control-status-failed {
