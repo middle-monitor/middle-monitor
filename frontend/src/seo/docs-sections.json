@@ -70,7 +70,7 @@
       "install",
       "github"
     ],
-    "summary": "Middle Monitor is open source (github.com/middle-monitor/middle-monitor, FSL-1.1-ALv2). Clone the repository, copy deploy/self-hosted/.env.example to .env, set JWT_SECRET, DB_PASSWORD and the SEED_ADMIN_* account, then run docker compose up -d --build: the API, receiver, worker, UI, PostgreSQL, OpenSearch and Kafka start behind one Caddy entry point on port 8000. Billing stays off unless BILLING_ENABLED=true, so every organization is unlimited; agents and SDKs point at your own instance."
+    "summary": "Middle Monitor is source-available (github.com/middle-monitor/middle-monitor, FSL-1.1-ALv2). Clone the repository, copy deploy/self-hosted/.env.example to .env, set JWT_SECRET, DB_PASSWORD and the SEED_ADMIN_* account, then run docker compose up -d --build: the API, receiver, worker, UI, PostgreSQL, OpenSearch and Kafka start behind one Caddy entry point on port 8000. Billing stays off unless BILLING_ENABLED=true, so every organization is unlimited; agents and SDKs point at your own instance."
   },
   {
     "id": "host-groups",
