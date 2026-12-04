@@ -335,6 +335,7 @@ export interface PlatformOrganization {
   plan: string;
   trial_ends_at?: string;
   created_at: string;
+  last_seen_at?: string;
 }
 
 // Outage tracker calibration view, platform owner only.

@@ -2325,6 +2325,7 @@
     "col_plan": "Plan",
     "col_trial": "Trial",
     "col_created": "Created",
+    "col_last_seen": "Last seen",
     "plan_free": "Free",
     "plan_pro": "Pro",
     "plan_custom": "Custom",

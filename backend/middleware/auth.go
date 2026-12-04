@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/gorilla/mux"
 
@@ -56,6 +57,9 @@ func AuthMiddleware(authService *services.AuthService) func(http.Handler) http.H
 				http.Error(w, `{"error": "Invalid or expired token"}`, http.StatusUnauthorized)
 				return
 			}
+
+			// API keys return above: only a person using the dashboard counts as seen.
+			authService.TouchLastSeen(claims.UserID, time.Now())
 
 			// Add claims to context
 			ctx := context.WithValue(r.Context(), ClaimsContextKey, claims)

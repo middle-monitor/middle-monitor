@@ -8,8 +8,11 @@ import (
 	"os"
 	"strconv"
 	"testing"
+	"time"
 
 	_ "github.com/lib/pq"
+
+	"middle-monitor/backend/services"
 )
 
 // Integration tests run against a real PostgreSQL: what they check is that the
@@ -134,5 +137,42 @@ func TestIntegrationSetPlatformOrganizationPlanRejectsAnUnknownOrg(t *testing.T)
 	}
 	if plan != "free" {
 		t.Fatalf("the seeded org moved to %q on a write aimed at an unknown id", plan)
+	}
+}
+
+// The listing is where the platform owner sees whether a new account came back:
+// an org shows its members' latest visit, and one nobody revisited shows none.
+func TestIntegrationListPlatformOrganizationsShowsMembersLastVisit(t *testing.T) {
+	t.Setenv("JWT_SECRET", "integration-test-secret-at-least-32-chars")
+	db := platformAdminIntegrationDB(t)
+	visited := seedPlatformOrg(t, db, "visited", "free")
+	seedPlatformOrg(t, db, "silent", "free")
+	var userID int64
+	if err := db.QueryRow(
+		`INSERT INTO users (organization_id, email, password_hash, name, role, email_verified) VALUES ($1, 'v@example.com', 'x', 'v', 'admin', true) RETURNING id`,
+		visited,
+	).Scan(&userID); err != nil {
+		t.Fatalf("seed user: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO memberships (user_id, organization_id, role) VALUES ($1, $2, 'admin')`, userID, visited); err != nil {
+		t.Fatalf("seed membership: %v", err)
+	}
+	services.NewAuthService(db).TouchLastSeen(userID, time.Now())
+
+	rec := httptest.NewRecorder()
+	handleListPlatformOrganizations(db)(rec, httptest.NewRequest(http.MethodGet, "/platform-admin/organizations", nil))
+	var orgs []PlatformOrganization
+	if err := json.Unmarshal(rec.Body.Bytes(), &orgs); err != nil {
+		t.Fatalf("decode: %v (%s)", err, rec.Body.String())
+	}
+	seen := map[string]*time.Time{}
+	for _, o := range orgs {
+		seen[o.Slug] = o.LastSeenAt
+	}
+	if seen["visited"] == nil || time.Since(*seen["visited"]) > time.Minute {
+		t.Fatalf("visited org last_seen_at = %v, want about now", seen["visited"])
+	}
+	if seen["silent"] != nil {
+		t.Fatalf("org without visits has last_seen_at %v", seen["silent"])
 	}
 }

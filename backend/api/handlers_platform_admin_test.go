@@ -37,10 +37,10 @@ func TestHandleListPlatformOrganizations_ReturnsEveryOrg(t *testing.T) {
 	defer db.Close()
 
 	createdAt := time.Now()
-	rows := sqlmock.NewRows([]string{"id", "name", "slug", "plan", "trial_ends_at", "created_at"}).
-		AddRow(int64(1), "Acme", "acme", "free", nil, createdAt).
-		AddRow(int64(2), "Globex", "globex", "pro", nil, createdAt)
-	mock.ExpectQuery("SELECT id, name, slug, COALESCE.plan").WillReturnRows(rows)
+	rows := sqlmock.NewRows([]string{"id", "name", "slug", "plan", "trial_ends_at", "created_at", "last_seen_at"}).
+		AddRow(int64(1), "Acme", "acme", "free", nil, createdAt, nil).
+		AddRow(int64(2), "Globex", "globex", "pro", nil, createdAt, nil)
+	mock.ExpectQuery("SELECT o.id, o.name, o.slug, COALESCE.o.plan").WillReturnRows(rows)
 
 	req := httptest.NewRequest(http.MethodGet, "/platform-admin/organizations", nil)
 	rec := httptest.NewRecorder()
@@ -65,7 +65,7 @@ func TestHandleListPlatformOrganizations_QueryError_Returns500(t *testing.T) {
 	db, mock, _ := sqlmock.New()
 	defer db.Close()
 
-	mock.ExpectQuery("SELECT id, name, slug, COALESCE.plan").WillReturnError(errors.New("db down"))
+	mock.ExpectQuery("SELECT o.id, o.name, o.slug, COALESCE.o.plan").WillReturnError(errors.New("db down"))
 
 	req := httptest.NewRequest(http.MethodGet, "/platform-admin/organizations", nil)
 	rec := httptest.NewRecorder()

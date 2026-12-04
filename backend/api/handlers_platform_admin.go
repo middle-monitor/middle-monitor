@@ -23,6 +23,8 @@ type PlatformOrganization struct {
 	Plan        string     `json:"plan"`
 	TrialEndsAt *time.Time `json:"trial_ends_at,omitempty"`
 	CreatedAt   time.Time  `json:"created_at"`
+	// LastSeenAt is the latest dashboard visit among the organization's members.
+	LastSeenAt *time.Time `json:"last_seen_at,omitempty"`
 }
 
 // handleListPlatformOrganizations lists every organization on the instance, for
@@ -30,9 +32,11 @@ type PlatformOrganization struct {
 func handleListPlatformOrganizations(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rows, err := db.Query(`
-			SELECT id, name, slug, COALESCE(plan, 'free'), trial_ends_at, created_at
-			FROM organizations
-			ORDER BY created_at DESC
+			SELECT o.id, o.name, o.slug, COALESCE(o.plan, 'free'), o.trial_ends_at, o.created_at,
+			       (SELECT MAX(u.last_seen_at) FROM memberships m JOIN users u ON u.id = m.user_id
+			        WHERE m.organization_id = o.id)
+			FROM organizations o
+			ORDER BY o.created_at DESC
 		`)
 		if err != nil {
 			respondError(w, http.StatusInternalServerError, err)
@@ -43,13 +47,16 @@ func handleListPlatformOrganizations(db *sql.DB) http.HandlerFunc {
 		orgs := []PlatformOrganization{}
 		for rows.Next() {
 			var o PlatformOrganization
-			var trialEndsAt sql.NullTime
-			if err := rows.Scan(&o.ID, &o.Name, &o.Slug, &o.Plan, &trialEndsAt, &o.CreatedAt); err != nil {
+			var trialEndsAt, lastSeenAt sql.NullTime
+			if err := rows.Scan(&o.ID, &o.Name, &o.Slug, &o.Plan, &trialEndsAt, &o.CreatedAt, &lastSeenAt); err != nil {
 				respondError(w, http.StatusInternalServerError, err)
 				return
 			}
 			if trialEndsAt.Valid {
 				o.TrialEndsAt = &trialEndsAt.Time
+			}
+			if lastSeenAt.Valid {
+				o.LastSeenAt = &lastSeenAt.Time
 			}
 			orgs = append(orgs, o)
 		}
