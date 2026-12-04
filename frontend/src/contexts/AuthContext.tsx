@@ -16,6 +16,10 @@ export type LoginResult =
   | { status: 'success'; organization: Organization }
   | { status: 'mfa_required'; mfaToken: string };
 
+export type GitHubLoginResult =
+  | { status: 'success'; organization: Organization; email: string; created: boolean }
+  | { status: 'mfa_required'; mfaToken: string };
+
 interface AuthContextType {
   user: User | null;
   organization: Organization | null;
@@ -37,6 +41,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<LoginResult | null>;
   /** Completes a login that required a second factor, using a TOTP or recovery code. */
   completeMfaLogin: (mfaToken: string, code: string) => Promise<{ organization: Organization } | null>;
+  /** Finishes a GitHub sign-in from the code the callback page received. */
+  completeGitHubLogin: (code: string) => Promise<GitHubLoginResult | null>;
   register: (email: string, password: string, name: string, organizationName: string, organizationSlug: string) => Promise<{ organization: Organization } | null>;
   /** Activates an invited account by setting its password, then logs the user in. */
   acceptInvite: (token: string, password: string) => Promise<{ organization: Organization } | null>;
@@ -74,6 +80,7 @@ const demoAuthContext: AuthContextType = {
   canWrite: demoWritesEnabled(),
   login: async () => null,
   completeMfaLogin: async () => null,
+  completeGitHubLogin: async () => null,
   register: async () => null,
   acceptInvite: async () => null,
   switchOrg: async () => null,
@@ -97,6 +104,7 @@ const unauthenticatedAuthContext: AuthContextType = {
   canWrite: false,
   login: missingAuthProvider,
   completeMfaLogin: missingAuthProvider,
+  completeGitHubLogin: missingAuthProvider,
   register: missingAuthProvider,
   acceptInvite: missingAuthProvider,
   switchOrg: missingAuthProvider,
@@ -190,6 +198,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return me ? { organization: me.organization } : null;
   };
 
+  const completeGitHubLogin = async (code: string): Promise<GitHubLoginResult | null> => {
+    const response = await authApi.githubExchange(code);
+    if (response.data.mfa_required && response.data.mfa_token) {
+      return { status: 'mfa_required', mfaToken: response.data.mfa_token };
+    }
+    if (response.data.tokens) saveTokens(response.data.tokens);
+    const me = await fetchCurrentUser();
+    return me
+      ? { status: 'success', organization: me.organization, email: me.user.email, created: response.data.created }
+      : null;
+  };
+
   const register = async (email: string, password: string, name: string, organizationName: string, organizationSlug: string) => {
     const response = await authApi.register({
       email,
@@ -244,6 +264,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         canWrite: !!user && user.role !== 'read_only',
         login,
         completeMfaLogin,
+        completeGitHubLogin,
         register,
         acceptInvite,
         switchOrg,

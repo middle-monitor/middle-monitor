@@ -21,6 +21,17 @@ export function rememberPendingMonitor(url: string, email: string) {
   }
 }
 
+// A GitHub sign-up learns its email from GitHub, after the URL was kept: the URL
+// goes to whoever finished that sign-in in this browser.
+export function claimPendingMonitor(email: string) {
+  try {
+    const pending = JSON.parse(localStorage.getItem(PENDING_MONITOR_KEY) ?? 'null');
+    if (pending?.url && pending.email === '') rememberPendingMonitor(pending.url, email);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 // The URL belongs to the account that chose it, not to whoever logs in next on this browser.
 function takePendingMonitor(email: string | undefined): string | null {
   let pending: { url?: string; email?: string } | null = null;

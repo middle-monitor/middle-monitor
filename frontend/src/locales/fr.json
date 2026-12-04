@@ -245,6 +245,16 @@
       "error_password_mismatch": "Les mots de passe ne correspondent pas",
       "error_password_short": "Le mot de passe doit comporter au moins 8 caractères"
     },
+    "github": {
+      "continue": "Continuer avec GitHub",
+      "or": "ou",
+      "signing_in": "Connexion avec GitHub...",
+      "error_denied": "La connexion avec GitHub a été annulée.",
+      "error_state": "Cette connexion n'a pas été lancée depuis ce navigateur. Réessayez.",
+      "error_email": "Votre compte GitHub n'a pas d'email principal vérifié. Vérifiez-le sur GitHub, ou inscrivez-vous avec votre email.",
+      "error_taken": "Un compte avec cet email existe mais n'a jamais été confirmé. Connectez-vous avec votre mot de passe, ou réinitialisez-le.",
+      "error_failed": "La connexion avec GitHub a échoué. Réessayez."
+    },
     "create_org": {
       "monitor_note": "Nous ajouterons {{host}} comme premier test dès que votre email sera confirmé.",
       "title": "Créer votre organisation",

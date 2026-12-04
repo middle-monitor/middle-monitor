@@ -245,6 +245,16 @@
       "error_password_mismatch": "Passwords do not match",
       "error_password_short": "Password must be at least 8 characters"
     },
+    "github": {
+      "continue": "Continue with GitHub",
+      "or": "or",
+      "signing_in": "Signing you in with GitHub...",
+      "error_denied": "GitHub sign-in was cancelled.",
+      "error_state": "This sign-in link was not started from this browser. Try again.",
+      "error_email": "Your GitHub account has no verified primary email. Verify it on GitHub, or sign up with your email.",
+      "error_taken": "An account with this email exists but was never confirmed. Sign in with your password, or reset it.",
+      "error_failed": "GitHub sign-in failed. Try again."
+    },
     "create_org": {
       "monitor_note": "We will add {{host}} as your first check once your email is confirmed.",
       "title": "Create your organization",

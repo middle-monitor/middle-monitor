@@ -34,6 +34,7 @@ const TimelineView = lazy(() => import('./views/TimelineView'));
 const LoginView = lazy(() => import('./views/LoginView'));
 const CreateOrganizationView = lazy(() => import('./views/CreateOrganizationView'));
 const VerifyEmailView = lazy(() => import('./views/VerifyEmailView'));
+const GitHubCallbackView = lazy(() => import('./views/GitHubCallbackView'));
 const AcceptInviteView = lazy(() => import('./views/AcceptInviteView'));
 const ResetPasswordView = lazy(() => import('./views/ResetPasswordView'));
 const ContactView = lazy(() => import('./views/ContactView'));
@@ -98,6 +99,8 @@ function App() {
           />
           {/* Public: email confirmation landing page (reachable from the email link) */}
           <Route path='/verify-email' element={<VerifyEmailView />} />
+          {/* Public: GitHub sign-in lands here with a one-time code */}
+          <Route path='/auth/github' element={<GitHubCallbackView />} />
           {/* Public: invited user sets their password to activate the account */}
           <Route path='/accept-invite' element={<AcceptInviteView />} />
           {/* Public: request a reset link, or set a new password from one */}
