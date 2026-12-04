@@ -84,6 +84,12 @@ services:
     restart: unless-stopped
     environment:
       <<: *app-env
+      # Email alerts of orgs without their own SMTP fall back to the platform one, sent from here.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     depends_on:
       api: { condition: service_healthy }
       kafka: { condition: service_started }
