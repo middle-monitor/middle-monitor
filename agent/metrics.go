@@ -780,23 +780,8 @@ func getNetworkMetrics() (map[string]float64, map[string]float64, error) {
 		speedOut = 0
 	} else {
 		timeDiff := now.Sub(networkState.timestamp).Seconds()
-		if timeDiff > 0 {
-			bytesInDiff := bytesIn - networkState.bytesIn
-			bytesOutDiff := bytesOut - networkState.bytesOut
-			speedIn = float64(bytesInDiff) / timeDiff
-			speedOut = float64(bytesOutDiff) / timeDiff
-
-			// Handle counter wraparound (if bytes decreased, assume it wrapped)
-			if speedIn < 0 {
-				speedIn = 0
-			}
-			if speedOut < 0 {
-				speedOut = 0
-			}
-		} else {
-			speedIn = 0
-			speedOut = 0
-		}
+		speedIn = bytesPerSecond(networkState.bytesIn, bytesIn, timeDiff)
+		speedOut = bytesPerSecond(networkState.bytesOut, bytesOut, timeDiff)
 
 		networkState.bytesIn = bytesIn
 		networkState.bytesOut = bytesOut
@@ -823,6 +808,15 @@ func getNetworkMetrics() (map[string]float64, map[string]float64, error) {
 	metrics["network"] = (speedIn + speedOut) / (1024 * 1024) // Convert to MB/s
 
 	return metrics, metadata, nil
+}
+
+// bytesPerSecond is 0 when the total went down: the sum covers every interface,
+// and one disappearing (a stopped container's veth) must not read as a huge spike.
+func bytesPerSecond(prev, cur uint64, seconds float64) float64 {
+	if cur < prev || seconds <= 0 {
+		return 0
+	}
+	return float64(cur-prev) / seconds
 }
 
 func pingPublic() (float64, error) {
