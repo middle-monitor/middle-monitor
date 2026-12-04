@@ -147,7 +147,11 @@ function OrgStatusPage({ slug }: { slug: string }) {
       footer={
         <footer className='status-powered'>
           {t('status.powered_by')}{' '}
-          <a href='https://middlemonitor.io' target='_blank' rel='noopener noreferrer'>
+          <a
+            href='https://middlemonitor.io'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='plausible-event-name=Status+Powered+By'>
             Middle Monitor
           </a>
         </footer>
