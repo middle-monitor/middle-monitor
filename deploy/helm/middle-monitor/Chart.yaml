@@ -6,6 +6,7 @@ type: application
 version: 0.3.1
 appVersion: "0.3.1"
 home: https://middlemonitor.io
+icon: https://middlemonitor.io/icon-512.png
 sources:
   - https://github.com/middle-monitor/middle-monitor
 keywords:
@@ -17,3 +18,26 @@ keywords:
 maintainers:
   - name: Middle Monitor
     url: https://middlemonitor.io
+# Read by Artifact Hub: license, links, and the images it scans for vulnerabilities.
+annotations:
+  artifacthub.io/license: FSL-1.1-ALv2
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://middlemonitor.io/docs
+    - name: Source
+      url: https://github.com/middle-monitor/middle-monitor
+  artifacthub.io/images: |
+    - name: api
+      image: ghcr.io/middle-monitor/middle-monitor-api:0.3.1
+    - name: receiver
+      image: ghcr.io/middle-monitor/middle-monitor-receiver:0.3.1
+    - name: worker
+      image: ghcr.io/middle-monitor/middle-monitor-worker:0.3.1
+    - name: frontend
+      image: ghcr.io/middle-monitor/middle-monitor-frontend:0.3.1
+    - name: postgresql
+      image: postgres:16-alpine
+    - name: opensearch
+      image: opensearchproject/opensearch:2.19.7
+    - name: kafka
+      image: apache/kafka:4.4.0
