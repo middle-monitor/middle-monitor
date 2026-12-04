@@ -1,0 +1,47 @@
+{{- if .Values.ingress.enabled }}
+{{- $name := include "mm.fullname" . }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        # Same split as the hosted service: ingestion to the receiver, the rest
+        # of /api to the api, everything else to the UI.
+        paths:
+          {{- range list "/v1" "/api/v1/agents" "/api/v1/collectors" "/api/v1/health" }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service: { name: {{ $name }}-receiver, port: { number: 8081 } }
+          {{- end }}
+          {{- range list "/api/v1/errors" "/api/v1/metrics" "/api/v1/profiles" "/api/v1/frontend-errors" }}
+          - path: {{ . }}
+            pathType: Exact
+            backend:
+              service: { name: {{ $name }}-receiver, port: { number: 8081 } }
+          {{- end }}
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: {{ $name }}-api, port: { number: 8080 } }
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: {{ $name }}-frontend, port: { number: 80 } }
+{{- end }}

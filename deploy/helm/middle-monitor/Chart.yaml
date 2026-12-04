@@ -1,0 +1,19 @@
+apiVersion: v2
+name: middle-monitor
+description: Self-hosted Middle Monitor - uptime checks, host metrics, traces, logs and alerting in one place.
+type: application
+# Both are replaced by the release tag when the chart is published.
+version: 0.3.1
+appVersion: "0.3.1"
+home: https://middlemonitor.io
+sources:
+  - https://github.com/middle-monitor/middle-monitor
+keywords:
+  - monitoring
+  - uptime
+  - observability
+  - opentelemetry
+  - apm
+maintainers:
+  - name: Middle Monitor
+    url: https://middlemonitor.io

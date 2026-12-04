@@ -78,6 +78,19 @@ Billing is off unless `BILLING_ENABLED=true`: every organization is unlimited,
 and per-organization caps or retention can be set from the platform admin page
 (`PLATFORM_ADMIN_EMAILS`).
 
+### Kubernetes
+
+A Helm chart is published with each release:
+
+```bash
+helm install mm oci://ghcr.io/middle-monitor/charts/middle-monitor \
+  --set publicUrl=https://monitor.example.com --set ingress.host=monitor.example.com \
+  --set seedAdmin.email=you@example.com --set seedAdmin.password='a strong password'
+```
+
+It bundles single-instance PostgreSQL, Kafka and OpenSearch for evaluation and
+takes your own for production. See [deploy/helm/middle-monitor](deploy/helm/middle-monitor/README.md).
+
 ## Architecture
 
 ```text
@@ -91,6 +104,7 @@ browser ──> frontend (React) ──> api ───────────�
 | `frontend/` | React + Vite dashboard, public site and documentation |
 | `agent/`    | Host agent, served as binaries by the API |
 | `deploy/self-hosted/` | Docker Compose stack with a Caddy entry point |
+| `deploy/helm/` | Helm chart for Kubernetes |
 
 ## SDKs and integrations
 

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mm.fullname" . }}-receiver
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: receiver
+spec:
+  replicas: {{ .Values.receiver.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "mm.selector" (dict "ctx" . "component" "receiver") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mm.selector" (dict "ctx" . "component" "receiver") | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- include "mm.scheduling" . | nindent 6 }}
+      initContainers:
+        {{- include "mm.waitForApi" . | nindent 8 }}
+      containers:
+        - name: receiver
+          image: {{ include "mm.image" (dict "ctx" . "name" "receiver") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8081
+          env:
+            {{- include "mm.appEnv" . | nindent 12 }}
+            - name: PORT
+              value: "8081"
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+          {{- with .Values.receiver.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mm.fullname" . }}-receiver
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "mm.selector" (dict "ctx" . "component" "receiver") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http

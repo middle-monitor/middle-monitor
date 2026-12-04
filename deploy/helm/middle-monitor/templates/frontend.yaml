@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mm.fullname" . }}-frontend
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: frontend
+spec:
+  replicas: {{ .Values.frontend.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "mm.selector" (dict "ctx" . "component" "frontend") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mm.selector" (dict "ctx" . "component" "frontend") | nindent 8 }}
+    spec:
+      {{- include "mm.scheduling" . | nindent 6 }}
+      containers:
+        - name: frontend
+          image: {{ include "mm.image" (dict "ctx" . "name" "frontend") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 10
+          {{- with .Values.frontend.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mm.fullname" . }}-frontend
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "mm.selector" (dict "ctx" . "component" "frontend") | nindent 4 }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

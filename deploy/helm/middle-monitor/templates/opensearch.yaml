@@ -1,0 +1,76 @@
+{{- if .Values.opensearch.enabled }}
+{{- $name := printf "%s-opensearch" (include "mm.fullname" .) }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: opensearch
+spec:
+  serviceName: {{ $name }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "mm.selector" (dict "ctx" . "component" "opensearch") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mm.selector" (dict "ctx" . "component" "opensearch") | nindent 8 }}
+    spec:
+      {{- include "mm.scheduling" . | nindent 6 }}
+      # The image runs as uid 1000 and must own its data volume.
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: opensearch
+          image: {{ .Values.opensearch.image }}
+          ports:
+            - name: http
+              containerPort: 9200
+          env:
+            - name: discovery.type
+              value: single-node
+            - name: DISABLE_INSTALL_DEMO_CONFIG
+              value: "true"
+            - name: DISABLE_SECURITY_PLUGIN
+              value: "true"
+            - name: OPENSEARCH_JAVA_OPTS
+              value: {{ .Values.opensearch.javaOpts | quote }}
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 10
+            failureThreshold: 30
+          volumeMounts:
+            - name: data
+              mountPath: /usr/share/opensearch/data
+          {{- with .Values.opensearch.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.opensearch.persistence.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.opensearch.persistence.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "mm.selector" (dict "ctx" . "component" "opensearch") | nindent 4 }}
+  ports:
+    - name: http
+      port: 9200
+      targetPort: http
+{{- end }}

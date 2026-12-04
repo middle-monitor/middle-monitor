@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mm.fullname" . }}-api
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  replicas: {{ .Values.api.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "mm.selector" (dict "ctx" . "component" "api") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mm.selector" (dict "ctx" . "component" "api") | nindent 8 }}
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- include "mm.scheduling" . | nindent 6 }}
+      containers:
+        - name: api
+          image: {{ include "mm.image" (dict "ctx" . "name" "api") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            {{- include "mm.appEnv" . | nindent 12 }}
+            {{- include "mm.smtpEnv" . | nindent 12 }}
+            - name: PORT
+              value: "8080"
+            - name: SEED_ADMIN_EMAIL
+              value: {{ required "seedAdmin.email is required" .Values.seedAdmin.email | quote }}
+            - name: SEED_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "mm.secretName" . }}
+                  key: SEED_ADMIN_PASSWORD
+            - name: PLATFORM_ADMIN_EMAILS
+              value: {{ .Values.platformAdminEmails | default .Values.seedAdmin.email | quote }}
+          # Migrations run before the api listens: give the first start time.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+          {{- with .Values.api.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mm.fullname" . }}-api
+  labels:
+    {{- include "mm.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "mm.selector" (dict "ctx" . "component" "api") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
