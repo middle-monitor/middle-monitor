@@ -1,20 +1,31 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HiBolt, HiExclamationCircle } from 'react-icons/hi2';
 import { useAuth } from '../contexts/AuthContext';
 import { LanguageSwitcher } from '../components/LanguageSwitcher/LanguageSwitcher';
+import { GitHubSignInButton } from '../components/GitHubSignInButton';
 import './AuthViews.css';
+
+const GITHUB_ERRORS = ['denied', 'state', 'email', 'taken', 'failed'];
 
 export default function LoginView() {
   const { t } = useTranslation();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const githubError = searchParams.get('github_error');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() =>
+    githubError ? t(`auth.github.error_${GITHUB_ERRORS.includes(githubError) ? githubError : 'failed'}`) : '',
+  );
   const [isLoading, setIsLoading] = useState(false);
   // When the org enforces 2FA, the password step returns a challenge token and we
   // switch to the code step instead of navigating straight to the dashboard.
-  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  // A GitHub sign-in for an account with 2FA lands here with its challenge.
+  const [mfaToken, setMfaToken] = useState<string | null>(
+    () => (location.state as { mfaToken?: string } | null)?.mfaToken ?? null,
+  );
   const [code, setCode] = useState('');
   const { login, completeMfaLogin } = useAuth();
   const navigate = useNavigate();
@@ -101,6 +112,8 @@ export default function LoginView() {
             </button>
           </form>
         ) : (
+          <>
+          <GitHubSignInButton />
           <form onSubmit={handleSubmit} className="auth-form">
             <div className="form-group">
               <label htmlFor="email">{t('auth.login.email')}</label>
@@ -136,6 +149,7 @@ export default function LoginView() {
               {isLoading ? t('auth.login.submitting') : t('auth.login.submit')}
             </button>
           </form>
+          </>
         )}
 
         <div className="auth-footer">

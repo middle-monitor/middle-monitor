@@ -45,6 +45,10 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	// Public: forgotten-password flow (request a reset link, then set a new password).
 	authRoutes.HandleFunc("/forgot-password", handleForgotPassword(authService)).Methods("POST")
 	authRoutes.HandleFunc("/reset-password", handleResetPassword(authService)).Methods("POST")
+	// Public: sign in or sign up with GitHub (OAuth app, off unless GITHUB_* is set).
+	authRoutes.HandleFunc("/github/start", handleGitHubStart()).Methods("GET")
+	authRoutes.HandleFunc("/github/callback", handleGitHubCallback(authService)).Methods("GET")
+	authRoutes.HandleFunc("/github/exchange", handleGitHubExchange()).Methods("POST")
 
 	api.HandleFunc("/webhooks/stripe", handleStripeWebhook(db)).Methods("POST")
 	// Public contact form relays email — throttle per IP so it cannot be used

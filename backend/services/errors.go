@@ -476,4 +476,10 @@ var (
 	ErrSiteCheckPrivate           = errors.New("private and local addresses cannot be checked")
 	ErrSiteCheckBusy              = errors.New("too many checks right now, try again in a minute")
 	errSiteCheckRedirectLoop      = errors.New("too many redirects")
+
+	ErrGitHubExchange        = errors.New("github code exchange failed")
+	ErrGitHubAPI             = errors.New("github api request failed")
+	ErrGitHubEmailUnverified = errors.New("github account has no verified primary email")
+	ErrGitHubEmailTaken      = errors.New("an unverified account already uses this email")
+	ErrGitHubLink            = errors.New("failed to link github account")
 )

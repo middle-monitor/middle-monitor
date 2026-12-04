@@ -241,6 +241,12 @@ func (s *AuthService) Login(req models.LoginRequest) (*models.UserWithOrg, *mode
 		return nil, nil, "", ErrInvalidCredentials
 	}
 
+	return s.startSession(&user)
+}
+
+// startSession finishes a first-factor sign-in: a 2FA challenge when the user
+// enrolled one, otherwise tokens for their default organization.
+func (s *AuthService) startSession(user *models.User) (*models.UserWithOrg, *models.AuthTokens, string, error) {
 	// Second factor: demanded whenever the user has enrolled an authenticator. It is
 	// an identity-level check, independent of the active org. After completion the
 	// user lands in their default org (CompleteMFALogin), then can switch.
@@ -265,12 +271,12 @@ func (s *AuthService) Login(req models.LoginRequest) (*models.UserWithOrg, *mode
 		slog.Warn("update last_login_at failed", "error", err)
 	}
 
-	tokens, err := s.generateTokens(&user, active.Slug, active.MFARequired)
+	tokens, err := s.generateTokens(user, active.Slug, active.MFARequired)
 	if err != nil {
 		return nil, nil, "", err
 	}
 
-	return &models.UserWithOrg{User: user, Organization: active.Organization}, tokens, "", nil
+	return &models.UserWithOrg{User: *user, Organization: active.Organization}, tokens, "", nil
 }
 
 // defaultOrg picks the org a user lands in by default: their home org

@@ -277,4 +277,7 @@ var (
 	ErrChannelDelivery   = errors.New("delivery failed")
 	ErrLLMCall           = errors.New("llm call failed")
 	ErrExplanationFailed = errors.New("llm explanation failed")
+
+	ErrGitHubLoginDisabled  = errors.New("github sign-in is not configured")
+	ErrGitHubHandoffInvalid = errors.New("sign-in link expired, try again")
 )

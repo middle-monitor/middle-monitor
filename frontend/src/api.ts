@@ -271,6 +271,17 @@ export interface MeResponse {
 }
 
 // Auth API
+/** Same shape as a login answer, plus whether GitHub created the account. */
+export interface GitHubExchangeResponse {
+  created: boolean;
+  mfa_required?: boolean;
+  mfa_token?: string;
+  user?: User;
+  tokens?: AuthTokens;
+}
+
+export const GITHUB_SIGN_IN_URL = (import.meta.env.VITE_API_URL ?? '') + '/api/v1/auth/github/start';
+
 export const authApi = {
   login: (data: LoginRequest) => api.post<LoginResponse>('/auth/login', data),
   // Second step of a 2FA login: exchange the challenge token + code for tokens.
@@ -281,6 +292,8 @@ export const authApi = {
     }),
   register: (data: RegisterRequest) =>
     api.post<RegisterResponse>('/auth/register', data),
+  // Trades the one-time code the GitHub callback left in the URL for the session.
+  githubExchange: (code: string) => api.post<GitHubExchangeResponse>('/auth/github/exchange', { code }),
   getMe: () => api.get<MeResponse>('/auth/me'),
   deleteAccount: (password: string) => api.delete('/auth/me', { data: { password } }),
   refreshToken: (refreshToken: string) =>

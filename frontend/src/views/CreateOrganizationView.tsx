@@ -13,6 +13,7 @@ import {
 } from 'react-icons/hi2';
 import { useAuth } from '../contexts/AuthContext';
 import { rememberPendingMonitor } from '../components/PendingMonitor';
+import { GitHubSignInButton } from '../components/GitHubSignInButton';
 import { pendingMonitorFrom } from '../utils/pendingMonitor';
 import { LanguageSwitcher } from '../components/LanguageSwitcher/LanguageSwitcher';
 import './AuthViews.css';
@@ -174,6 +175,8 @@ export default function CreateOrganizationView() {
                 <span>{submitError}</span>
               </div>
             )}
+
+            <GitHubSignInButton monitor={monitor} />
 
             <form onSubmit={handleSubmit} className="auth-form plausible-event-name=Signup+Submit" noValidate>
               <div className="form-group">
