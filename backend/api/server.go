@@ -48,7 +48,7 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	// Public: sign in or sign up with GitHub (OAuth app, off unless GITHUB_* is set).
 	authRoutes.HandleFunc("/github/start", handleGitHubStart()).Methods("GET")
 	authRoutes.HandleFunc("/github/callback", handleGitHubCallback(authService)).Methods("GET")
-	authRoutes.HandleFunc("/github/exchange", handleGitHubExchange()).Methods("POST")
+	authRoutes.HandleFunc("/github/exchange", handleGitHubExchange(authService)).Methods("POST")
 
 	api.HandleFunc("/webhooks/stripe", handleStripeWebhook(db)).Methods("POST")
 	// Public contact form relays email — throttle per IP so it cannot be used

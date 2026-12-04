@@ -482,4 +482,6 @@ var (
 	ErrGitHubEmailUnverified = errors.New("github account has no verified primary email")
 	ErrGitHubEmailTaken      = errors.New("an unverified account already uses this email")
 	ErrGitHubLink            = errors.New("failed to link github account")
+	ErrGitHubHandoff         = errors.New("github sign-in handoff failed")
+	ErrGitHubHandoffUnknown  = errors.New("github sign-in code is unknown or expired")
 )
