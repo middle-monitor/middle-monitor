@@ -1,0 +1,3 @@
+# Proves to Artifact Hub that this organization controls the chart repository
+# (Verified Publisher). Pushed next to the chart by .github/workflows/artifacthub.yml.
+repositoryID: bba1bf6c-f8bc-4280-826c-6df90424eab2
