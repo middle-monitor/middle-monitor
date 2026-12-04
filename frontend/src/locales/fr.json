@@ -2325,6 +2325,7 @@
     "col_plan": "Plan",
     "col_trial": "Essai",
     "col_created": "Créée le",
+    "col_last_seen": "Dernière visite",
     "plan_free": "Free",
     "plan_pro": "Pro",
     "plan_custom": "Custom",

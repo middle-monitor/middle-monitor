@@ -107,6 +107,7 @@ export default function PlatformAdminView() {
                 <th>{t('platform_admin.col_plan')}</th>
                 <th>{t('platform_admin.col_trial')}</th>
                 <th>{t('platform_admin.col_created')}</th>
+                <th>{t('platform_admin.col_last_seen')}</th>
               </tr>
             </thead>
             <tbody>
@@ -136,6 +137,7 @@ export default function PlatformAdminView() {
                       : '—'}
                   </td>
                   <td>{new Date(org.created_at).toLocaleDateString(i18n.language)}</td>
+                  <td>{org.last_seen_at ? new Date(org.last_seen_at).toLocaleString(i18n.language) : '—'}</td>
                 </tr>
               ))}
             </tbody>
