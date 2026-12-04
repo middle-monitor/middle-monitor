@@ -414,3 +414,24 @@ test(`${WRITE_VIEW.name} keeps the filter, the page and the scroll through a cre
 
   await reportInp(page, WRITE_VIEW.name, testInfo);
 });
+
+// Swapping the RAM chart for a loading line on every cycle moved everything
+// below it, the reader's scroll position included. Only a slow machine caught
+// that through the scroll check above; this one sees the swap itself.
+test('Profiling keeps its RAM chart on screen through a refresh', async ({ page }) => {
+  await enterDemo(page, 'profiling');
+  await expect(page.locator('.profiling-ram-summary')).toBeVisible();
+  await slowDownRefreshes(page);
+  await page.evaluate(() => {
+    const w = window as unknown as { __ramSwapped: boolean };
+    w.__ramSwapped = false;
+    new MutationObserver(() => {
+      if (!document.querySelector('.profiling-ram-summary')) w.__ramSwapped = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+
+  await startRefreshing(page);
+  await waitForRefreshCycle(page);
+
+  expect(await page.evaluate(() => (window as unknown as { __ramSwapped: boolean }).__ramSwapped)).toBe(false);
+});
