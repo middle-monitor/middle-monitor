@@ -413,6 +413,228 @@
           "a": "Yes. A POST to the fail URL opens an incident immediately and keeps the start of the body in the alert."
         }
       ]
+    },
+    {
+      "slug": "better-stack",
+      "competitor": "Better Stack",
+      "h1": "A self-hostable Better Stack alternative with the likely cause in every alert",
+      "lead": "Middle Monitor covers what a small team uses Better Stack for, uptime checks, heartbeats, status pages, logs, traces and errors, adds a sentence naming the likely cause to each alert, and can run on your own servers from one Docker Compose file.",
+      "fair": "Better Stack is a polished hosted platform with a wider scope: on-call scheduling and incident management, Playwright transaction checks, real user monitoring and session replays. Middle Monitor has no on-call rotations, no browser transaction checks and no session replay. If those are what you need, Better Stack is the better fit.",
+      "sections": [
+        {
+          "title": "Run it where your data has to stay",
+          "body": "The whole product, not a trimmed edition, runs from one Docker Compose file on your own servers, with no plan limits. The hosted version keeps its data on servers in the European Union."
+        },
+        {
+          "title": "Checks from the platform, metrics from the hosts",
+          "body": "HTTP and HTTPS checks with expected keywords and latency thresholds, ICMP ping, TCP, DNS, SQL connections, certificate expiry and SNMP run from the platform, and scheduled jobs ping a heartbeat URL so every missed run is alerted on. A single agent binary for Linux and macOS reports CPU, memory, disk and network metrics as soon as it is installed, and can collect logs from files, Docker, Kubernetes and journald."
+        },
+        {
+          "title": "An alert that says why",
+          "body": "When something fails, Middle Monitor looks at what happened on the same host and its dependencies around that time and writes one sentence with the likely cause. That sentence comes from rules by default; an OpenAI-compatible model can be plugged in."
+        },
+        {
+          "title": "Alerts where your team already is",
+          "body": "Alerts go to email, Slack, Microsoft Teams, Discord, Telegram, WhatsApp, PagerDuty, Jira Service Management or a webhook, and each organization can publish a public status page."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Can Middle Monitor replace on-call scheduling?",
+          "a": "No. Middle Monitor routes alerts to PagerDuty, Jira Service Management, Slack, Teams, Discord, Telegram, WhatsApp, email or a webhook, but it has no on-call rotations of its own. Teams that need rotations keep PagerDuty or Jira Service Management for that part."
+        },
+        {
+          "q": "Do I have to re-instrument my code?",
+          "a": "No. The ingestion endpoint accepts standard OTLP over HTTP with protobuf encoding, so an existing OpenTelemetry SDK or Collector only needs the Middle Monitor endpoint and a service token. The Middle Monitor SDKs for Go, Node.js, Python and Rust are optional."
+        },
+        {
+          "q": "Is Middle Monitor self-hostable?",
+          "a": "Yes. One Docker Compose file runs it on your own servers, with billing off and no plan limits; PostgreSQL, Kafka and OpenSearch run inside the stack and need about 3 GB of RAM. The code is source-available under the FSL-1.1-ALv2 license, and each release becomes Apache 2.0 two years after it is published. The hosted Free and Pro plans are there if you would rather not operate it."
+        }
+      ]
+    },
+    {
+      "slug": "grafana-cloud",
+      "competitor": "Grafana Cloud",
+      "h1": "A Grafana Cloud alternative where the views exist and the alert names its cause",
+      "lead": "Grafana Cloud gives you building blocks: dashboards, queries and alert rules over metrics, logs, traces and profiles. Middle Monitor is opinionated instead: checks, host metrics, logs, traces and errors land in views that already exist, and each alert comes with its likely cause.",
+      "fair": "Grafana is the most flexible visualization layer around, with a large plugin ecosystem, and Grafana Cloud adds load testing, SLOs, incident response and frontend observability. If your team likes building its own dashboards and queries, or has invested in PromQL and LogQL, Grafana fits better than Middle Monitor.",
+      "sections": [
+        {
+          "title": "Nothing to assemble",
+          "body": "Hosts, checks, traces, logs and errors each have their view from the first minute, with a metrics explorer and log search for digging further. There is no dashboard to build before the data is useful."
+        },
+        {
+          "title": "One stack to run if you self-host",
+          "body": "Self-hosting the open source Grafana stack means running a separate backend for each signal next to Grafana. Middle Monitor self-hosts from one Docker Compose file, with PostgreSQL, Kafka and OpenSearch inside it."
+        },
+        {
+          "title": "Keep your exporters and your OpenTelemetry",
+          "body": "The agent can scrape any endpoint in the Prometheus exposition format, node_exporter included, and the ingestion endpoint accepts standard OTLP from OpenTelemetry SDKs and Collectors."
+        },
+        {
+          "title": "Checks and alerts included",
+          "body": "HTTP and HTTPS checks with expected keywords and latency thresholds, ICMP ping, TCP, DNS, SQL connections, certificate expiry and SNMP run from the platform, and scheduled jobs ping a heartbeat URL so every missed run is alerted on. When something fails, Middle Monitor looks at what happened on the same host and its dependencies around that time and writes one sentence with the likely cause. That sentence comes from rules by default; an OpenAI-compatible model can be plugged in."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Can I keep my Prometheus exporters?",
+          "a": "Yes. Turn on scraping in the agent and point it at the endpoints: series keep their labels and become queryable in the metrics explorer. Targets can also be discovered through Nomad, DNS SRV or http_sd."
+        },
+        {
+          "q": "Is Middle Monitor open source like Grafana?",
+          "a": "Not in the same sense. Grafana is under the AGPL; Middle Monitor is source-available under FSL-1.1-ALv2, free to use, modify and self-host except to offer a competing commercial service, and each release becomes Apache 2.0 two years after it is published."
+        },
+        {
+          "q": "Do I have to re-instrument my code?",
+          "a": "No. The ingestion endpoint accepts standard OTLP over HTTP with protobuf encoding, so an existing OpenTelemetry SDK or Collector only needs the Middle Monitor endpoint and a service token. The Middle Monitor SDKs for Go, Node.js, Python and Rust are optional."
+        }
+      ]
+    },
+    {
+      "slug": "checkly",
+      "competitor": "Checkly",
+      "h1": "A Checkly alternative that also watches the servers behind your checks",
+      "lead": "Checkly is built around synthetic checks written as code. Middle Monitor runs uptime checks too, and keeps the host metrics, logs, traces and errors behind them in the same place, so a failed check comes with what happened on the machine at that moment.",
+      "fair": "Checkly goes much deeper in synthetic monitoring: Playwright browser checks, multi-step API checks and monitoring as code in TypeScript, Terraform or Pulumi, run from more than 20 locations. Middle Monitor has no browser checks and runs its checks from its own platform rather than from locations around the world. If end-to-end user journeys are what you test, Checkly is better at it.",
+      "sections": [
+        {
+          "title": "The check and the machine behind it",
+          "body": "HTTP and HTTPS checks with expected keywords and latency thresholds, ICMP ping, TCP, DNS, SQL connections, certificate expiry and SNMP run from the platform, and scheduled jobs ping a heartbeat URL so every missed run is alerted on. A single agent binary for Linux and macOS reports CPU, memory, disk and network metrics as soon as it is installed, and can collect logs from files, Docker, Kubernetes and journald."
+        },
+        {
+          "title": "Configuration as code with Terraform",
+          "body": "A Terraform provider manages checks, alert rules, notification channels, hosts, host groups and maintenance windows, and everything else is reachable through the REST API."
+        },
+        {
+          "title": "Errors and traces from the code",
+          "body": "SDKs for Go, Node.js, Python and Rust send errors, traces and logs over OpenTelemetry, a browser SDK covers the frontend, and a failing check sits next to the exceptions and slow requests of the same minutes."
+        },
+        {
+          "title": "Checks inside your network",
+          "body": "Run the agent in collector mode inside a network the platform cannot reach: it executes the Nagios-compatible plugins you declare on it, check_http included, and reports over outbound HTTPS only."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Does Middle Monitor run browser checks?",
+          "a": "No. HTTP checks verify the status, the expected keywords and the latency of a response; there is no Playwright or scripted browser journey."
+        },
+        {
+          "q": "Can checks be managed as code?",
+          "a": "Yes, through the Terraform provider or the REST API. There is no TypeScript or Pulumi construct library."
+        },
+        {
+          "q": "Is Middle Monitor self-hostable?",
+          "a": "Yes. One Docker Compose file runs it on your own servers, with billing off and no plan limits; PostgreSQL, Kafka and OpenSearch run inside the stack and need about 3 GB of RAM. The code is source-available under the FSL-1.1-ALv2 license, and each release becomes Apache 2.0 two years after it is published. The hosted Free and Pro plans are there if you would rather not operate it."
+        }
+      ]
+    },
+    {
+      "slug": "honeycomb",
+      "competitor": "Honeycomb",
+      "h1": "A Honeycomb alternative for teams that also need uptime and host monitoring",
+      "lead": "Honeycomb is built for exploring traces and high-cardinality events. Middle Monitor takes your traces over OpenTelemetry too, and keeps uptime checks, heartbeats, host metrics, logs and errors in the same tool, with a likely cause on each alert.",
+      "fair": "Honeycomb's query engine is far deeper than Middle Monitor's for slicing traces by any field, and BubbleUp shows what sets slow or failing requests apart. For teams that debug distributed systems mainly by exploring traces, Honeycomb remains the reference.",
+      "sections": [
+        {
+          "title": "Keep your OpenTelemetry instrumentation",
+          "body": "The ingestion endpoint accepts standard OTLP over HTTP: point an existing SDK or Collector at it with a service token and traces, logs and metrics arrive without touching the code."
+        },
+        {
+          "title": "Uptime and heartbeats next to the traces",
+          "body": "HTTP and HTTPS checks with expected keywords and latency thresholds, ICMP ping, TCP, DNS, SQL connections, certificate expiry and SNMP run from the platform, and scheduled jobs ping a heartbeat URL so every missed run is alerted on."
+        },
+        {
+          "title": "Hosts, logs and errors",
+          "body": "A single agent binary for Linux and macOS reports CPU, memory, disk and network metrics as soon as it is installed, and can collect logs from files, Docker, Kubernetes and journald. Application errors are listed in their own view and linked to the trace that produced them."
+        },
+        {
+          "title": "An alert that says why",
+          "body": "When something fails, Middle Monitor looks at what happened on the same host and its dependencies around that time and writes one sentence with the likely cause. That sentence comes from rules by default; an OpenAI-compatible model can be plugged in."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Do I have to re-instrument my code?",
+          "a": "No. The ingestion endpoint accepts standard OTLP over HTTP with protobuf encoding, so an existing OpenTelemetry SDK or Collector only needs the Middle Monitor endpoint and a service token. The Middle Monitor SDKs for Go, Node.js, Python and Rust are optional."
+        },
+        {
+          "q": "Is Middle Monitor self-hostable?",
+          "a": "Yes. One Docker Compose file runs it on your own servers, with billing off and no plan limits; PostgreSQL, Kafka and OpenSearch run inside the stack and need about 3 GB of RAM. The code is source-available under the FSL-1.1-ALv2 license, and each release becomes Apache 2.0 two years after it is published. The hosted Free and Pro plans are there if you would rather not operate it."
+        }
+      ]
+    },
+    {
+      "slug": "signoz",
+      "competitor": "SigNoz",
+      "h1": "A SigNoz alternative with uptime checks, heartbeats and status pages built in",
+      "lead": "Like SigNoz, Middle Monitor is built on OpenTelemetry and runs on your own servers or hosted. It also covers the monitoring around the application: HTTP, TCP, DNS, SQL, certificate and SNMP checks, heartbeats for scheduled jobs, your Nagios plugins and public status pages, with a likely cause on each alert.",
+      "fair": "SigNoz is open source, MIT-licensed for its core, has a larger community and a more mature APM, with rich dashboards, anomaly alerts and a columnar store built for large volumes. If application performance is your main need and you want an open source license, SigNoz is a strong choice.",
+      "sections": [
+        {
+          "title": "Checks and heartbeats in the same tool",
+          "body": "HTTP and HTTPS checks with expected keywords and latency thresholds, ICMP ping, TCP, DNS, SQL connections, certificate expiry and SNMP run from the platform, and scheduled jobs ping a heartbeat URL so every missed run is alerted on."
+        },
+        {
+          "title": "Your Nagios plugins too",
+          "body": "Run the agent in collector mode on a machine that reaches your hosts: it executes the Nagios-compatible plugins declared on it, check_nrpe included, maps their exit codes to OK, WARNING, CRITICAL and UNKNOWN and stores their performance data as metrics."
+        },
+        {
+          "title": "An alert that says why",
+          "body": "When something fails, Middle Monitor looks at what happened on the same host and its dependencies around that time and writes one sentence with the likely cause. That sentence comes from rules by default; an OpenAI-compatible model can be plugged in. Alerts go to email, Slack, Microsoft Teams, Discord, Telegram, WhatsApp, PagerDuty, Jira Service Management or a webhook, and each organization can publish a public status page."
+        },
+        {
+          "title": "One Compose file",
+          "body": "The self-hosted stack starts from one Docker Compose file, with PostgreSQL, Kafka and OpenSearch inside it and about 3 GB of RAM, and has no plan limits."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Middle Monitor open source like SigNoz?",
+          "a": "No. SigNoz is MIT-licensed outside its enterprise directories; Middle Monitor is source-available under FSL-1.1-ALv2, free to use, modify and self-host except to offer a competing commercial service, and each release becomes Apache 2.0 two years after it is published."
+        },
+        {
+          "q": "Do I have to re-instrument my code?",
+          "a": "No. The ingestion endpoint accepts standard OTLP over HTTP with protobuf encoding, so an existing OpenTelemetry SDK or Collector only needs the Middle Monitor endpoint and a service token. The Middle Monitor SDKs for Go, Node.js, Python and Rust are optional."
+        }
+      ]
+    },
+    {
+      "slug": "zabbix",
+      "competitor": "Zabbix",
+      "h1": "A Zabbix alternative with less to configure and the application side included",
+      "lead": "Zabbix monitors almost anything once its items, triggers and templates are set up. Middle Monitor starts from the other end: an agent that reports host metrics as soon as it is installed, checks that run from the platform, and the traces, errors and logs of your applications next to them.",
+      "fair": "Zabbix is open source under the AGPL, mature, scales to very large estates and has a huge library of templates and integrations; version 8.0 also adds APM and OpenTelemetry. Middle Monitor does not import Zabbix templates or configuration and runs one collector per zone. If your team masters Zabbix, keep it.",
+      "sections": [
+        {
+          "title": "Metrics without item definitions",
+          "body": "A single agent binary for Linux and macOS reports CPU, memory, disk and network metrics as soon as it is installed, and can collect logs from files, Docker, Kubernetes and journald. Reporting runs on a configurable interval, 60 seconds by default."
+        },
+        {
+          "title": "Checks without templates",
+          "body": "HTTP and HTTPS checks with expected keywords and latency thresholds, ICMP ping, TCP, DNS, SQL connections, certificate expiry and SNMP run from the platform, and scheduled jobs ping a heartbeat URL so every missed run is alerted on. Nagios-compatible plugins run from a collector, and command checks are created through the REST API."
+        },
+        {
+          "title": "Application errors and traces",
+          "body": "SDKs for Go, Node.js, Python and Rust, or any OpenTelemetry SDK, send traces, errors and logs to the same platform, so an infrastructure alert sits next to what the application was doing."
+        },
+        {
+          "title": "An alert that says why",
+          "body": "When something fails, Middle Monitor looks at what happened on the same host and its dependencies around that time and writes one sentence with the likely cause. That sentence comes from rules by default; an OpenAI-compatible model can be plugged in. Alerts go to email, Slack, Microsoft Teams, Discord, Telegram, WhatsApp, PagerDuty, Jira Service Management or a webhook, and each organization can publish a public status page."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Can I import my Zabbix templates?",
+          "a": "No, there is no importer. The agent covers the usual CPU, memory, disk and network items without a template, and existing Nagios-compatible checks can run from a collector."
+        },
+        {
+          "q": "Is Middle Monitor self-hostable?",
+          "a": "Yes. One Docker Compose file runs it on your own servers, with billing off and no plan limits; PostgreSQL, Kafka and OpenSearch run inside the stack and need about 3 GB of RAM. The code is source-available under the FSL-1.1-ALv2 license, and each release becomes Apache 2.0 two years after it is published. The hosted Free and Pro plans are there if you would rather not operate it."
+        }
+      ]
     }
   ]
 }
