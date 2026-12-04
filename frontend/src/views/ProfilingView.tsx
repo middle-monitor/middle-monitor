@@ -95,10 +95,12 @@ function ProfilingView() {
   });
 
   const seriesPoints = seriesQuery.data ?? [];
-  // isFetching, not isPending: with keepPreviousData the latter is true on the
+  // Not isPending alone: with keepPreviousData the latter is true on the
   // first load only, and changing service or date window would update the chart
   // with no sign that anything was loading.
-  const seriesLoading = seriesQuery.isFetching;
+  // Not isFetching either: a background refresh would swap the chart out on every
+  // cycle and shift the profiles list below it.
+  const seriesLoading = seriesQuery.isPending || seriesQuery.isPlaceholderData;
 
   const autoRefresh = buildControl({
     query: profilesQuery,
