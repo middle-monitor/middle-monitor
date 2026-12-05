@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS roast_watches;
+DROP TABLE IF EXISTS roasts;

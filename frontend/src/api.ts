@@ -401,6 +401,63 @@ export const toolsApi = {
   check: (url: string) => api.post<SiteCheckResult>('/tools/check', { url }),
 };
 
+// Uptime Roast (public): an instant roast of a site, and a 7-day watch confirmed by email.
+export interface RoastScorePart {
+  key: string;
+  points: number;
+  max: number;
+}
+
+export interface RoastFacts {
+  url: string;
+  final_url?: string;
+  up: boolean;
+  status_code?: number;
+  failure?: SiteCheckResult['failure'];
+  response_ms: number;
+  tls?: { issuer: string; expires_at: string; days_left: number };
+  https_redirect: boolean;
+  headers: { hsts: boolean; csp: boolean; frame_protection: boolean; nosniff: boolean; referrer_policy: boolean };
+  server_version?: string;
+  protocol?: string;
+  compressed: boolean;
+  ipv6: boolean;
+  status_page?: string;
+}
+
+export interface RoastWeek {
+  samples: number;
+  failures: number;
+  uptime_pct: number;
+  incidents: number;
+  longest_incident_min: number;
+  avg_ms: number;
+  p95_ms: number;
+  max_ms: number;
+}
+
+export interface Roast {
+  id: string;
+  kind: 'instant' | 'week';
+  url: string;
+  score: number;
+  parts: RoastScorePart[];
+  facts?: RoastFacts;
+  week?: RoastWeek;
+  polite: boolean;
+  roast: string;
+  created_at: string;
+}
+
+export const roastApi = {
+  create: (url: string, polite: boolean) => api.post<Roast>('/roasts', { url, polite }),
+  get: (id: string) => api.get<Roast>(`/roasts/${encodeURIComponent(id)}`),
+  watch: (id: string, email: string) =>
+    api.post<{ status: string }>(`/roasts/${encodeURIComponent(id)}/watch`, { email }),
+  confirm: (token: string) => api.post<{ status: string }>('/roasts/watch/confirm', { token }),
+  unsubscribe: (token: string) => api.post<{ status: string }>('/roasts/watch/unsubscribe', { token }),
+};
+
 // Contact form (public endpoint, same-origin like every dashboard call)
 export const contactApi = {
   send: (data: { name: string; email: string; message: string }) =>

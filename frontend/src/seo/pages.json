@@ -28,6 +28,11 @@
       "title": "Is it down? Check if a website is down right now — Middle Monitor",
       "description": "Check any website from our server right now: status code, response time and SSL certificate. Free, no signup. Get an email the next time it goes down."
     },
+    "roast": {
+      "path": "/roast",
+      "title": "Uptime Roast: get your production roasted by AI — Middle Monitor",
+      "description": "Paste your site: we check response time, TLS, security headers, IPv6 and status page, and an AI roasts the results. Then we watch it for 7 days and roast you again with real uptime data. Free."
+    },
     "outages": {
       "path": "/outages",
       "title": "Status pages vs reality — Middle Monitor outage tracker",

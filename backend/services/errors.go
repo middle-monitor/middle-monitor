@@ -485,3 +485,12 @@ var (
 	ErrGitHubHandoff         = errors.New("github sign-in handoff failed")
 	ErrGitHubHandoffUnknown  = errors.New("github sign-in code is unknown or expired")
 )
+
+// Uptime Roast errors.
+var (
+	ErrRoastStore         = errors.New("failed to store roast")
+	ErrRoastNotFound      = errors.New("unknown roast")
+	ErrRoastWatchNotFound = errors.New("unknown roast watch link")
+	ErrRoastWatchFull     = errors.New("too many sites are being watched right now, try again tomorrow")
+	ErrRoastOrgSlugTaken  = errors.New("roast watch organization slug belongs to a customer")
+)

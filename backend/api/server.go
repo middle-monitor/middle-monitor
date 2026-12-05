@@ -77,6 +77,19 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	api.Handle("/tools/check", siteCheckLimiter.Middleware(handleSiteCheck())).Methods("POST")
 	api.Handle("/outages/status", outageStatusLimiter.Middleware(handleOutagesStatus(db))).Methods("GET")
 
+	// Uptime Roast (ROAST_ENABLED): a roast sends a few requests to the site and
+	// may call the LLM, so a visitor gets one every few seconds; the service and
+	// the LLM step have their own global caps. The watch form sends email.
+	roastCreateLimiter := middleware.NewRateLimiter(0.2, 3)
+	roastReadLimiter := middleware.NewRateLimiter(5, 20)
+	roastWatchLimiter := middleware.NewRateLimiter(1, 5)
+	roastLinkLimiter := middleware.NewRateLimiter(5, 20)
+	api.Handle("/roasts", roastCreateLimiter.Middleware(handleCreateRoast(db))).Methods("POST")
+	api.Handle("/roasts/watch/confirm", roastLinkLimiter.Middleware(handleRoastWatchConfirm(db))).Methods("POST")
+	api.Handle("/roasts/watch/unsubscribe", roastLinkLimiter.Middleware(handleRoastWatchUnsubscribe(db))).Methods("POST")
+	api.Handle("/roasts/{id}", roastReadLimiter.Middleware(handleGetRoast(db))).Methods("GET")
+	api.Handle("/roasts/{id}/watch", roastWatchLimiter.Middleware(handleRoastWatch(db))).Methods("POST")
+
 	// Public status page. Read-only and cached, but it is the one page people
 	// hit hard during an outage, so it gets its own generous limit per IP.
 	statusLimiter := middleware.NewRateLimiter(5, 20)
