@@ -3,9 +3,11 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -68,8 +70,8 @@ func writeRoastText(ctx context.Context, r *services.Roast) string {
 }
 
 const roastPromptRules = `Use ONLY the facts in the JSON the user sends. Never invent numbers, outages, technologies, causes or fixes that are not in it, and quote values exactly as given.
+"lost_points" lists the only weaknesses, already judged against our grid: roast those, biggest losses first. "full_marks" are strengths: never mock, doubt or downplay them; you may name one as a strength. "other_weaknesses", when present, may be roasted too. If "lost_points" is empty, admit there is nothing to roast.
 Write plain text: 3 to 5 sentences, under 90 words, no lists, no markdown, no emojis, no title, no preamble, no sign-off.
-Pick the 3 or 4 weakest points, with their values. If there is a genuine strength, mention one.
 Never insult people, never use profanity. Mock the setup, not the team.`
 
 func roastSystemPrompt(r *services.Roast) string {
@@ -84,53 +86,117 @@ func roastSystemPrompt(r *services.Roast) string {
 	return subject + "\n" + tone + "\n" + roastPromptRules
 }
 
-// roastPromptFacts names every value with its unit, so the model has nothing to guess.
+type roastLostPoint struct {
+	Check      string `json:"check"`
+	Measured   string `json:"measured"`
+	PointsLost int    `json:"points_lost"`
+}
+
+// roastPromptFacts hands the model each grid line already judged: a model left
+// to judge raw values mocked a 181 ms response as slow.
 func roastPromptFacts(r *services.Roast) map[string]any {
-	facts := map[string]any{"site": hostOfURL(r.URL), "score": r.Score, "score_out_of": 100}
+	lost := []roastLostPoint{}
+	full := []string{}
+	for _, p := range r.Parts {
+		measured := roastMeasured(p.Key, r)
+		if measured == "" {
+			continue
+		}
+		label := roastCheckLabels[p.Key]
+		if p.Points == p.Max {
+			full = append(full, label+": "+measured)
+			continue
+		}
+		lost = append(lost, roastLostPoint{Check: label, Measured: measured, PointsLost: p.Max - p.Points})
+	}
+	sort.SliceStable(lost, func(i, j int) bool { return lost[i].PointsLost > lost[j].PointsLost })
+	facts := map[string]any{"site": hostOfURL(r.URL), "score": r.Score, "score_out_of": 100, "lost_points": lost, "full_marks": full}
+	if r.Facts != nil && r.Facts.ServerVersion != "" {
+		facts["other_weaknesses"] = []string{"Server header reveals " + r.Facts.ServerVersion}
+	}
+	return facts
+}
+
+var roastCheckLabels = map[string]string{
+	"up":               "site answers",
+	"response_time":    "response time",
+	"tls":              "TLS certificate",
+	"security_headers": "security headers",
+	"status_page":      "status page",
+	"https_redirect":   "http to https redirect",
+	"ipv6":             "IPv6",
+	"http2":            "HTTP/2",
+	"compression":      "compression",
+	"uptime":           "uptime",
+	"p95_latency":      "p95 response time",
+	"incidents":        "outages",
+}
+
+// roastMeasured is the value behind one grid line, or "" when the site gave nothing to measure.
+func roastMeasured(key string, r *services.Roast) string {
 	if w := r.Week; w != nil {
-		facts["checks_run"] = w.Samples
-		facts["failed_checks"] = w.Failures
-		facts["uptime_percent"] = w.UptimePct
-		facts["outages"] = w.Incidents
-		if w.Incidents > 0 {
-			facts["longest_outage_minutes"] = w.LongestIncidentMin
+		switch key {
+		case "uptime":
+			return fmt.Sprintf("%.2f%% over %d checks", w.UptimePct, w.Samples)
+		case "p95_latency":
+			if w.Samples == w.Failures {
+				return ""
+			}
+			return fmt.Sprintf("%d ms (average %d ms, worst %d ms)", w.P95Ms, w.AvgMs, w.MaxMs)
+		case "incidents":
+			if w.Incidents == 0 {
+				return "no outage"
+			}
+			return fmt.Sprintf("%d outages, the longest about %d minutes", w.Incidents, w.LongestIncidentMin)
 		}
-		if w.Samples > w.Failures {
-			facts["average_response_ms"] = w.AvgMs
-			facts["p95_response_ms"] = w.P95Ms
-			facts["slowest_response_ms"] = w.MaxMs
-		}
-		return facts
+		return ""
 	}
 	f := r.Facts
 	if f == nil {
-		return facts
+		return ""
 	}
-	facts["answered"] = f.Up && f.StatusCode < 400
-	if f.StatusCode != 0 {
-		facts["http_status"] = f.StatusCode
+	if key == "up" {
+		if f.Failure != "" {
+			return services.RoastFailureText(f.Failure)
+		}
+		return fmt.Sprintf("HTTP %d", f.StatusCode)
 	}
-	if f.Failure != "" {
-		facts["failure"] = services.RoastFailureText(f.Failure)
+	if key == "ipv6" {
+		return yesNo(f.IPv6, "has an IPv6 address", "no IPv6 address")
 	}
-	facts["served_over_https"] = f.TLS != nil
-	if f.Up {
-		facts["response_time_ms"] = f.ResponseMs
-		facts["protocol"] = f.Protocol
-		facts["gzip_compression"] = f.Compressed
-		facts["missing_security_headers"] = missingSecurityHeaders(f.Headers)
-		facts["status_page"] = f.StatusPage != ""
+	if !f.Up {
+		return ""
 	}
-	if f.TLS != nil {
-		facts["tls_certificate_days_left"] = f.TLS.DaysLeft
-		facts["tls_issuer"] = f.TLS.Issuer
+	switch key {
+	case "response_time":
+		return fmt.Sprintf("%d ms", f.ResponseMs)
+	case "tls":
+		if f.TLS == nil {
+			return "no TLS, plain http"
+		}
+		return fmt.Sprintf("valid, %d days left", f.TLS.DaysLeft)
+	case "security_headers":
+		if missing := missingSecurityHeaders(f.Headers); len(missing) > 0 {
+			return "missing " + strings.Join(missing, ", ")
+		}
+		return "all present"
+	case "status_page":
+		return yesNo(f.StatusPage != "", "found", "none found")
+	case "https_redirect":
+		return yesNo(f.HTTPSRedirect, "redirects", "plain http does not redirect to https")
+	case "http2":
+		return f.Protocol
+	case "compression":
+		return yesNo(f.Compressed, "gzip", "none")
 	}
-	facts["http_redirects_to_https"] = f.HTTPSRedirect
-	facts["ipv6"] = f.IPv6
-	if f.ServerVersion != "" {
-		facts["server_header_reveals"] = f.ServerVersion
+	return ""
+}
+
+func yesNo(ok bool, yes, no string) string {
+	if ok {
+		return yes
 	}
-	return facts
+	return no
 }
 
 func missingSecurityHeaders(h services.RoastHeaders) []string {
