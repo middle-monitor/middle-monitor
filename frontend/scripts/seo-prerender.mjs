@@ -81,6 +81,7 @@ function homeBody() {
       <a href="/alternatives">${esc(en.public.nav_alternatives)}</a>
       <a href="/status">${esc(en.public.nav_status)}</a>
       <a href="/is-it-down">${esc(en.public.nav_isitdown)}</a>
+      <a href="/roast">${esc(en.public.nav_roast)}</a>
       <a href="/outages">${esc(en.public.nav_outages)}</a>
       <a href="/login">${esc(h.nav.sign_in)}</a>
       <a href="/get-started">${esc(h.nav.get_started)}</a>
@@ -182,6 +183,24 @@ function isItDownBody() {
     <nav aria-label="Site">
       <a href="/">Home</a>
       <a href="/outages">${esc(en.public.nav_outages)}</a>
+      <a href="/pricing">${esc(en.home.nav.pricing)}</a>
+      <a href="/docs">${esc(en.home.nav.docs)}</a>
+    </nav>`;
+}
+
+// The roast is interactive: the static page carries its promise and how it scores.
+function roastBody() {
+  const r = en.roast;
+  return `
+    <h1>${esc(r.title)}</h1>
+    <p>${esc(r.lead)}</p>
+    <p>${esc(r.score_note)}</p>
+    <h2>${esc(r.watch_title)}</h2>
+    <p>${esc(r.watch_body.replace('{{host}}', 'your site'))}</p>
+    <p><a href="/roast">${esc(r.submit)}</a></p>
+    <nav aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/is-it-down">${esc(en.public.nav_isitdown)}</a>
       <a href="/pricing">${esc(en.home.nav.pricing)}</a>
       <a href="/docs">${esc(en.home.nav.docs)}</a>
     </nav>`;
@@ -336,6 +355,7 @@ const BODIES = {
   status: statusBody,
   outages: outagesBody,
   isitdown: isItDownBody,
+  roast: roastBody,
   legal: () => legalBody('notice'),
   privacy: () => legalBody('privacy'),
   terms: () => legalBody('terms'),

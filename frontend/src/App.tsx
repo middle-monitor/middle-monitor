@@ -57,6 +57,7 @@ const PricingView = lazy(() => import('./views/PricingView'));
 const StatusPageView = lazy(() => import('./views/StatusPageView'));
 const OutagesView = lazy(() => import('./views/OutagesView'));
 const IsItDownView = lazy(() => import('./views/IsItDownView'));
+const RoastView = lazy(() => import('./views/RoastView'));
 const StatusPageSettingsView = lazy(() => import('./views/StatusPageSettingsView'));
 const LegalView = lazy(() => import('./views/LegalView'));
 const ComparisonView = lazy(() => import('./views/ComparisonView'));
@@ -125,6 +126,9 @@ function App() {
             <Route path='/outages' element={<OutagesView />} />
             {/* Free "is it down?" checker */}
             <Route path='/is-it-down' element={<IsItDownView />} />
+            {/* Uptime Roast: instant roast, shared roasts and the 7-day watch links */}
+            <Route path='/roast' element={<RoastView />} />
+            <Route path='/roast/:id' element={<RoastView />} />
             {/* Contact Us */}
             <Route path='/contact' element={<ContactView />} />
 

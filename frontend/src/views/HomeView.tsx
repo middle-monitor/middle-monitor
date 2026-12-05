@@ -887,6 +887,7 @@ export default function HomeView() {
             <Link to='/contact'>{t('home.footer.links.contact')}</Link>
             <Link to='/status'>{t('public.nav_status')}</Link>
             <Link to='/is-it-down'>{t('public.nav_isitdown')}</Link>
+            <Link to='/roast'>{t('public.nav_roast')}</Link>
             <Link to='/outages'>{t('public.nav_outages')}</Link>
             <Link to='/alternatives'>{t('public.nav_alternatives')}</Link>
             <Link to='/legal'>{t('public.nav_legal')}</Link>

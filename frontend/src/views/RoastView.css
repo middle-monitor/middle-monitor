@@ -1,0 +1,390 @@
+/* Uptime Roast. Same dark palette as /is-it-down; the --mm-* variables live in
+   HomeView.css, hence the fallbacks. */
+
+.roast-page {
+  --roast-bg: var(--mm-bg, #09090b);
+  --roast-panel: var(--mm-bg-card, #18181b);
+  --roast-line: var(--mm-border, #27272a);
+  --roast-ink: var(--mm-text-main, #f4f4f5);
+  --roast-muted: var(--mm-text-muted, #a1a1aa);
+  --roast-good: var(--status-success, #10b981);
+  --roast-meh: var(--mm-brand-amber, #f59e0b);
+  --roast-bad: var(--mm-brand-pink, #ec4899);
+  --roast-accent: var(--mm-brand-purple, #8b5cf6);
+
+  min-height: 100vh;
+  background: var(--roast-bg);
+  color: var(--roast-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.roast-main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 4rem;
+}
+
+.roast-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  color: var(--roast-meh);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.roast-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.roast-lead {
+  max-width: 62ch;
+  margin: 1.25rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--roast-muted);
+}
+
+.roast-muted {
+  color: var(--roast-muted);
+}
+
+.roast-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.roast-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.roast-form-small {
+  margin-top: 1rem;
+}
+
+.roast-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.95rem 1.1rem;
+  background: var(--roast-panel);
+  border: 1px solid var(--roast-line);
+  border-radius: 12px;
+  color: var(--roast-ink);
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.roast-form-small input {
+  font-size: 1rem;
+}
+
+.roast-form input::placeholder {
+  color: var(--roast-muted);
+}
+
+.roast-form button,
+.roast-button-primary {
+  padding: 0.95rem 1.6rem;
+  background: var(--roast-accent);
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roast-form button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.roast-page input:focus-visible,
+.roast-page button:focus-visible,
+.roast-page a:focus-visible {
+  outline: 2px solid var(--roast-accent);
+  outline-offset: 2px;
+}
+
+.roast-polite {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.roast-polite input {
+  accent-color: var(--roast-accent);
+}
+
+.roast-error {
+  margin: 1rem 0 0;
+  color: var(--roast-bad);
+}
+
+/* --- Result: the roast card is the one loud thing on the page --- */
+.roast-result {
+  margin-top: 2.25rem;
+}
+
+.roast-card {
+  padding: 1.75rem;
+  background: var(--roast-panel);
+  border: 1px solid var(--roast-line);
+  border-radius: 16px;
+}
+
+.roast-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.roast-kind {
+  margin: 0;
+  color: var(--roast-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.roast-host {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  word-break: break-all;
+}
+
+.roast-score {
+  --roast-score-color: var(--roast-bad);
+  flex-shrink: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--roast-panel) 80%, transparent 81%),
+    conic-gradient(var(--roast-score-color) var(--roast-pct), var(--roast-line) 0);
+  font-variant-numeric: tabular-nums;
+}
+
+.roast-score-good {
+  --roast-score-color: var(--roast-good);
+}
+
+.roast-score-meh {
+  --roast-score-color: var(--roast-meh);
+}
+
+.roast-score-value {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.roast-score-max {
+  color: var(--roast-muted);
+  font-size: 0.8125rem;
+}
+
+.roast-text {
+  margin: 1.5rem 0 0;
+  padding: 0 0 0 1rem;
+  border-left: 3px solid var(--roast-meh);
+  font-size: 1.1875rem;
+  line-height: 1.65;
+}
+
+.roast-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+
+.roast-share button,
+.roast-share a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  background: transparent;
+  border: 1px solid var(--roast-line);
+  border-radius: 999px;
+  color: var(--roast-ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.roast-share button:hover,
+.roast-share a:hover {
+  border-color: var(--roast-accent);
+}
+
+.roast-grid {
+  margin-top: 1.75rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--roast-line);
+  border-radius: 14px;
+}
+
+.roast-grid summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roast-grid ul {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.roast-grid li {
+  display: grid;
+  grid-template-columns: 1fr auto 4rem;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--roast-line);
+}
+
+.roast-points {
+  text-align: right;
+  color: var(--roast-bad);
+  font-weight: 600;
+}
+
+.roast-points-full {
+  color: var(--roast-good);
+}
+
+.roast-note {
+  margin: 0.85rem 0 0;
+  font-size: 0.875rem;
+}
+
+.roast-watch,
+.roast-link-action {
+  margin-top: 1.75rem;
+  padding: 1.5rem;
+  background: var(--roast-panel);
+  border: 1px solid var(--roast-accent);
+  border-radius: 14px;
+}
+
+.roast-link-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.roast-watch h2,
+.roast-cta h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.roast-watch p,
+.roast-cta p,
+.roast-link-action p {
+  margin: 0.5rem 0 0;
+  color: var(--roast-muted);
+  line-height: 1.6;
+}
+
+.roast-button-quiet {
+  padding: 0.75rem 1.25rem;
+  background: transparent;
+  border: 1px solid var(--roast-line);
+  border-radius: 12px;
+  color: var(--roast-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.roast-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+}
+
+.roast-notice-ok svg {
+  color: var(--roast-good);
+}
+
+.roast-notice-error {
+  color: var(--roast-bad);
+}
+
+.roast-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--roast-line);
+  border-radius: 14px;
+}
+
+.roast-cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.8rem 1.3rem;
+  background: var(--roast-accent);
+  border-radius: 12px;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .roast-form {
+    flex-direction: column;
+  }
+
+  .roast-card-head {
+    flex-direction: column-reverse;
+  }
+
+  .roast-grid li {
+    grid-template-columns: 1fr 3.5rem;
+  }
+
+  .roast-grid li > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

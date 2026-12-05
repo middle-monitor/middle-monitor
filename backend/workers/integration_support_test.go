@@ -56,7 +56,7 @@ func truncateAll(t *testing.T, db *sql.DB) {
 	_, err := db.Exec(`
 		TRUNCATE incidents, service_results, services, hosts, alert_rules,
 		         notification_channels, events, application_errors, organizations,
-		         outage_tracker_heartbeat, outage_tracker_gaps
+		         outage_tracker_heartbeat, outage_tracker_gaps, roasts, roast_watches
 		RESTART IDENTITY CASCADE`)
 	if err != nil {
 		t.Fatalf("truncate: %v", err)
