@@ -137,6 +137,9 @@ function RoastResult({ roast }: { roast: Roast }) {
         <blockquote className='roast-text'>{roast.roast}</blockquote>
       </div>
 
+      {/* The 7-day watch is the conversion: keep it above the fold, before share and grid. */}
+      {roast.kind === 'instant' && <WatchForm roast={roast} host={host} />}
+
       <ShareBar roast={roast} host={host} />
 
       <details className='roast-grid' open>
@@ -154,8 +157,6 @@ function RoastResult({ roast }: { roast: Roast }) {
         </ul>
         <p className='roast-muted roast-note'>{t('roast.score_note')}</p>
       </details>
-
-      {roast.kind === 'instant' && <WatchForm roast={roast} host={host} />}
 
       <div className='roast-cta'>
         <div>
