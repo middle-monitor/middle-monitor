@@ -186,6 +186,13 @@
   gap: 0.125rem;
 }
 
+.pricing-card-offer {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #c4b5fd;
+}
+
 .pricing-card-currency {
   font-size: 1.375rem;
   font-weight: 700;

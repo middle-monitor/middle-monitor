@@ -146,6 +146,25 @@ func TestCheckoutCarriesTheOrganizationBackToTheWebhook(t *testing.T) {
 	}
 }
 
+// The Pro launch offer is a Stripe promotion code: without this flag the
+// checkout page has no field to type it in, and the offer cannot be redeemed.
+func TestProCheckoutAcceptsPromotionCodes(t *testing.T) {
+	seen := stubStripe(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"id":"cs_1","url":"https://checkout.stripe.com/cs_1"}`))
+	})
+	t.Setenv("STRIPE_PRICE_PRO", "price_pro")
+
+	rec := httptest.NewRecorder()
+	handleCreateCheckoutSession()(rec, stripeSessionRequest(`{"plan":"pro"}`))
+
+	if rec.Code != http.StatusOK || len(*seen) == 0 {
+		t.Fatalf("status %d, requests %d", rec.Code, len(*seen))
+	}
+	if got := (*seen)[0].Get("allow_promotion_codes"); got != "true" {
+		t.Fatalf("allow_promotion_codes = %q, want true", got)
+	}
+}
+
 // A Stripe outage during checkout is our 500, and the caller gets no URL.
 func TestCheckoutReportsAStripeFailure(t *testing.T) {
 	stubStripe(t, func(w http.ResponseWriter, r *http.Request) {

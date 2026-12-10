@@ -1044,6 +1044,7 @@
       "name": "Pro",
       "description": "Pour les équipes qui veulent passer à l'échelle. Personnalisable.",
       "cta": "Démarrer Pro",
+      "offer": "Premier mois à 1 € avec le code FIRST1 (10 premiers clients)",
       "f_hosts": "Jusqu'à 10 hôtes",
       "f_services": "Jusqu'à 50 services monitorés",
       "f_sdk": "Jusqu'à 10 services SDK (erreurs, traces, logs, profiling)",

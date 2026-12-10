@@ -69,6 +69,8 @@ func handleCreateCheckoutSession() http.HandlerFunc {
 			SuccessURL:        stripe.String(settingsURL + "?checkout=success"),
 			CancelURL:         stripe.String(settingsURL + "?checkout=cancelled"),
 			ClientReferenceID: stripe.String(strconv.FormatInt(orgID, 10)),
+			// Launch offers are Stripe promotion codes typed on the checkout page.
+			AllowPromotionCodes: stripe.Bool(true),
 			Metadata: map[string]string{
 				"organization_id":   strconv.FormatInt(orgID, 10),
 				"organization_slug": orgSlug,
