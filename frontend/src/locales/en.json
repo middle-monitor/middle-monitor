@@ -1044,6 +1044,7 @@
       "name": "Pro",
       "description": "For teams that want to scale. Customizable.",
       "cta": "Start Pro",
+      "offer": "First month at €1 with code FIRST1 (first 10 customers)",
       "f_hosts": "Up to 10 hosts",
       "f_services": "Up to 50 monitored services",
       "f_sdk": "Up to 10 SDK services (errors, traces, logs, profiling)",

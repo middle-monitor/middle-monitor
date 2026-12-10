@@ -227,6 +227,7 @@ export default function PricingView() {
                   <span className="pricing-card-amount pricing-card-amount-pro">49</span>
                   <span className="pricing-card-period">{t('pricing.per_month')}</span>
                 </div>
+                <p className="pricing-card-offer">{t('pricing.pro.offer')}</p>
               </div>
               <ul className="pricing-card-features">
                 {PRO_FEATURES.map((text, i) => (
