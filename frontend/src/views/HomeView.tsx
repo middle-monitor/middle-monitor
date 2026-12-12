@@ -29,6 +29,10 @@ import {
   SiWhatsapp,
   SiGithub,
   SiDocker,
+  SiLinkedin,
+  SiX,
+  SiBluesky,
+  SiDevdotto,
 } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import { useAuth } from '../contexts/AuthContext';
@@ -38,6 +42,21 @@ import { useDocumentMeta } from '../seo/useDocumentMeta';
 import './HomeView.css';
 
 const GITHUB_REPO = 'https://github.com/middle-monitor/middle-monitor';
+
+const SOCIAL_LINKS: { label: string; href: string; icon: IconType }[] = [
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/company/middlemonitor',
+    icon: SiLinkedin,
+  },
+  { label: 'X', href: 'https://x.com/middlemonito', icon: SiX },
+  {
+    label: 'Bluesky',
+    href: 'https://bsky.app/profile/middlemonitor.bsky.social',
+    icon: SiBluesky,
+  },
+  { label: 'DEV', href: 'https://dev.to/middlemonitor', icon: SiDevdotto },
+];
 
 const SELF_HOST_LINES = [
   '$ git clone https://github.com/middle-monitor/middle-monitor.git',
@@ -893,6 +912,19 @@ export default function HomeView() {
             <Link to='/legal'>{t('public.nav_legal')}</Link>
             <Link to='/privacy'>{t('public.nav_privacy')}</Link>
             <Link to='/terms'>{t('public.nav_terms')}</Link>
+          </div>
+          <div className='mm-footer-social'>
+            {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label={label}
+              >
+                <Icon />
+              </a>
+            ))}
           </div>
           <p className='mm-footer-copy'>
             © {new Date().getFullYear()} Middle Monitor.{' '}
