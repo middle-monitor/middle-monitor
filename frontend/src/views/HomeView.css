@@ -1023,6 +1023,17 @@
 .mm-footer-links a:hover {
   color: white;
 }
+.mm-footer-social {
+  display: flex;
+  gap: 1rem;
+  font-size: 1.1rem;
+}
+.mm-footer-social a {
+  color: var(--mm-text-muted);
+}
+.mm-footer-social a:hover {
+  color: white;
+}
 .mm-footer-copy {
   color: var(--mm-border-hover);
   font-size: 0.85rem;
