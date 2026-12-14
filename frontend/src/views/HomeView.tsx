@@ -52,7 +52,7 @@ const SOCIAL_LINKS: { label: string; href: string; icon: IconType }[] = [
   { label: 'X', href: 'https://x.com/middlemonito', icon: SiX },
   {
     label: 'Bluesky',
-    href: 'https://bsky.app/profile/middlemonitor.bsky.social',
+    href: 'https://bsky.app/profile/middlemonitor.io',
     icon: SiBluesky,
   },
   { label: 'DEV', href: 'https://dev.to/middlemonitor', icon: SiDevdotto },
