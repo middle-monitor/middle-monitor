@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HiCheckCircle, HiExclamationCircle, HiEnvelope } from 'react-icons/hi2';
 import { outagesApi, type PublicOutages, type PublicOutageService } from '../api';
@@ -90,7 +90,7 @@ export default function OutagesView() {
   );
 }
 
-interface BoardRow {
+export interface BoardRow {
   service: PublicOutageService;
   measured: Segment[];
   official: Segment[] | null;
@@ -104,7 +104,7 @@ interface BoardData {
   failures: MeasuredFailure[];
 }
 
-function buildBoard(data: PublicOutages): BoardData {
+export function buildBoard(data: PublicOutages): BoardData {
   const since = Date.parse(data.since);
   const until = Date.parse(data.generated_at);
   const gaps: Span[] = data.gaps.map((g) => ({ from: Date.parse(g.from), to: Date.parse(g.to) }));
@@ -133,7 +133,7 @@ function NowSummary({ rows }: { rows: BoardRow[] }) {
   );
 }
 
-function useTimeFormat() {
+export function useTimeFormat() {
   const { i18n } = useTranslation();
   return useMemo(() => {
     const fmt = new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -207,13 +207,15 @@ function Board({ board, data, failed }: { board: BoardData; data: PublicOutages;
 const MEASURED_LABEL = { up: 'measured_up', down: 'measured_down', declared: 'measured_unknown', unknown: 'measured_unknown' };
 const OFFICIAL_LABEL = { up: 'official_up', down: 'official_unknown', declared: 'official_declared', unknown: 'official_unknown' };
 
-function ServiceRow({ row, since, until, time }: { row: BoardRow; since: number; until: number; time: (ms: number) => string }) {
+export function ServiceRow({ row, since, until, time }: { row: BoardRow; since: number; until: number; time: (ms: number) => string }) {
   const { t } = useTranslation();
   const measuredNow = t(`outages.${MEASURED_LABEL[row.now.measured]}`);
   const officialNow = row.now.official ? t(`outages.${OFFICIAL_LABEL[row.now.official]}`) : t('outages.official_none');
   return (
     <div className='outages-row'>
-      <div className='outages-row-name'>{row.service.name}</div>
+      <Link to={`/is-it-down/${row.service.slug}`} className='outages-row-name'>
+        {row.service.name}
+      </Link>
       <div className='outages-row-now'>
         <span className={`outages-now-measured outages-now-${row.now.measured}`}>{measuredNow}</span>
         <span className={`outages-now-official outages-now-${row.now.official ?? 'none'}`}>{officialNow}</span>
@@ -252,7 +254,7 @@ function Track(props: { segments: Segment[]; since: number; until: number; time:
   );
 }
 
-function FailureItem({ failure, time }: { failure: MeasuredFailure; time: (ms: number) => string }) {
+export function FailureItem({ failure, time }: { failure: MeasuredFailure; time: (ms: number) => string }) {
   const { t } = useTranslation();
   const minutes = Math.max(1, Math.round((failure.to - failure.from) / 60_000));
   const when = failure.ongoing

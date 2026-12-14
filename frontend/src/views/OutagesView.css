@@ -122,6 +122,12 @@
 .outages-row-name {
   font-size: 0.9375rem;
   font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+
+.outages-row-name:hover {
+  text-decoration: underline;
 }
 
 .outages-row-now {

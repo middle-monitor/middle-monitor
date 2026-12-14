@@ -1,0 +1,54 @@
+/* "Is <service> down?" pages: the /outages palette, plus one call to action. */
+
+.sdv-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 3rem;
+  padding: 1.5rem;
+  border: 1px solid var(--outages-line);
+  border-radius: 12px;
+  background: var(--outages-panel);
+}
+
+.sdv-cta h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.sdv-cta p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--outages-muted);
+}
+
+.sdv-cta-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 8px;
+  background: var(--outages-accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sdv-cta-button:focus-visible {
+  outline: 2px solid var(--outages-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .sdv-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.outages-details a {
+  color: var(--outages-ink);
+}

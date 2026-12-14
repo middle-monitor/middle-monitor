@@ -963,6 +963,25 @@
     "q4": "Gardez-vous les adresses que je teste ?",
     "a4": "Non. L'adresse est testée une fois et n'est pas enregistrée, sauf si vous choisissez de la surveiller."
   },
+  "isitdown_service": {
+    "title": "{{name}} est-il en panne ?",
+    "lead": "Nous appelons {{name}} chaque minute depuis notre serveur en France et affichons le résultat à côté de sa status page officielle, minute par minute sur les 7 derniers jours. Les deux côtés, pas de verdict : à vous de juger.",
+    "now_title": "En ce moment et sur les 7 derniers jours",
+    "failures_title": "Pannes de {{name}} mesurées sur les 7 derniers jours",
+    "failures_empty": "{{name}} n'a échoué à aucun de nos tests sur les 7 derniers jours.",
+    "cta_title": "Votre propre API répond-elle en ce moment ?",
+    "cta_body": "Middle Monitor teste vos endpoints chaque minute et vous alerte par email, Slack ou webhook quand ils tombent. 14 jours de Pro offerts, sans carte.",
+    "cta_button": "Surveiller mes endpoints",
+    "method_title": "Ce que nous testons",
+    "method_measured": "Chaque minute nous appelons {{url}}. Trois appels échoués d'affilée comptent comme une panne ; un échec isolé, non.",
+    "method_official": "Au même moment nous lisons le composant {{component}} de la status page officielle de {{name}} :",
+    "method_official_global": "Au même moment nous lisons l'état global de la status page officielle de {{name}} :",
+    "method_no_page": "{{name}} ne publie pas de status page lisible automatiquement : seul notre côté est affiché.",
+    "more_title": "Plus",
+    "more_outages": "Tous les services suivis côte à côte",
+    "more_checker": "Tester un autre site",
+    "list_title": "État en direct des services pour développeurs"
+  },
   "outages": {
     "title": "Status pages vs réalité",
     "lead": "Nous testons près de 50 services pour développeurs chaque minute depuis un site de mesure, et nous plaçons ce que nous mesurons à côté de ce qu'affichent leurs status pages. Les deux côtés, minute par minute, sur les 7 derniers jours. Pas de verdict : l'écart se lit.",
