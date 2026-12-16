@@ -84,6 +84,7 @@ export interface MeasuredFailure {
   ongoing: boolean;
   official: OfficialReading;
   errors: OutageError[];
+  incidents: string[];
 }
 
 /** Sums the errors of the measured outages overlapping [from, to), most frequent first. */
@@ -101,6 +102,18 @@ export function errorsDuring(changes: OutageChange[], from: number, to: number):
     }
   });
   return out.sort((a, b) => b.count - a.count);
+}
+
+/** Names the official incidents overlapping [from, to), as the status page titled them. */
+export function titlesDuring(changes: OutageChange[], from: number, to: number): string[] {
+  const out: string[] = [];
+  changes.forEach((change, i) => {
+    if (change.state !== 'incident' || !change.title) return;
+    const start = Date.parse(change.at);
+    const end = i + 1 < changes.length ? Date.parse(changes[i + 1].at) : Infinity;
+    if (start < to && end > from && !out.includes(change.title)) out.push(change.title);
+  });
+  return out;
 }
 
 function officialDuring(official: Segment[] | null, from: number, to: number): OfficialReading {
@@ -129,6 +142,7 @@ export function measuredFailures(
       ongoing: s.to >= until,
       official: officialDuring(official, s.from, s.to),
       errors: errorsDuring(service.measured, s.from, s.to),
+      incidents: titlesDuring(service.official, s.from, s.to),
     }))
     .reverse();
 }

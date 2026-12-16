@@ -475,6 +475,7 @@ export interface OutageChange {
   at: string;
   state: string;
   errors?: OutageError[];
+  title?: string;
 }
 
 export interface PublicOutageService {

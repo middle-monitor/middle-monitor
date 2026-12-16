@@ -1028,6 +1028,7 @@
     "failure_declared": "Status page: incident from {{time}}",
     "failure_declared_before": "Status page: incident already declared",
     "failure_silent": "Status page: no incident shown",
+    "failure_incident_title": "\u201c{{title}}\u201d",
     "failure_unread": "Status page: could not be read",
     "failure_no_page": "No machine-readable status page",
     "error_checks_one": "{{reason}} ({{count}} check)",

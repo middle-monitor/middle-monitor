@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicOutageService } from '../api';
-import { errorsDuring, measuredFailures, toSegments } from './outageTimeline';
+import { errorsDuring, measuredFailures, titlesDuring, toSegments } from './outageTimeline';
 
 // Minutes from a fixed origin keep the cases readable.
 const T0 = Date.parse('2026-12-10T00:00:00Z');
@@ -161,5 +161,41 @@ describe('errorsDuring', () => {
       ],
       [{ reason: 'http_status', status: 503, count: 4 }],
     ]);
+  });
+});
+
+// The title sits next to our measured outage: an incident the page closed
+// before we saw anything fail must not be offered as the explanation.
+describe('titlesDuring', () => {
+  const official = [
+    { at: iso(0), state: 'operational' },
+    { at: iso(5), state: 'incident', title: 'Webhooks delayed' },
+    { at: iso(8), state: 'operational' },
+    { at: iso(12), state: 'incident', title: 'Elevated API errors' },
+    { at: iso(30), state: 'unknown' },
+    { at: iso(40), state: 'incident', title: 'Elevated API errors' },
+  ];
+
+  it('names only the incidents overlapping the failure', () => {
+    expect(titlesDuring(official, at(10), at(20))).toEqual(['Elevated API errors']);
+  });
+
+  it('names nothing while the page showed no incident', () => {
+    expect(titlesDuring(official, at(8), at(12))).toEqual([]);
+  });
+
+  it('names a reopened incident once', () => {
+    expect(titlesDuring(official, at(10), at(50))).toEqual(['Elevated API errors']);
+  });
+
+  it('feeds each measured failure of the list', () => {
+    const measured = [
+      { at: iso(0), state: 'up' },
+      { at: iso(10), state: 'outage' },
+      { at: iso(20), state: 'up' },
+    ];
+    const segments = toSegments(measured, at(0), at(60), []);
+    const failures = measuredFailures({ ...service, measured, official }, segments, null, at(60));
+    expect(failures.map((f) => f.incidents)).toEqual([['Elevated API errors']]);
   });
 });

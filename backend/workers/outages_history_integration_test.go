@@ -287,3 +287,47 @@ func TestIntegrationPublicOutagesExplainTheOutage(t *testing.T) {
 		t.Errorf("up periods carry no errors: %+v", measured)
 	}
 }
+
+// Pages often turn the component red before posting the incident: the title
+// that arrives a minute later still belongs to that change, and a later
+// rewording must not rename what visitors already read.
+func TestIntegrationOfficialIncidentKeepsItsFirstTitle(t *testing.T) {
+	db := integrationDB(t)
+	syncOutages(t, db, outageTestTargets())
+	now := time.Now().UTC().Truncate(time.Second)
+	t0 := now.Add(-time.Hour)
+	record := func(status, title string, at time.Time) {
+		t.Helper()
+		if err := recordOfficialStatus(db, "github", status, at); err != nil {
+			t.Fatalf("record: %v", err)
+		}
+		if title != "" {
+			if err := recordOfficialTitle(db, "github", title); err != nil {
+				t.Fatalf("title: %v", err)
+			}
+		}
+	}
+	record(services.OfficialIncident, "", t0)
+	record(services.OfficialIncident, "Elevated API errors", t0.Add(time.Minute))
+	record(services.OfficialIncident, "Elevated API errors, fix deployed", t0.Add(2*time.Minute))
+	record(services.OfficialOperational, "", t0.Add(10*time.Minute))
+	// A title read while operational would land on the operational change.
+	if err := recordOfficialTitle(db, "github", "Stale incident"); err != nil {
+		t.Fatalf("title: %v", err)
+	}
+
+	pub, err := services.GetPublicOutages(db, now)
+	if err != nil {
+		t.Fatalf("public: %v", err)
+	}
+	official := pub.Services[0].Official
+	if len(official) != 2 {
+		t.Fatalf("one incident then back to operational: %+v", official)
+	}
+	if official[0].Title != "Elevated API errors" {
+		t.Errorf("the incident is named by its first title, got %q", official[0].Title)
+	}
+	if official[1].Title != "" {
+		t.Errorf("an operational stretch has no incident to name, got %q", official[1].Title)
+	}
+}

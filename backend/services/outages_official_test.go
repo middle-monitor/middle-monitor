@@ -61,7 +61,7 @@ const twilioJSON = `{"status":{"indicator":"minor"},"components":[
 const statusioJSON = `{"result":{"status_overall":{"status_code":300},"status":[
   {"name":"API","status_code":100},{"name":"CI/CD","status_code":300},{"name":"Pages","status_code":999}]}}`
 
-const slackJSON = `{"status":"active","active_incidents":[{"services":["Messaging","Huddles"]}]}`
+const slackJSON = `{"status":"active","active_incidents":[{"title":"Messages failing to send","services":["Messaging","Huddles"]}]}`
 
 const herokuJSON = `{"status":[{"system":"Apps","status":"green"},{"system":"Data","status":"red"},{"system":"Tools","status":"green"}]}`
 

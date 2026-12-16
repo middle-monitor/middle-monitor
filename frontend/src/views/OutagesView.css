@@ -234,7 +234,8 @@
   font-weight: 600;
 }
 
-.outages-failure-errors {
+.outages-failure-errors,
+.outages-failure-incident {
   display: block;
   color: var(--outages-muted);
 }
