@@ -1030,6 +1030,17 @@
     "failure_silent": "Status page : aucun incident affiché",
     "failure_unread": "Status page : illisible",
     "failure_no_page": "Pas de status page lisible par machine",
+    "error_checks_one": "{{reason}} ({{count}} test)",
+    "error_checks_other": "{{reason}} ({{count}} tests)",
+    "error_reason": {
+      "http_status": "HTTP {{status}}",
+      "timeout": "Délai dépassé",
+      "tls": "Erreur TLS",
+      "dns": "Erreur DNS",
+      "refused": "Connexion refusée",
+      "reset": "Connexion réinitialisée",
+      "other": "Autre erreur"
+    },
     "signup_title": "Suivre le tracker",
     "email_label": "Email",
     "email_placeholder": "vous@entreprise.com",

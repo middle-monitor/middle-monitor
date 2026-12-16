@@ -213,3 +213,77 @@ func TestIntegrationOutageHeartbeatFollowsEvaluation(t *testing.T) {
 		t.Errorf("the beat must stay at the last evaluation that worked: %v, want %v", beat, t0)
 	}
 }
+
+// addFailures writes failed samples with their check message, one minute apart ending at end.
+func addFailures(t *testing.T, db *sql.DB, slug string, end time.Time, messages ...string) {
+	t.Helper()
+	for i, message := range messages {
+		at := end.Add(-time.Duration(len(messages)-1-i) * time.Minute)
+		_, err := db.Exec(`
+			INSERT INTO service_results (service_id, status, message, timestamp)
+			SELECT service_id, 'failure', $2, $3 FROM outage_targets WHERE slug = $1`, slug, message, at)
+		if err != nil {
+			t.Fatalf("add failure: %v", err)
+		}
+	}
+}
+
+// A target throttling our probe answers 429: publishing that as its outage
+// would accuse a healthy service.
+func TestIntegrationRateLimitedProbeIsNotAnOutage(t *testing.T) {
+	db := integrationDB(t)
+	syncOutages(t, db, outageTestTargets())
+	t0 := time.Now().UTC().Truncate(time.Second)
+	controlsUp(t, db, t0)
+	addResults(t, db, "github", t0, "success", "success", "success")
+	evaluateOutages(db, t0)
+
+	t1 := t0.Add(3 * time.Minute)
+	controlsUp(t, db, t1)
+	limited := "HTTP status: 429 (expected 401)"
+	addFailures(t, db, "github", t1, limited, limited, limited)
+	evaluateOutages(db, t1)
+
+	var events int
+	db.QueryRow(`SELECT count(*) FROM outage_events`).Scan(&events)
+	if events != 0 {
+		t.Errorf("three 429s must not open an outage, got %d events", events)
+	}
+	if got := measuredChanges(t, db, "github"); len(got) == 0 || got[len(got)-1].State != services.MeasuredUnknown {
+		t.Errorf("a throttled probe measured nothing: want unknown, got %+v", got)
+	}
+}
+
+// The page explains each outage with what our checks got back, never with
+// failures outside it.
+func TestIntegrationPublicOutagesExplainTheOutage(t *testing.T) {
+	db := integrationDB(t)
+	syncOutages(t, db, outageTestTargets())
+	now := time.Now().UTC().Truncate(time.Second)
+	start := now.Add(-time.Hour)
+	if _, err := db.Exec(`INSERT INTO outage_measured_changes (target_id, state, changed_at)
+	         SELECT id, s.state, s.at FROM outage_targets, (VALUES ('up', $1::timestamptz), ('outage', $2::timestamptz), ('up', $3::timestamptz)) s(state, at)
+	         WHERE slug = 'github'`, now.Add(-2*time.Hour), start, start.Add(3*time.Minute)); err != nil {
+		t.Fatalf("seed changes: %v", err)
+	}
+	unavailable := "HTTP status: 503 (expected 401)"
+	addFailures(t, db, "github", start.Add(-10*time.Minute), "HTTP status: 500")
+	addFailures(t, db, "github", start.Add(2*time.Minute), unavailable, unavailable, unavailable)
+	addFailures(t, db, "control-a", start.Add(time.Minute), "HTTP status: 500")
+
+	pub, err := services.GetPublicOutages(db, now)
+	if err != nil {
+		t.Fatalf("public: %v", err)
+	}
+	measured := pub.Services[0].Measured
+	if len(measured) != 3 || measured[1].State != services.MeasuredOutage {
+		t.Fatalf("unexpected changes: %+v", measured)
+	}
+	want := services.PublicOutageError{Reason: services.OutageReasonHTTPStatus, Status: 503, Count: 3}
+	if len(measured[1].Errors) != 1 || measured[1].Errors[0] != want {
+		t.Errorf("the outage is its three 503s, not the earlier blip nor a control: %+v", measured[1].Errors)
+	}
+	if len(measured[0].Errors) != 0 || len(measured[2].Errors) != 0 {
+		t.Errorf("up periods carry no errors: %+v", measured)
+	}
+}

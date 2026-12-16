@@ -192,7 +192,7 @@ func loadTrackedTargets(db *sql.DB) ([]trackedTarget, error) {
 			last.Samples = append(last.Samples, services.OutageSample{
 				At:     at.Time,
 				Failed: status.String == "failure",
-				Ours:   message.String == privateTargetMessage("HTTP"),
+				Ours:   message.String == privateTargetMessage("HTTP") || services.OutageRateLimited(message.String),
 			})
 		}
 	}

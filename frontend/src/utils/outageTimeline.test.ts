@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicOutageService } from '../api';
-import { measuredFailures, toSegments } from './outageTimeline';
+import { errorsDuring, measuredFailures, toSegments } from './outageTimeline';
 
 // Minutes from a fixed origin keep the cases readable.
 const T0 = Date.parse('2026-12-10T00:00:00Z');
@@ -116,5 +116,50 @@ describe('measuredFailures', () => {
   it('marks a failure still running at the end of the window as ongoing', () => {
     const now = toSegments([{ at: iso(50), state: 'outage' }], at(0), at(60), []);
     expect(measuredFailures(service, now, null, at(60))[0].ongoing).toBe(true);
+  });
+});
+
+// The hover text explains a red stretch with what our checks got back: it must
+// cover that stretch only, even when a tracker gap splits it.
+describe('errorsDuring', () => {
+  const changes = [
+    { at: iso(0), state: 'up' },
+    { at: iso(10), state: 'outage', errors: [{ reason: 'http_status', status: 503, count: 4 }] },
+    { at: iso(20), state: 'up' },
+    {
+      at: iso(40),
+      state: 'outage',
+      errors: [
+        { reason: 'timeout', count: 1 },
+        { reason: 'http_status', status: 503, count: 2 },
+      ],
+    },
+  ];
+
+  it('keeps the errors of the outage the stretch belongs to', () => {
+    expect(errorsDuring(changes, at(10), at(20))).toEqual([{ reason: 'http_status', status: 503, count: 4 }]);
+  });
+
+  it('gives nothing for a stretch outside any outage', () => {
+    expect(errorsDuring(changes, at(25), at(35))).toEqual([]);
+  });
+
+  it('merges the same reason across outages, most frequent first', () => {
+    expect(errorsDuring(changes, at(0), at(60))).toEqual([
+      { reason: 'http_status', status: 503, count: 6 },
+      { reason: 'timeout', count: 1 },
+    ]);
+  });
+
+  it('feeds each measured failure of the list', () => {
+    const measured = toSegments(changes, at(0), at(60), []);
+    const failures = measuredFailures({ ...service, measured: changes }, measured, null, at(60));
+    expect(failures.map((f) => f.errors)).toEqual([
+      [
+        { reason: 'http_status', status: 503, count: 2 },
+        { reason: 'timeout', count: 1 },
+      ],
+      [{ reason: 'http_status', status: 503, count: 4 }],
+    ]);
   });
 });

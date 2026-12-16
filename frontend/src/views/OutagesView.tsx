@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HiCheckCircle, HiExclamationCircle, HiEnvelope } from 'react-icons/hi2';
-import { outagesApi, type PublicOutages, type PublicOutageService } from '../api';
+import { outagesApi, type OutageError, type PublicOutages, type PublicOutageService } from '../api';
 import { SiteHeader } from '../components/SiteHeader';
 import { useDocumentMeta } from '../seo/useDocumentMeta';
-import { measuredFailures, toSegments, type MeasuredFailure, type Segment, type Span } from '../utils/outageTimeline';
+import { errorsDuring, measuredFailures, toSegments, type MeasuredFailure, type Segment, type Span } from '../utils/outageTimeline';
 import './OutagesView.css';
 
 // Same order as outages_targets.yaml: the services people check first come first.
@@ -224,7 +224,14 @@ export function ServiceRow({ row, since, until, time }: { row: BoardRow; since: 
         className='outages-row-tracks'
         role='img'
         aria-label={t('outages.row_label', { name: row.service.name, measured: measuredNow, official: officialNow })}>
-        <Track segments={row.measured} since={since} until={until} time={time} label={t('outages.track_measured')} />
+        <Track
+          segments={row.measured}
+          since={since}
+          until={until}
+          time={time}
+          label={t('outages.track_measured')}
+          errorsOf={(s) => errorsDuring(row.service.measured, s.from, s.to)}
+        />
         {row.official ? (
           <Track segments={row.official} since={since} until={until} time={time} label={t('outages.track_official')} />
         ) : (
@@ -235,9 +242,29 @@ export function ServiceRow({ row, since, until, time }: { row: BoardRow; since: 
   );
 }
 
-function Track(props: { segments: Segment[]; since: number; until: number; time: (ms: number) => string; label: string }) {
-  const { segments, since, until, time, label } = props;
+function useErrorText() {
+  const { t } = useTranslation();
+  return (errors: OutageError[]) =>
+    errors
+      .map((e) => t('outages.error_checks', { count: e.count, reason: t(`outages.error_reason.${e.reason}`, { status: e.status }) }))
+      .join(', ');
+}
+
+function Track(props: {
+  segments: Segment[];
+  since: number;
+  until: number;
+  time: (ms: number) => string;
+  label: string;
+  errorsOf?: (s: Segment) => OutageError[];
+}) {
+  const { segments, since, until, time, label, errorsOf } = props;
+  const errorText = useErrorText();
   const span = until - since;
+  const titleOf = (s: Segment) => {
+    const errors = s.kind === 'down' && errorsOf ? errorText(errorsOf(s)) : '';
+    return `${label}: ${time(s.from)} - ${time(s.to)}${errors ? `\n${errors}` : ''}`;
+  };
   return (
     <div className='outages-track-bar'>
       {segments
@@ -247,7 +274,7 @@ function Track(props: { segments: Segment[]; since: number; until: number; time:
             key={s.from}
             className={`outages-seg outages-seg-${s.kind}`}
             style={{ left: `${((s.from - since) / span) * 100}%`, width: `${((s.to - s.from) / span) * 100}%` }}
-            title={`${label}: ${time(s.from)} - ${time(s.to)}`}
+            title={titleOf(s)}
           />
         ))}
     </div>
@@ -256,6 +283,7 @@ function Track(props: { segments: Segment[]; since: number; until: number; time:
 
 export function FailureItem({ failure, time }: { failure: MeasuredFailure; time: (ms: number) => string }) {
   const { t } = useTranslation();
+  const errorText = useErrorText();
   const minutes = Math.max(1, Math.round((failure.to - failure.from) / 60_000));
   const when = failure.ongoing
     ? t('outages.failure_ongoing', { from: time(failure.from) })
@@ -272,6 +300,7 @@ export function FailureItem({ failure, time }: { failure: MeasuredFailure; time:
       <span className='outages-failure-name'>{failure.name}</span>
       <span className='outages-failure-when'>
         {when} <span className='outages-failure-minutes'>{t('outages.failure_minutes', { count: minutes })}</span>
+        {failure.errors.length > 0 && <span className='outages-failure-errors'>{errorText(failure.errors)}</span>}
       </span>
       <span className={`outages-failure-official outages-failure-${official.kind}`}>{officialText}</span>
     </li>
