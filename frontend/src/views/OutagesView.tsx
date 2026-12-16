@@ -5,7 +5,7 @@ import { HiCheckCircle, HiExclamationCircle, HiEnvelope } from 'react-icons/hi2'
 import { outagesApi, type OutageError, type PublicOutages, type PublicOutageService } from '../api';
 import { SiteHeader } from '../components/SiteHeader';
 import { useDocumentMeta } from '../seo/useDocumentMeta';
-import { errorsDuring, measuredFailures, toSegments, type MeasuredFailure, type Segment, type Span } from '../utils/outageTimeline';
+import { errorsDuring, measuredFailures, titlesDuring, toSegments, type MeasuredFailure, type Segment, type Span } from '../utils/outageTimeline';
 import './OutagesView.css';
 
 // Same order as outages_targets.yaml: the services people check first come first.
@@ -209,6 +209,7 @@ const OFFICIAL_LABEL = { up: 'official_up', down: 'official_unknown', declared: 
 
 export function ServiceRow({ row, since, until, time }: { row: BoardRow; since: number; until: number; time: (ms: number) => string }) {
   const { t } = useTranslation();
+  const errorText = useErrorText();
   const measuredNow = t(`outages.${MEASURED_LABEL[row.now.measured]}`);
   const officialNow = row.now.official ? t(`outages.${OFFICIAL_LABEL[row.now.official]}`) : t('outages.official_none');
   return (
@@ -230,10 +231,17 @@ export function ServiceRow({ row, since, until, time }: { row: BoardRow; since: 
           until={until}
           time={time}
           label={t('outages.track_measured')}
-          errorsOf={(s) => errorsDuring(row.service.measured, s.from, s.to)}
+          detailOf={(s) => (s.kind === 'down' ? errorText(errorsDuring(row.service.measured, s.from, s.to)) : '')}
         />
         {row.official ? (
-          <Track segments={row.official} since={since} until={until} time={time} label={t('outages.track_official')} />
+          <Track
+            segments={row.official}
+            since={since}
+            until={until}
+            time={time}
+            label={t('outages.track_official')}
+            detailOf={(s) => (s.kind === 'declared' ? titlesDuring(row.service.official, s.from, s.to).join('; ') : '')}
+          />
         ) : (
           <div className='outages-track-bar outages-seg-none' title={t('outages.legend_no_page')} />
         )}
@@ -256,14 +264,13 @@ function Track(props: {
   until: number;
   time: (ms: number) => string;
   label: string;
-  errorsOf?: (s: Segment) => OutageError[];
+  detailOf?: (s: Segment) => string;
 }) {
-  const { segments, since, until, time, label, errorsOf } = props;
-  const errorText = useErrorText();
+  const { segments, since, until, time, label, detailOf } = props;
   const span = until - since;
   const titleOf = (s: Segment) => {
-    const errors = s.kind === 'down' && errorsOf ? errorText(errorsOf(s)) : '';
-    return `${label}: ${time(s.from)} - ${time(s.to)}${errors ? `\n${errors}` : ''}`;
+    const detail = detailOf ? detailOf(s) : '';
+    return `${label}: ${time(s.from)} - ${time(s.to)}${detail ? `\n${detail}` : ''}`;
   };
   return (
     <div className='outages-track-bar'>
@@ -302,7 +309,14 @@ export function FailureItem({ failure, time }: { failure: MeasuredFailure; time:
         {when} <span className='outages-failure-minutes'>{t('outages.failure_minutes', { count: minutes })}</span>
         {failure.errors.length > 0 && <span className='outages-failure-errors'>{errorText(failure.errors)}</span>}
       </span>
-      <span className={`outages-failure-official outages-failure-${official.kind}`}>{officialText}</span>
+      <span className={`outages-failure-official outages-failure-${official.kind}`}>
+        {officialText}
+        {failure.incidents.length > 0 && (
+          <span className='outages-failure-incident'>
+            {t('outages.failure_incident_title', { title: failure.incidents.join('; ') })}
+          </span>
+        )}
+      </span>
     </li>
   );
 }

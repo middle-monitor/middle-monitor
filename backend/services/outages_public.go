@@ -27,6 +27,8 @@ type PublicOutageChange struct {
 	State string    `json:"state"`
 	// Errors summarizes the failed checks of a measured outage inside the window.
 	Errors []PublicOutageError `json:"errors,omitempty"`
+	// Title is what the status page called an official incident.
+	Title string `json:"title,omitempty"`
 }
 
 // PublicOutageService lists each side's changes; the first one may predate Since and sets the opening state.
@@ -98,21 +100,21 @@ func GetPublicOutages(db *sql.DB, now time.Time) (*PublicOutages, error) {
 
 // Changes inside the window, plus the last one before it for the opening state.
 const publicMeasuredChangesSQL = `
-	SELECT target_id, state, changed_at, id FROM (
+	SELECT target_id, state, changed_at, id, '' FROM (
 		SELECT DISTINCT ON (target_id) target_id, state, changed_at, id FROM outage_measured_changes
 		 WHERE changed_at <= $1 ORDER BY target_id, changed_at DESC, id DESC
 	) opening
 	UNION ALL
-	SELECT target_id, state, changed_at, id FROM outage_measured_changes WHERE changed_at > $1
+	SELECT target_id, state, changed_at, id, '' FROM outage_measured_changes WHERE changed_at > $1
 	ORDER BY 1, 3, 4`
 
 const publicOfficialChangesSQL = `
-	SELECT target_id, status, changed_at, id FROM (
-		SELECT DISTINCT ON (target_id) target_id, status, changed_at, id FROM outage_official_changes
+	SELECT target_id, status, changed_at, id, title FROM (
+		SELECT DISTINCT ON (target_id) target_id, status, changed_at, id, title FROM outage_official_changes
 		 WHERE changed_at <= $1 ORDER BY target_id, changed_at DESC, id DESC
 	) opening
 	UNION ALL
-	SELECT target_id, status, changed_at, id FROM outage_official_changes WHERE changed_at > $1
+	SELECT target_id, status, changed_at, id, title FROM outage_official_changes WHERE changed_at > $1
 	ORDER BY 1, 3, 4`
 
 func publicOutageChanges(db *sql.DB, query string, since time.Time, add func(int64, PublicOutageChange)) error {
@@ -124,7 +126,7 @@ func publicOutageChanges(db *sql.DB, query string, since time.Time, add func(int
 	for rows.Next() {
 		var id, changeID int64
 		var c PublicOutageChange
-		if err := rows.Scan(&id, &c.State, &c.At, &changeID); err != nil {
+		if err := rows.Scan(&id, &c.State, &c.At, &changeID, &c.Title); err != nil {
 			return err
 		}
 		add(id, c)

@@ -72,6 +72,18 @@ type statuspageSummary struct {
 		Group   bool   `json:"group"`
 		GroupID string `json:"group_id"`
 	} `json:"components"`
+	Incidents             []statuspageIncident `json:"incidents"`
+	ScheduledMaintenances []statuspageIncident `json:"scheduled_maintenances"`
+}
+
+type statuspageIncident struct {
+	Name       string          `json:"name"`
+	Status     string          `json:"status"`
+	Components []statuspageRef `json:"components"`
+}
+
+type statuspageRef struct {
+	ID string `json:"id"`
 }
 
 // FetchOfficialStatus downloads the machine-readable answer of a status page.
@@ -116,20 +128,8 @@ func readStatuspage(summary []byte, t OutageTarget) string {
 		}
 		return OfficialUnknown
 	}
-	groups := map[string]string{}
-	for _, c := range page.Components {
-		if c.Group {
-			groups[c.ID] = c.Name
-		}
-	}
-	status, matches := "", 0
-	for _, c := range page.Components {
-		if !c.Group && c.Name == component && (t.Group == "" || groups[c.GroupID] == t.Group) {
-			status = c.Status
-			matches++
-		}
-	}
-	if matches != 1 {
+	_, status, ok := statuspageComponent(page, t)
+	if !ok {
 		return OfficialUnknown
 	}
 	switch status {
@@ -139,6 +139,24 @@ func readStatuspage(summary []byte, t OutageTarget) string {
 		return OfficialIncident
 	}
 	return OfficialUnknown
+}
+
+// statuspageComponent finds the measured component by name and group; ok is false unless exactly one matches.
+func statuspageComponent(page statuspageSummary, t OutageTarget) (id, status string, ok bool) {
+	groups := map[string]string{}
+	for _, c := range page.Components {
+		if c.Group {
+			groups[c.ID] = c.Name
+		}
+	}
+	matches := 0
+	for _, c := range page.Components {
+		if !c.Group && c.Name == t.Component && (t.Group == "" || groups[c.GroupID] == t.Group) {
+			id, status = c.ID, c.Status
+			matches++
+		}
+	}
+	return id, status, matches == 1
 }
 
 // readStatusio reads status.io codes: 100 operational, 200 maintenance, 300-600 degraded to security event.

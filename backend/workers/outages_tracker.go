@@ -90,6 +90,14 @@ func pollOfficialStatuses(db *sql.DB, targets []services.OutageTarget) {
 		if err := recordOfficialStatus(db, t.Slug, status, time.Now().UTC()); err != nil {
 			slog.Error("failed to record official status", "target", t.Slug, "error", err)
 		}
+		if status != services.OfficialIncident {
+			continue
+		}
+		if title := services.ReadOfficialTitle(t, summary); title != "" {
+			if err := recordOfficialTitle(db, t.Slug, title); err != nil {
+				slog.Error("failed to record official title", "target", t.Slug, "error", err)
+			}
+		}
 	}
 }
 
@@ -106,6 +114,17 @@ func recordOfficialStatus(db *sql.DB, slug, status string, now time.Time) error 
 		)
 		INSERT INTO outage_official_changes (target_id, status, changed_at)
 		SELECT id, $2::varchar, $3::timestamptz FROM upd WHERE before <> $2::varchar`, slug, status, now)
+	return err
+}
+
+// recordOfficialTitle names the current incident once: a page often turns the
+// component before it posts the incident, and the first title then sticks.
+func recordOfficialTitle(db *sql.DB, slug, title string) error {
+	_, err := db.Exec(`
+		UPDATE outage_official_changes SET title = $2
+		 WHERE id = (SELECT c.id FROM outage_official_changes c JOIN outage_targets t ON t.id = c.target_id
+		              WHERE t.slug = $1 ORDER BY c.changed_at DESC, c.id DESC LIMIT 1)
+		   AND status = $3 AND title = ''`, slug, title, services.OfficialIncident)
 	return err
 }
 
