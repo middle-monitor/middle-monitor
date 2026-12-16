@@ -147,6 +147,246 @@
       "path": "/alternatives/zabbix",
       "title": "Zabbix Alternative — Less Configuration, Applications Included",
       "description": "A Zabbix alternative: host metrics without item definitions, checks without templates, and application traces, errors and logs, with a likely cause on each alert."
+    },
+    "down-github": {
+      "path": "/is-it-down/github",
+      "title": "Is GitHub down? Live check vs official status page — Middle Monitor",
+      "description": "Is GitHub down right now? We call api.github.com every minute and show it next to the official GitHub status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-gitlab": {
+      "path": "/is-it-down/gitlab",
+      "title": "Is GitLab.com down? Live check vs official status page — Middle Monitor",
+      "description": "Is GitLab.com down right now? We call gitlab.com every minute and show it next to the official GitLab.com status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-npm": {
+      "path": "/is-it-down/npm",
+      "title": "Is npm down? Live check vs official status page — Middle Monitor",
+      "description": "Is npm down right now? We call registry.npmjs.org every minute and show it next to the official npm status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-docker-hub": {
+      "path": "/is-it-down/docker-hub",
+      "title": "Is Docker Hub down? Live check vs official status page — Middle Monitor",
+      "description": "Is Docker Hub down right now? We call registry-1.docker.io every minute and show it next to the official Docker Hub status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-pypi": {
+      "path": "/is-it-down/pypi",
+      "title": "Is PyPI down? Live check vs official status page — Middle Monitor",
+      "description": "Is PyPI down right now? We call pypi.org every minute and show it next to the official PyPI status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-rubygems": {
+      "path": "/is-it-down/rubygems",
+      "title": "Is RubyGems down? Live check vs official status page — Middle Monitor",
+      "description": "Is RubyGems down right now? We call rubygems.org every minute and show it next to the official RubyGems status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-bitbucket": {
+      "path": "/is-it-down/bitbucket",
+      "title": "Is Bitbucket down? Live check vs official status page — Middle Monitor",
+      "description": "Is Bitbucket down right now? We call api.bitbucket.org every minute and show it next to the official Bitbucket status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-go-proxy": {
+      "path": "/is-it-down/go-proxy",
+      "title": "Is Go module proxy down? Live check every minute — Middle Monitor",
+      "description": "Is Go module proxy down right now? We call proxy.golang.org every minute and list every failure we measured over the last 7 days. Free, no signup."
+    },
+    "down-jsdelivr": {
+      "path": "/is-it-down/jsdelivr",
+      "title": "Is jsDelivr down? Live check every minute — Middle Monitor",
+      "description": "Is jsDelivr down right now? We call cdn.jsdelivr.net every minute and list every failure we measured over the last 7 days. Free, no signup."
+    },
+    "down-circleci": {
+      "path": "/is-it-down/circleci",
+      "title": "Is CircleCI down? Live check vs official status page — Middle Monitor",
+      "description": "Is CircleCI down right now? We call circleci.com every minute and show it next to the official CircleCI status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-cloudflare": {
+      "path": "/is-it-down/cloudflare",
+      "title": "Is Cloudflare down? Live check vs official status page — Middle Monitor",
+      "description": "Is Cloudflare down right now? We call www.cloudflare.com every minute and show it next to the official Cloudflare status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-vercel": {
+      "path": "/is-it-down/vercel",
+      "title": "Is Vercel down? Live check vs official status page — Middle Monitor",
+      "description": "Is Vercel down right now? We call api.vercel.com every minute and show it next to the official Vercel status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-netlify": {
+      "path": "/is-it-down/netlify",
+      "title": "Is Netlify down? Live check vs official status page — Middle Monitor",
+      "description": "Is Netlify down right now? We call api.netlify.com every minute and show it next to the official Netlify status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-render": {
+      "path": "/is-it-down/render",
+      "title": "Is Render down? Live check vs official status page — Middle Monitor",
+      "description": "Is Render down right now? We call api.render.com every minute and show it next to the official Render status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-heroku": {
+      "path": "/is-it-down/heroku",
+      "title": "Is Heroku down? Live check vs official status page — Middle Monitor",
+      "description": "Is Heroku down right now? We call api.heroku.com every minute and show it next to the official Heroku status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-digitalocean": {
+      "path": "/is-it-down/digitalocean",
+      "title": "Is DigitalOcean down? Live check vs official status page — Middle Monitor",
+      "description": "Is DigitalOcean down right now? We call api.digitalocean.com every minute and show it next to the official DigitalOcean status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-linode": {
+      "path": "/is-it-down/linode",
+      "title": "Is Linode (Akamai) down? Live check vs official status page — Middle Monitor",
+      "description": "Is Linode (Akamai) down right now? We call api.linode.com every minute and show it next to the official Linode (Akamai) status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-supabase": {
+      "path": "/is-it-down/supabase",
+      "title": "Is Supabase down? Live check vs official status page — Middle Monitor",
+      "description": "Is Supabase down right now? We call api.supabase.com every minute and show it next to the official Supabase status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-upstash": {
+      "path": "/is-it-down/upstash",
+      "title": "Is Upstash down? Live check vs official status page — Middle Monitor",
+      "description": "Is Upstash down right now? We call api.upstash.com every minute and show it next to the official Upstash status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-planetscale": {
+      "path": "/is-it-down/planetscale",
+      "title": "Is PlanetScale down? Live check vs official status page — Middle Monitor",
+      "description": "Is PlanetScale down right now? We call api.planetscale.com every minute and show it next to the official PlanetScale status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-mongodb-atlas": {
+      "path": "/is-it-down/mongodb-atlas",
+      "title": "Is MongoDB Atlas down? Live check vs official status page — Middle Monitor",
+      "description": "Is MongoDB Atlas down right now? We call cloud.mongodb.com every minute and show it next to the official MongoDB Atlas status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-openai": {
+      "path": "/is-it-down/openai",
+      "title": "Is OpenAI API down? Live check vs official status page — Middle Monitor",
+      "description": "Is OpenAI API down right now? We call api.openai.com every minute and show it next to the official OpenAI API status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-anthropic": {
+      "path": "/is-it-down/anthropic",
+      "title": "Is Anthropic API down? Live check vs official status page — Middle Monitor",
+      "description": "Is Anthropic API down right now? We call api.anthropic.com every minute and show it next to the official Anthropic API status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-mistral": {
+      "path": "/is-it-down/mistral",
+      "title": "Is Mistral AI down? Live check vs official status page — Middle Monitor",
+      "description": "Is Mistral AI down right now? We call api.mistral.ai every minute and show it next to the official Mistral AI status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-groq": {
+      "path": "/is-it-down/groq",
+      "title": "Is Groq down? Live check vs official status page — Middle Monitor",
+      "description": "Is Groq down right now? We call api.groq.com every minute and show it next to the official Groq status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-cohere": {
+      "path": "/is-it-down/cohere",
+      "title": "Is Cohere down? Live check vs official status page — Middle Monitor",
+      "description": "Is Cohere down right now? We call api.cohere.com every minute and show it next to the official Cohere status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-hugging-face": {
+      "path": "/is-it-down/hugging-face",
+      "title": "Is Hugging Face down? Live check vs official status page — Middle Monitor",
+      "description": "Is Hugging Face down right now? We call huggingface.co every minute and show it next to the official Hugging Face status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-replicate": {
+      "path": "/is-it-down/replicate",
+      "title": "Is Replicate down? Live check vs official status page — Middle Monitor",
+      "description": "Is Replicate down right now? We call api.replicate.com every minute and show it next to the official Replicate status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-openrouter": {
+      "path": "/is-it-down/openrouter",
+      "title": "Is OpenRouter down? Live check every minute — Middle Monitor",
+      "description": "Is OpenRouter down right now? We call openrouter.ai every minute and list every failure we measured over the last 7 days. Free, no signup."
+    },
+    "down-stripe": {
+      "path": "/is-it-down/stripe",
+      "title": "Is Stripe down? Live check every minute — Middle Monitor",
+      "description": "Is Stripe down right now? We call api.stripe.com every minute and list every failure we measured over the last 7 days. Free, no signup."
+    },
+    "down-paypal": {
+      "path": "/is-it-down/paypal",
+      "title": "Is PayPal down? Live check every minute — Middle Monitor",
+      "description": "Is PayPal down right now? We call api-m.paypal.com every minute and list every failure we measured over the last 7 days. Free, no signup."
+    },
+    "down-paddle": {
+      "path": "/is-it-down/paddle",
+      "title": "Is Paddle down? Live check vs official status page — Middle Monitor",
+      "description": "Is Paddle down right now? We call api.paddle.com every minute and show it next to the official Paddle status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-slack": {
+      "path": "/is-it-down/slack",
+      "title": "Is Slack down? Live check vs official status page — Middle Monitor",
+      "description": "Is Slack down right now? We call slack.com every minute and show it next to the official Slack status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-notion": {
+      "path": "/is-it-down/notion",
+      "title": "Is Notion down? Live check vs official status page — Middle Monitor",
+      "description": "Is Notion down right now? We call api.notion.com every minute and show it next to the official Notion status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-discord": {
+      "path": "/is-it-down/discord",
+      "title": "Is Discord down? Live check vs official status page — Middle Monitor",
+      "description": "Is Discord down right now? We call discord.com every minute and show it next to the official Discord status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-linear": {
+      "path": "/is-it-down/linear",
+      "title": "Is Linear down? Live check vs official status page — Middle Monitor",
+      "description": "Is Linear down right now? We call api.linear.app every minute and show it next to the official Linear status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-zoom": {
+      "path": "/is-it-down/zoom",
+      "title": "Is Zoom down? Live check vs official status page — Middle Monitor",
+      "description": "Is Zoom down right now? We call api.zoom.us every minute and show it next to the official Zoom status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-figma": {
+      "path": "/is-it-down/figma",
+      "title": "Is Figma down? Live check vs official status page — Middle Monitor",
+      "description": "Is Figma down right now? We call api.figma.com every minute and show it next to the official Figma status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-trello": {
+      "path": "/is-it-down/trello",
+      "title": "Is Trello down? Live check vs official status page — Middle Monitor",
+      "description": "Is Trello down right now? We call api.trello.com every minute and show it next to the official Trello status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-jira": {
+      "path": "/is-it-down/jira",
+      "title": "Is Jira down? Live check vs official status page — Middle Monitor",
+      "description": "Is Jira down right now? We call jira.atlassian.com every minute and show it next to the official Jira status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-dropbox": {
+      "path": "/is-it-down/dropbox",
+      "title": "Is Dropbox down? Live check vs official status page — Middle Monitor",
+      "description": "Is Dropbox down right now? We call api.dropboxapi.com every minute and show it next to the official Dropbox status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-twilio": {
+      "path": "/is-it-down/twilio",
+      "title": "Is Twilio down? Live check vs official status page — Middle Monitor",
+      "description": "Is Twilio down right now? We call api.twilio.com every minute and show it next to the official Twilio status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-sendgrid": {
+      "path": "/is-it-down/sendgrid",
+      "title": "Is SendGrid down? Live check vs official status page — Middle Monitor",
+      "description": "Is SendGrid down right now? We call api.sendgrid.com every minute and show it next to the official SendGrid status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-resend": {
+      "path": "/is-it-down/resend",
+      "title": "Is Resend down? Live check vs official status page — Middle Monitor",
+      "description": "Is Resend down right now? We call api.resend.com every minute and show it next to the official Resend status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-postmark": {
+      "path": "/is-it-down/postmark",
+      "title": "Is Postmark down? Live check every minute — Middle Monitor",
+      "description": "Is Postmark down right now? We call api.postmarkapp.com every minute and list every failure we measured over the last 7 days. Free, no signup."
+    },
+    "down-clerk": {
+      "path": "/is-it-down/clerk",
+      "title": "Is Clerk down? Live check vs official status page — Middle Monitor",
+      "description": "Is Clerk down right now? We call api.clerk.com every minute and show it next to the official Clerk status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-sentry": {
+      "path": "/is-it-down/sentry",
+      "title": "Is Sentry down? Live check vs official status page — Middle Monitor",
+      "description": "Is Sentry down right now? We call sentry.io every minute and show it next to the official Sentry status page, minute by minute over the last 7 days. Free, no signup."
+    },
+    "down-datadog": {
+      "path": "/is-it-down/datadog",
+      "title": "Is Datadog down? Live check every minute — Middle Monitor",
+      "description": "Is Datadog down right now? We call api.datadoghq.com every minute and list every failure we measured over the last 7 days. Free, no signup."
     }
   }
 }

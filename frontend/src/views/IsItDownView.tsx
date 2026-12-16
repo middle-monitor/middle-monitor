@@ -5,6 +5,7 @@ import { HiCheckCircle, HiXCircle, HiArrowRight } from 'react-icons/hi2';
 import { toolsApi, type SiteCheckResult } from '../api';
 import { SiteHeader } from '../components/SiteHeader';
 import { useDocumentMeta } from '../seo/useDocumentMeta';
+import trackedServices from '../seo/tracked-services.json';
 import './IsItDownView.css';
 
 const FAQ = ['1', '2', '3', '4'];
@@ -91,6 +92,17 @@ export default function IsItDownView() {
           </p>
         )}
         {result && <Result result={result} />}
+
+        <section className='isd-services'>
+          <h2>{t('isitdown_service.list_title')}</h2>
+          <ul>
+            {trackedServices.map((s) => (
+              <li key={s.slug}>
+                <Link to={`/is-it-down/${s.slug}`}>{s.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section className='isd-faq'>
           <h2>{t('isitdown.faq_title')}</h2>

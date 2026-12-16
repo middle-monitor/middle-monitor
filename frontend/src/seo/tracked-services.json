@@ -1,0 +1,416 @@
+[
+  {
+    "slug": "github",
+    "name": "GitHub",
+    "category": "code",
+    "url": "https://api.github.com",
+    "official": true,
+    "status_page": "https://www.githubstatus.com",
+    "component": "API Requests"
+  },
+  {
+    "slug": "gitlab",
+    "name": "GitLab.com",
+    "category": "code",
+    "url": "https://gitlab.com/api/v4/version",
+    "official": true,
+    "status_page": "https://status.gitlab.com",
+    "component": "API"
+  },
+  {
+    "slug": "npm",
+    "name": "npm",
+    "category": "code",
+    "url": "https://registry.npmjs.org/",
+    "official": true,
+    "status_page": "https://status.npmjs.org",
+    "component": "Package installation"
+  },
+  {
+    "slug": "docker-hub",
+    "name": "Docker Hub",
+    "category": "code",
+    "url": "https://registry-1.docker.io/v2/",
+    "official": true,
+    "status_page": "https://www.dockerstatus.com",
+    "component": "Docker Hub Registry"
+  },
+  {
+    "slug": "pypi",
+    "name": "PyPI",
+    "category": "code",
+    "url": "https://pypi.org/pypi/six/1.16.0/json",
+    "official": true,
+    "status_page": "https://status.python.org",
+    "component": "pypi.org - General"
+  },
+  {
+    "slug": "rubygems",
+    "name": "RubyGems",
+    "category": "code",
+    "url": "https://rubygems.org/api/v1/versions/rails/latest.json",
+    "official": true,
+    "status_page": "https://status.rubygems.org",
+    "component": "Application"
+  },
+  {
+    "slug": "bitbucket",
+    "name": "Bitbucket",
+    "category": "code",
+    "url": "https://api.bitbucket.org/2.0/repositories/atlassian?pagelen=1",
+    "official": true,
+    "status_page": "https://bitbucket.status.atlassian.com",
+    "component": "API"
+  },
+  {
+    "slug": "go-proxy",
+    "name": "Go module proxy",
+    "category": "code",
+    "url": "https://proxy.golang.org/",
+    "official": false
+  },
+  {
+    "slug": "jsdelivr",
+    "name": "jsDelivr",
+    "category": "code",
+    "url": "https://cdn.jsdelivr.net/npm/react/package.json",
+    "official": false
+  },
+  {
+    "slug": "circleci",
+    "name": "CircleCI",
+    "category": "code",
+    "url": "https://circleci.com/api/v2/me",
+    "official": true,
+    "status_page": "https://status.circleci.com",
+    "component": "CircleCI API"
+  },
+  {
+    "slug": "cloudflare",
+    "name": "Cloudflare",
+    "category": "cloud",
+    "url": "https://www.cloudflare.com/cdn-cgi/trace",
+    "official": true,
+    "status_page": "https://www.cloudflarestatus.com",
+    "component": "CDN/Cache"
+  },
+  {
+    "slug": "vercel",
+    "name": "Vercel",
+    "category": "cloud",
+    "url": "https://api.vercel.com/v2/user",
+    "official": true,
+    "status_page": "https://www.vercel-status.com",
+    "component": "API"
+  },
+  {
+    "slug": "netlify",
+    "name": "Netlify",
+    "category": "cloud",
+    "url": "https://api.netlify.com/api/v1/user",
+    "official": true,
+    "status_page": "https://www.netlifystatus.com",
+    "component": "API"
+  },
+  {
+    "slug": "render",
+    "name": "Render",
+    "category": "cloud",
+    "url": "https://api.render.com/v1/services",
+    "official": true,
+    "status_page": "https://status.render.com",
+    "component": "Render Platform API"
+  },
+  {
+    "slug": "heroku",
+    "name": "Heroku",
+    "category": "cloud",
+    "url": "https://api.heroku.com/apps",
+    "official": true,
+    "status_page": "https://status.heroku.com",
+    "component": "Tools"
+  },
+  {
+    "slug": "digitalocean",
+    "name": "DigitalOcean",
+    "category": "cloud",
+    "url": "https://api.digitalocean.com/v2/account",
+    "official": true,
+    "status_page": "https://status.digitalocean.com",
+    "component": "API"
+  },
+  {
+    "slug": "linode",
+    "name": "Linode (Akamai)",
+    "category": "cloud",
+    "url": "https://api.linode.com/v4/account",
+    "official": true,
+    "status_page": "https://status.linode.com",
+    "component": "Cloud Manager and API"
+  },
+  {
+    "slug": "supabase",
+    "name": "Supabase",
+    "category": "cloud",
+    "url": "https://api.supabase.com/v1/projects",
+    "official": true,
+    "status_page": "https://status.supabase.com"
+  },
+  {
+    "slug": "upstash",
+    "name": "Upstash",
+    "category": "cloud",
+    "url": "https://api.upstash.com/v2/redis/databases",
+    "official": true,
+    "status_page": "https://status.upstash.com"
+  },
+  {
+    "slug": "planetscale",
+    "name": "PlanetScale",
+    "category": "cloud",
+    "url": "https://api.planetscale.com/v1/organizations",
+    "official": true,
+    "status_page": "https://www.planetscalestatus.com"
+  },
+  {
+    "slug": "mongodb-atlas",
+    "name": "MongoDB Atlas",
+    "category": "cloud",
+    "url": "https://cloud.mongodb.com",
+    "official": true,
+    "status_page": "https://status.mongodb.com",
+    "component": "MongoDB Cloud"
+  },
+  {
+    "slug": "openai",
+    "name": "OpenAI API",
+    "category": "ai",
+    "url": "https://api.openai.com/v1/models",
+    "official": true,
+    "status_page": "https://status.openai.com",
+    "component": "Chat Completions"
+  },
+  {
+    "slug": "anthropic",
+    "name": "Anthropic API",
+    "category": "ai",
+    "url": "https://api.anthropic.com/v1/models",
+    "official": true,
+    "status_page": "https://status.claude.com",
+    "component": "Claude API (api.anthropic.com)"
+  },
+  {
+    "slug": "mistral",
+    "name": "Mistral AI",
+    "category": "ai",
+    "url": "https://api.mistral.ai/v1/models",
+    "official": true,
+    "status_page": "https://status.mistral.ai",
+    "component": "Completion API"
+  },
+  {
+    "slug": "groq",
+    "name": "Groq",
+    "category": "ai",
+    "url": "https://api.groq.com/openai/v1/models",
+    "official": true,
+    "status_page": "https://groqstatus.com",
+    "component": "API"
+  },
+  {
+    "slug": "cohere",
+    "name": "Cohere",
+    "category": "ai",
+    "url": "https://api.cohere.com/v1/models",
+    "official": true,
+    "status_page": "https://status.cohere.com",
+    "component": "All Endpoints"
+  },
+  {
+    "slug": "hugging-face",
+    "name": "Hugging Face",
+    "category": "ai",
+    "url": "https://huggingface.co/api/models?limit=1",
+    "official": true,
+    "status_page": "https://status.huggingface.co",
+    "component": "Huggingface Hub"
+  },
+  {
+    "slug": "replicate",
+    "name": "Replicate",
+    "category": "ai",
+    "url": "https://api.replicate.com/v1/models",
+    "official": true,
+    "status_page": "https://www.cloudflarestatus.com",
+    "component": "Replicate"
+  },
+  {
+    "slug": "openrouter",
+    "name": "OpenRouter",
+    "category": "ai",
+    "url": "https://openrouter.ai/api/v1/key",
+    "official": false
+  },
+  {
+    "slug": "stripe",
+    "name": "Stripe",
+    "category": "payments",
+    "url": "https://api.stripe.com/v1/charges",
+    "official": false
+  },
+  {
+    "slug": "paypal",
+    "name": "PayPal",
+    "category": "payments",
+    "url": "https://api-m.paypal.com/v1/oauth2/token",
+    "official": false
+  },
+  {
+    "slug": "paddle",
+    "name": "Paddle",
+    "category": "payments",
+    "url": "https://api.paddle.com/products",
+    "official": true,
+    "status_page": "https://paddlestatus.com"
+  },
+  {
+    "slug": "slack",
+    "name": "Slack",
+    "category": "collaboration",
+    "url": "https://slack.com/api/api.test",
+    "official": true,
+    "status_page": "https://slack-status.com",
+    "component": "Apps/Integrations/APIs"
+  },
+  {
+    "slug": "notion",
+    "name": "Notion",
+    "category": "collaboration",
+    "url": "https://api.notion.com/v1/users",
+    "official": true,
+    "status_page": "https://www.notion-status.com",
+    "component": "Notion API"
+  },
+  {
+    "slug": "discord",
+    "name": "Discord",
+    "category": "collaboration",
+    "url": "https://discord.com/api/v10/gateway",
+    "official": true,
+    "status_page": "https://discordstatus.com",
+    "component": "API"
+  },
+  {
+    "slug": "linear",
+    "name": "Linear",
+    "category": "collaboration",
+    "url": "https://api.linear.app/graphql",
+    "official": true,
+    "status_page": "https://linearstatus.com",
+    "component": "US Region – Linear API"
+  },
+  {
+    "slug": "zoom",
+    "name": "Zoom",
+    "category": "collaboration",
+    "url": "https://api.zoom.us/v2/users",
+    "official": true,
+    "status_page": "https://status.zoom.us",
+    "component": "REST API"
+  },
+  {
+    "slug": "figma",
+    "name": "Figma",
+    "category": "collaboration",
+    "url": "https://api.figma.com/v1/me",
+    "official": true,
+    "status_page": "https://status.figma.com",
+    "component": "REST API"
+  },
+  {
+    "slug": "trello",
+    "name": "Trello",
+    "category": "collaboration",
+    "url": "https://api.trello.com/1/members/me",
+    "official": true,
+    "status_page": "https://trello.status.atlassian.com",
+    "component": "API"
+  },
+  {
+    "slug": "jira",
+    "name": "Jira",
+    "category": "collaboration",
+    "url": "https://jira.atlassian.com/rest/api/2/serverInfo",
+    "official": true,
+    "status_page": "https://jira-software.status.atlassian.com",
+    "component": "Viewing content"
+  },
+  {
+    "slug": "dropbox",
+    "name": "Dropbox",
+    "category": "collaboration",
+    "url": "https://api.dropboxapi.com/2/users/get_current_account",
+    "official": true,
+    "status_page": "https://status.dropbox.com",
+    "component": "API"
+  },
+  {
+    "slug": "twilio",
+    "name": "Twilio",
+    "category": "devtools",
+    "url": "https://api.twilio.com/2010-04-01",
+    "official": true,
+    "status_page": "https://status.twilio.com",
+    "component": "REST API"
+  },
+  {
+    "slug": "sendgrid",
+    "name": "SendGrid",
+    "category": "devtools",
+    "url": "https://api.sendgrid.com/v3/scopes",
+    "official": true,
+    "status_page": "https://status.sendgrid.com",
+    "component": "API v3"
+  },
+  {
+    "slug": "resend",
+    "name": "Resend",
+    "category": "devtools",
+    "url": "https://api.resend.com/domains",
+    "official": true,
+    "status_page": "https://resend-status.com",
+    "component": "General API"
+  },
+  {
+    "slug": "postmark",
+    "name": "Postmark",
+    "category": "devtools",
+    "url": "https://api.postmarkapp.com/server",
+    "official": false
+  },
+  {
+    "slug": "clerk",
+    "name": "Clerk",
+    "category": "devtools",
+    "url": "https://api.clerk.com/v1/users",
+    "official": true,
+    "status_page": "https://status.clerk.com",
+    "component": "Platform API"
+  },
+  {
+    "slug": "sentry",
+    "name": "Sentry",
+    "category": "devtools",
+    "url": "https://sentry.io/api/0/",
+    "official": true,
+    "status_page": "https://status.sentry.io",
+    "component": "API"
+  },
+  {
+    "slug": "datadog",
+    "name": "Datadog",
+    "category": "devtools",
+    "url": "https://api.datadoghq.com/api/v1/validate",
+    "official": false
+  }
+]

@@ -963,6 +963,25 @@
     "q4": "Do you keep the addresses I check?",
     "a4": "No. The address is checked once and not saved, unless you choose to monitor it."
   },
+  "isitdown_service": {
+    "title": "Is {{name}} down?",
+    "lead": "We call {{name}} every minute from our server in France and show the result next to its official status page, minute by minute over the last 7 days. Both sides, no verdict: you judge.",
+    "now_title": "Right now and over the last 7 days",
+    "failures_title": "{{name}} failures we measured in the last 7 days",
+    "failures_empty": "{{name}} did not fail our checks in the last 7 days.",
+    "cta_title": "Is your own API up right now?",
+    "cta_body": "Middle Monitor checks your endpoints every minute and alerts you by email, Slack or webhook when they fail. 14 days of Pro free, no card.",
+    "cta_button": "Monitor my endpoints",
+    "method_title": "What we check",
+    "method_measured": "Every minute we call {{url}}. Three failed calls in a row count as a failure; a single blip does not.",
+    "method_official": "At the same time we read the {{component}} component of the official {{name}} status page:",
+    "method_official_global": "At the same time we read the overall status of the official {{name}} status page:",
+    "method_no_page": "{{name}} publishes no status page we can read automatically, so only our side is shown.",
+    "more_title": "More",
+    "more_outages": "All tracked services side by side",
+    "more_checker": "Check any other website",
+    "list_title": "Live status of developer services"
+  },
   "outages": {
     "title": "Status pages vs reality",
     "lead": "We check nearly 50 developer services every minute from one location and put what we measure next to what their status pages say. Both sides, minute by minute, over the last 7 days. No verdict: you read the gap.",

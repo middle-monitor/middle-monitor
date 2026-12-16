@@ -25,6 +25,9 @@ const docsSections = JSON.parse(
 const comparisons = JSON.parse(
   readFileSync(join(ROOT, 'src/seo/comparisons.json'), 'utf8')
 );
+const trackedServices = JSON.parse(
+  readFileSync(join(ROOT, 'src/seo/tracked-services.json'), 'utf8')
+);
 const { siteUrl, siteName, ogImage, pages } = site;
 const OG_IMAGE_URL = siteUrl + ogImage;
 
@@ -176,6 +179,14 @@ function isItDownBody() {
     <h1>${esc(d.title)}</h1>
     <p>${esc(d.lead)}</p>
     <section>
+      <h2>${esc(en.isitdown_service.list_title)}</h2>
+      <ul>
+        ${trackedServices
+          .map((s) => `<li><a href="/is-it-down/${esc(s.slug)}">${esc(s.name)}</a></li>`)
+          .join('\n        ')}
+      </ul>
+    </section>
+    <section>
       <h2>${esc(d.faq_title)}</h2>
       ${faq}
     </section>
@@ -228,6 +239,34 @@ function outagesBody() {
       <a href="/pricing">${esc(en.home.nav.pricing)}</a>
       <a href="/docs">${esc(en.home.nav.docs)}</a>
       <a href="/contact">${esc(en.public.nav_contact)}</a>
+    </nav>`;
+}
+
+// i18next-style {{key}} interpolation, enough for the static copies of locale strings.
+const fill = (text, vars) => text.replace(/{{(\w+)}}/g, (_, k) => vars[k] ?? '');
+
+// Like /outages, nothing live is baked in: the page states what is measured and how.
+function serviceDownBody(slug) {
+  const s = trackedServices.find((t) => t.slug === slug);
+  const d = en.isitdown_service;
+  const vars = { name: s.name, host: new URL(s.url).hostname, url: s.url, component: s.component };
+  const official = s.status_page
+    ? `${esc(fill(s.component ? d.method_official : d.method_official_global, vars))} <a href="${esc(s.status_page)}">${esc(new URL(s.status_page).hostname)}</a>`
+    : esc(fill(d.method_no_page, vars));
+  return `
+    <h1>${esc(fill(d.title, vars))}</h1>
+    <p>${esc(fill(d.lead, vars))}</p>
+    <h2>${esc(d.method_title)}</h2>
+    <p>${esc(fill(d.method_measured, vars))}</p>
+    <p>${official}</p>
+    <h2>${esc(d.cta_title)}</h2>
+    <p>${esc(d.cta_body)}</p>
+    <p><a href="/get-started">${esc(d.cta_button)}</a></p>
+    <nav aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/outages">${esc(d.more_outages)}</a>
+      <a href="/is-it-down">${esc(d.more_checker)}</a>
+      <a href="/pricing">${esc(en.home.nav.pricing)}</a>
     </nav>`;
 }
 
@@ -362,6 +401,9 @@ const BODIES = {
   alternatives: () => comparisonBody(),
   ...Object.fromEntries(
     comparisons.pages.map((p) => [`alt-${p.slug}`, () => comparisonBody(p.slug)])
+  ),
+  ...Object.fromEntries(
+    trackedServices.map((s) => [`down-${s.slug}`, () => serviceDownBody(s.slug)])
   ),
 };
 
@@ -549,6 +591,12 @@ if (process.env.VITE_SELF_HOSTED === 'true') {
 
 if (!template.includes('<div id="root"></div>')) {
   throw new Error('seo-prerender: dist/index.html has no empty #root to inject into. Did vite build run?');
+}
+
+// A tracked service without a pages.json entry would ship with no page and no sitemap line.
+const unlisted = trackedServices.filter((s) => !pages[`down-${s.slug}`]);
+if (unlisted.length) {
+  throw new Error(`seo-prerender: no pages.json entry for down-${unlisted.map((s) => s.slug).join(', down-')}`);
 }
 
 const written = Object.keys(pages).map(render);

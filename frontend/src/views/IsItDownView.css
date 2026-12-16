@@ -197,6 +197,37 @@
 }
 
 /* --- FAQ --- */
+.isd-services {
+  margin-top: 4.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--isd-line);
+}
+
+.isd-services h2 {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.isd-services ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.isd-services a {
+  color: var(--isd-muted);
+  text-decoration: none;
+}
+
+.isd-services a:hover {
+  color: var(--isd-ink);
+  text-decoration: underline;
+}
+
 .isd-faq {
   margin-top: 4.5rem;
   padding-top: 2.5rem;

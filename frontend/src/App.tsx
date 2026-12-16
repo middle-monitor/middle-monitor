@@ -57,12 +57,14 @@ const PricingView = lazy(() => import('./views/PricingView'));
 const StatusPageView = lazy(() => import('./views/StatusPageView'));
 const OutagesView = lazy(() => import('./views/OutagesView'));
 const IsItDownView = lazy(() => import('./views/IsItDownView'));
+const ServiceDownView = lazy(() => import('./views/ServiceDownView'));
 const RoastView = lazy(() => import('./views/RoastView'));
 const StatusPageSettingsView = lazy(() => import('./views/StatusPageSettingsView'));
 const LegalView = lazy(() => import('./views/LegalView'));
 const ComparisonView = lazy(() => import('./views/ComparisonView'));
 const PlatformAdminView = lazy(() => import('./views/PlatformAdminView'));
 import comparisons from './seo/comparisons.json';
+import trackedServices from './seo/tracked-services.json';
 import ServiceModal from './components/ServiceModal';
 
 import './App.css';
@@ -126,6 +128,7 @@ function App() {
             <Route path='/outages' element={<OutagesView />} />
             {/* Free "is it down?" checker */}
             <Route path='/is-it-down' element={<IsItDownView />} />
+            <Route path='/is-it-down/:slug' element={<ServiceDownRoute />} />
             {/* Uptime Roast: instant roast, shared roasts and the 7-day watch links */}
             <Route path='/roast' element={<RoastView />} />
             <Route path='/roast/:id' element={<RoastView />} />
@@ -323,6 +326,14 @@ function ComparisonRoute() {
   const known = comparisons.pages.some((p) => p.slug === slug);
   if (slug && !known) return <Navigate to='/alternatives' replace />;
   return <ComparisonView slug={slug} />;
+}
+
+// Only services the outage tracker measures have a page; any other slug goes to the checker.
+function ServiceDownRoute() {
+  const { slug } = useParams<{ slug: string }>();
+  const service = trackedServices.find((s) => s.slug === slug);
+  if (!service) return <Navigate to='/is-it-down' replace />;
+  return <ServiceDownView service={service} />;
 }
 
 // Redirect authenticated users away from login/register
