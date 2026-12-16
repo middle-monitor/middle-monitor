@@ -29,6 +29,7 @@ type OutageSample struct {
 	Failed bool
 	// Ours marks a failure our side caused (a resolver answering with a blocked
 	// address, for one): it says nothing about the target.
+	// A 429 is ours too: the target throttles our probe, it is not down.
 	Ours bool
 }
 

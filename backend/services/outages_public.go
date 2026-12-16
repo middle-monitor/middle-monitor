@@ -25,6 +25,8 @@ type PublicOutageSpan struct {
 type PublicOutageChange struct {
 	At    time.Time `json:"at"`
 	State string    `json:"state"`
+	// Errors summarizes the failed checks of a measured outage inside the window.
+	Errors []PublicOutageError `json:"errors,omitempty"`
 }
 
 // PublicOutageService lists each side's changes; the first one may predate Since and sets the opening state.
@@ -78,6 +80,9 @@ func GetPublicOutages(db *sql.DB, now time.Time) (*PublicOutages, error) {
 	}); err != nil {
 		return nil, err
 	}
+	if err := attachOutageErrors(db, out, index, since); err != nil {
+		return nil, err
+	}
 	if err := publicOutageChanges(db, publicOfficialChangesSQL, since, func(id int64, c PublicOutageChange) {
 		if i, ok := index[id]; ok {
 			out.Services[i].Official = append(out.Services[i].Official, c)
@@ -125,6 +130,39 @@ func publicOutageChanges(db *sql.DB, query string, since time.Time, add func(int
 		add(id, c)
 	}
 	return rows.Err()
+}
+
+// attachOutageErrors counts the failed checks behind each measured outage, by public reason.
+func attachOutageErrors(db *sql.DB, out *PublicOutages, index map[int64]int, since time.Time) error {
+	rows, err := db.Query(`
+		SELECT t.id, r.timestamp, COALESCE(r.message, '') FROM service_results r
+		  JOIN outage_targets t ON t.service_id = r.service_id
+		 WHERE NOT t.control AND r.status = 'failure' AND r.timestamp > $1`, since)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var at time.Time
+		var message string
+		if err := rows.Scan(&id, &at, &message); err != nil {
+			return err
+		}
+		i, ok := index[id]
+		if !ok {
+			continue
+		}
+		// Blips and failures outside an outage stay out: the page only explains outages.
+		if c := outageChangeAt(out.Services[i].Measured, at); c != nil {
+			c.addError(message)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	sortOutageErrors(out.Services)
+	return nil
 }
 
 // publicOutageGaps lists past gaps and, when the tracker has stopped beating, the one still open.

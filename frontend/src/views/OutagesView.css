@@ -234,6 +234,11 @@
   font-weight: 600;
 }
 
+.outages-failure-errors {
+  display: block;
+  color: var(--outages-muted);
+}
+
 .outages-failure-official {
   color: var(--outages-muted);
 }

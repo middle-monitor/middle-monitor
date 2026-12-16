@@ -1030,6 +1030,17 @@
     "failure_silent": "Status page: no incident shown",
     "failure_unread": "Status page: could not be read",
     "failure_no_page": "No machine-readable status page",
+    "error_checks_one": "{{reason}} ({{count}} check)",
+    "error_checks_other": "{{reason}} ({{count}} checks)",
+    "error_reason": {
+      "http_status": "HTTP {{status}}",
+      "timeout": "Timeout",
+      "tls": "TLS error",
+      "dns": "DNS error",
+      "refused": "Connection refused",
+      "reset": "Connection reset",
+      "other": "Other error"
+    },
     "signup_title": "Get tracker updates",
     "email_label": "Email",
     "email_placeholder": "you@company.com",

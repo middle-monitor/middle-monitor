@@ -464,9 +464,17 @@ export const contactApi = {
     api.post<{ status: string }>('/contact', data),
 };
 
+// Failed checks of a measured outage sharing a reason; raw messages stay server-side.
+export interface OutageError {
+  reason: string;
+  status?: number;
+  count: number;
+}
+
 export interface OutageChange {
   at: string;
   state: string;
+  errors?: OutageError[];
 }
 
 export interface PublicOutageService {

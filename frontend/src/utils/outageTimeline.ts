@@ -1,4 +1,4 @@
-import type { OutageChange, PublicOutageService } from '../api';
+import type { OutageChange, OutageError, PublicOutageService } from '../api';
 
 // One vocabulary for both tracks: measured up/outage and official operational/incident.
 export type SegmentKind = 'up' | 'down' | 'declared' | 'unknown';
@@ -83,6 +83,24 @@ export interface MeasuredFailure {
   to: number;
   ongoing: boolean;
   official: OfficialReading;
+  errors: OutageError[];
+}
+
+/** Sums the errors of the measured outages overlapping [from, to), most frequent first. */
+export function errorsDuring(changes: OutageChange[], from: number, to: number): OutageError[] {
+  const out: OutageError[] = [];
+  changes.forEach((change, i) => {
+    if (change.state !== 'outage' || !change.errors) return;
+    const start = Date.parse(change.at);
+    const end = i + 1 < changes.length ? Date.parse(changes[i + 1].at) : Infinity;
+    if (start >= to || end <= from) return;
+    for (const e of change.errors) {
+      const same = out.find((o) => o.reason === e.reason && o.status === e.status);
+      if (same) same.count += e.count;
+      else out.push({ ...e });
+    }
+  });
+  return out.sort((a, b) => b.count - a.count);
 }
 
 function officialDuring(official: Segment[] | null, from: number, to: number): OfficialReading {
@@ -110,6 +128,7 @@ export function measuredFailures(
       to: s.to,
       ongoing: s.to >= until,
       official: officialDuring(official, s.from, s.to),
+      errors: errorsDuring(service.measured, s.from, s.to),
     }))
     .reverse();
 }
