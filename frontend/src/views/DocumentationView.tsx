@@ -2814,6 +2814,52 @@ init_with_config(
                 <strong>Metrics Explorer</strong>.
               </p>
               <p style={{ marginTop: '1rem' }}>
+                <strong>From an OpenTelemetry Collector.</strong> Add an{' '}
+                <code>otlphttp</code> exporter and list it in each pipeline; the
+                complete file below works as is with{' '}
+                <code>MIDDLE_MONITOR_TOKEN</code> set to a service token. The
+                exporter defaults (protobuf, gzip) are what the endpoint expects; OTLP
+                JSON is not accepted, so a bare SDK exporter needs{' '}
+                <code>OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf</code>.
+              </p>
+              <div className='doc-code-block'>
+                <div className='doc-code-header'>otel-collector-config.yaml</div>
+                <CodeBlock
+                  language='yaml'
+                  code={`receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+
+exporters:
+  otlphttp/middlemonitor:
+    endpoint: ${API_URL}
+    headers:
+      Authorization: Bearer \${env:MIDDLE_MONITOR_TOKEN}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/middlemonitor]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/middlemonitor]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/middlemonitor]`}
+                />
+              </div>
+              <p style={{ marginTop: '1rem' }}>
                 <strong>Logs and errors are linked to their trace.</strong> When
                 a log or an error is emitted while a span is active, the SDK
                 attaches that span&apos;s <code>trace_id</code>, so a line in{' '}

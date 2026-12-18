@@ -261,9 +261,10 @@
       "python",
       "rust",
       "token",
-      "initialize"
+      "initialize",
+      "collector"
     ],
-    "summary": "The SDKs are built on OpenTelemetry (OTLP) and add Middle Monitor features on top: error grouping, profiling and RCA correlation. Create an Error Service from the Errors page to get its token, which authenticates the errors, traces and profiles sent for that service. All four SDKs read the same environment variables when initialized without an explicit config (MIDDLE_MONITOR_API_URL, MIDDLE_MONITOR_SERVICE, MIDDLE_MONITOR_TOKEN, MIDDLE_MONITOR_PROTOCOL, MIDDLE_MONITOR_TRACES_SAMPLING and the log-level variables), each falling back to the matching OTEL_ standard variable. The Node.js package ships its own TypeScript definitions, so there is no separate TypeScript package."
+    "summary": "The SDKs are built on OpenTelemetry (OTLP) and add Middle Monitor features on top: error grouping, profiling and RCA correlation. Create an Error Service from the Errors page to get its token, which authenticates the errors, traces and profiles sent for that service. All four SDKs read the same environment variables when initialized without an explicit config (MIDDLE_MONITOR_API_URL, MIDDLE_MONITOR_SERVICE, MIDDLE_MONITOR_TOKEN, MIDDLE_MONITOR_PROTOCOL, MIDDLE_MONITOR_TRACES_SAMPLING and the log-level variables), each falling back to the matching OTEL_ standard variable. The Node.js package ships its own TypeScript definitions, so there is no separate TypeScript package. Without an SDK, any OTLP/HTTP exporter or OpenTelemetry Collector (otlphttp exporter) can send traces, logs and metrics with the service token as a Bearer header; payloads must be protobuf, OTLP JSON is not accepted."
   },
   {
     "id": "errors",
