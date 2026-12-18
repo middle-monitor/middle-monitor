@@ -60,7 +60,7 @@
     "id": "self-hosting",
     "title": "Self-hosting",
     "category": "Getting Started",
-    "excerpt": "Run the open-source platform on your own servers with Docker Compose.",
+    "excerpt": "Run the source-available platform on your own servers with Docker Compose.",
     "keywords": [
       "self-hosted",
       "open source",
@@ -71,6 +71,21 @@
       "github"
     ],
     "summary": "Middle Monitor is source-available (github.com/middle-monitor/middle-monitor, FSL-1.1-ALv2). Clone the repository, copy deploy/self-hosted/.env.example to .env, set JWT_SECRET, DB_PASSWORD and the SEED_ADMIN_* account, then run docker compose up -d --build: the API, receiver, worker, UI, PostgreSQL, OpenSearch and Kafka start behind one Caddy entry point on port 8000. Billing stays off unless BILLING_ENABLED=true, so every organization is unlimited; agents and SDKs point at your own instance."
+  },
+  {
+    "id": "continuity",
+    "title": "Project status & continuity",
+    "category": "Getting Started",
+    "excerpt": "What keeps working whatever happens to the project: license, self-hosting, open instrumentation.",
+    "keywords": [
+      "maintainer",
+      "continuity",
+      "license",
+      "lock-in",
+      "apache 2.0",
+      "security policy"
+    ],
+    "summary": "Middle Monitor went public in October 2026. The platform and agent are FSL-1.1-ALv2 and each release becomes Apache 2.0 two years after publication (irrevocable grant). middlemonitor.io is built from the same public repository, so a self-hosted instance (Docker Compose or Helm) does everything the hosted service does. The SDKs and the Terraform provider are MIT and wrap OpenTelemetry, so moving to another backend is an OTLP exporter setting. Releases are public and immutable; vulnerabilities go through GitHub private reporting, acknowledged within three working days."
   },
   {
     "id": "host-groups",

@@ -133,7 +133,7 @@
       "feature_config": "No complex configuration required"
     },
     "opensource": {
-      "title_1": "Open source.",
+      "title_1": "Source available.",
       "title_2": "Run it on your own servers.",
       "subtitle": "The whole platform, agent and SDKs are on GitHub. One Docker Compose file starts everything; billing stays off, so nothing is capped.",
       "feature_license": "Source available under FSL, Apache 2.0 after two years",
@@ -180,7 +180,7 @@
       "q8": "What data is sent to the AI for root cause analysis?",
       "a8": "A minimal payload, sent to Groq: the error name and message, file and line, service name, timestamp, and the HTTP method and URL of the failing request — plus the status, type and target of a failing check. Request bodies, HTTP headers and organization identifiers are stripped before the call, and log contents are never transmitted: only their count is. Infrastructure explanations such as CPU or disk saturation are produced by deterministic rules and never reach a model at all.",
       "q9": "Is Middle Monitor open source? Can I self-host it?",
-      "a9": "Yes. The platform, the agent and the SDKs are on GitHub (github.com/middle-monitor/middle-monitor) under the FSL-1.1-ALv2 license: free to use, modify and self-host for any purpose except offering it as a competing commercial service, and each release becomes Apache 2.0 after two years. One Docker Compose file starts the whole stack, and a self-hosted instance has no plan limits."
+      "a9": "It is source-available rather than open source, and yes, you can self-host it. The platform and the agent are on GitHub (github.com/middle-monitor/middle-monitor) under the FSL-1.1-ALv2 license: free to use, modify and self-host for any purpose except offering it as a competing commercial service, and each release becomes Apache 2.0 after two years. The SDKs and the Terraform provider are MIT-licensed. One Docker Compose file starts the whole stack, and a self-hosted instance has no plan limits."
     },
     "cta": {
       "title": "Try it on your own stack.",
@@ -1069,7 +1069,7 @@
     "decide_sites": "We measure from one location for now: a failure can also be the network path between us and the service. We show both sides and draw no conclusion.",
     "decide_unknown": "When our own network looks wrong, or many services fail at once, we show not measured instead of guessing.",
     "credit_prefix": "Measured with",
-    "credit_suffix": ", open-source monitoring."
+    "credit_suffix": ", source-available monitoring."
   },
   "contact": {
     "title": "Contact Us",
@@ -1170,6 +1170,7 @@
     "sidebar_2fa": "Two-Factor Authentication",
     "sidebar_deletion": "Deleting your account",
     "sidebar_self_hosting": "Self-hosting",
+    "sidebar_continuity": "Project status & continuity",
     "sidebar_infrastructure": "Infrastructure & Hosts",
     "sidebar_infrastructure_desc": "Configure machines and install the Middle Monitor agent for system metrics collection.",
     "sidebar_host": "Add a Host",

@@ -135,6 +135,21 @@ cd agent && go test ./...
 See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and
 [SECURITY.md](SECURITY.md) to report a vulnerability.
 
+## Project status
+
+Middle Monitor went public in October 2026. If you are deciding whether to
+depend on it, these hold whatever happens to the project:
+
+- Each release becomes Apache 2.0 two years after it is published; the grant
+  in [LICENSE.md](LICENSE.md) is irrevocable.
+- middlemonitor.io is built from this repository, so a self-hosted instance
+  does everything the hosted service does.
+- The SDKs and the Terraform provider are MIT and wrap OpenTelemetry: moving
+  to another backend is an OTLP exporter setting.
+- Releases are public and immutable: fixes ship as new versions.
+
+More in the docs: [Project status & continuity](https://middlemonitor.io/docs#continuity).
+
 ## License
 
 [FSL-1.1-ALv2](LICENSE.md): you can use, modify and self-host Middle Monitor for
