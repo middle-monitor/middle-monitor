@@ -133,7 +133,7 @@
       "feature_config": "Aucune configuration complexe requise"
     },
     "opensource": {
-      "title_1": "Open source.",
+      "title_1": "Code source public.",
       "title_2": "Hébergez-le sur vos serveurs.",
       "subtitle": "La plateforme, l'agent et les SDK sont sur GitHub. Un seul fichier Docker Compose démarre tout ; la facturation reste désactivée, donc rien n'est limité.",
       "feature_license": "Code sous licence FSL, Apache 2.0 au bout de deux ans",
@@ -180,7 +180,7 @@
       "q8": "Quelles données sont envoyées à l'IA pour l'analyse de cause racine ?",
       "a8": "Une charge utile minimale, envoyée à Groq : le nom et le message de l'erreur, le fichier et la ligne, le nom du service, l'horodatage, ainsi que la méthode et l'URL HTTP de la requête en échec — plus le statut, le type et la cible d'un check en échec. Les corps de requêtes, les en-têtes HTTP et les identifiants d'organisation sont retirés avant l'appel, et le contenu des logs n'est jamais transmis : seul leur nombre l'est. Les explications d'infrastructure comme la saturation CPU ou disque sont produites par des règles déterministes et n'atteignent jamais un modèle.",
       "q9": "Middle Monitor est-il open source ? Puis-je l'héberger moi-même ?",
-      "a9": "Oui. La plateforme, l'agent et les SDK sont sur GitHub (github.com/middle-monitor/middle-monitor) sous licence FSL-1.1-ALv2 : libre d'utilisation, de modification et d'auto-hébergement pour tout usage sauf un service commercial concurrent, et chaque version passe sous Apache 2.0 au bout de deux ans. Un seul fichier Docker Compose démarre toute la stack, et une instance auto-hébergée n'a aucune limite de plan."
+      "a9": "Le code est public sans être open source au sens strict, et oui, vous pouvez l'héberger vous-même. La plateforme et l'agent sont sur GitHub (github.com/middle-monitor/middle-monitor) sous licence FSL-1.1-ALv2 : libre d'utilisation, de modification et d'auto-hébergement pour tout usage sauf un service commercial concurrent, et chaque version passe sous Apache 2.0 au bout de deux ans. Les SDK et le provider Terraform sont sous licence MIT. Un seul fichier Docker Compose démarre toute la stack, et une instance auto-hébergée n'a aucune limite de plan."
     },
     "cta": {
       "title": "Essayez-le sur votre propre stack.",
@@ -1069,7 +1069,7 @@
     "decide_sites": "Nous mesurons depuis un seul site pour l'instant : un échec peut aussi venir du chemin réseau entre nous et le service. Nous montrons les deux côtés sans conclure.",
     "decide_unknown": "Quand notre propre réseau semble défaillant, ou que beaucoup de services échouent en même temps, nous affichons non mesuré plutôt que de deviner.",
     "credit_prefix": "Mesuré avec",
-    "credit_suffix": ", la supervision open source."
+    "credit_suffix": ", la supervision au code source public."
   },
   "contact": {
     "title": "Contactez-nous",
@@ -1170,6 +1170,7 @@
     "sidebar_2fa": "Authentification à deux facteurs",
     "sidebar_deletion": "Supprimer son compte",
     "sidebar_self_hosting": "Auto-hébergement",
+    "sidebar_continuity": "État du projet et continuité",
     "sidebar_infrastructure": "Infrastructure & Hosts",
     "sidebar_infrastructure_desc": "Configuration des machines et installation de l'agent Middle Monitor pour la collecte de métriques système.",
     "sidebar_host": "Ajouter un Host",

@@ -97,6 +97,11 @@ const CATEGORIES = [
         labelKey: 'docs.sidebar_self_hosting',
         icon: HiOutlineServerStack,
       },
+      {
+        id: 'continuity',
+        labelKey: 'docs.sidebar_continuity',
+        icon: HiOutlineScale,
+      },
     ],
   },
   {
@@ -883,6 +888,48 @@ docker compose up -d --build`}
                 run when the API starts. Every setting is listed in{' '}
                 <code>deploy/self-hosted/.env.example</code>.
               </p>
+            </div>
+
+            <div id='continuity' className='doc-subsection'>
+              <h3>
+                {t('docs.sidebar_continuity')}
+                <ShareAnchor />
+              </h3>
+              <p>
+                Middle Monitor is a young project: its repository went public in
+                October 2026. If you are deciding whether to depend on it, these
+                guarantees hold whatever happens to the project.
+              </p>
+              <ul>
+                <li>
+                  <strong>The code stays yours to run.</strong> The platform and
+                  the agent are published under FSL-1.1-ALv2, and the license
+                  irrevocably grants each release under Apache 2.0 two years
+                  after it is published.
+                </li>
+                <li>
+                  <strong>The hosted service runs the public code.</strong>{' '}
+                  middlemonitor.io is built from the same repository, so a
+                  self-hosted instance (Docker Compose or the Helm chart) does
+                  everything the hosted service does, without plan limits.
+                </li>
+                <li>
+                  <strong>Your instrumentation is not locked in.</strong> The Go,
+                  Node.js, Python, Rust and browser SDKs and the Terraform
+                  provider are MIT-licensed and wrap OpenTelemetry: sending your
+                  data to another backend is an OTLP exporter setting.
+                </li>
+                <li>
+                  <strong>Releases are public and immutable.</strong> Every
+                  version is on GitHub Releases with its notes; a fix ships as a
+                  new version, never by changing a published one.
+                </li>
+                <li>
+                  <strong>Security reports</strong> go through GitHub private
+                  vulnerability reporting and are acknowledged within three
+                  working days, as described in <code>SECURITY.md</code>.
+                </li>
+              </ul>
             </div>
           </section>
 
