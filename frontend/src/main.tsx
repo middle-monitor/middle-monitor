@@ -23,6 +23,16 @@ if (selfMonitorToken) {
   });
 }
 
+// A deploy deletes the previous hashed chunks, so a tab opened before it 404s on
+// its next lazy route: reload once to fetch the new build, never in a loop.
+window.addEventListener('vite:preloadError', (event) => {
+  const lastReload = Number(sessionStorage.getItem('stale-chunk-reload-at') ?? 0);
+  if (Date.now() - lastReload < 10_000) return;
+  sessionStorage.setItem('stale-chunk-reload-at', String(Date.now()));
+  event.preventDefault();
+  window.location.reload();
+});
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
