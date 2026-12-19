@@ -6,6 +6,8 @@
 .dashboards-header-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .dashboards-date-trigger { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.75rem; border: 1px solid var(--border-primary); border-radius: 6px; background: var(--surface-primary); color: var(--text-primary); font-size: 0.8125rem; font-weight: 500; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
 .dashboards-date-trigger:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+.dashboards-header-actions .btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--border-primary); border-radius: 6px; background: var(--surface-primary); color: var(--text-secondary); cursor: pointer; transition: all 0.15s ease; }
+.dashboards-header-actions .btn-icon:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
 
 /* Dashboard Tabs */
 .dashboard-tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-primary); padding-bottom: 0; }

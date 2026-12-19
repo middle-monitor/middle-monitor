@@ -609,7 +609,7 @@ function DashboardsView() {
             showTime
           />
           <button className="btn-icon" onClick={fetchData}><HiOutlineArrowPath /></button>
-          <button className="btn-primary" onClick={() => { setCreateError(''); setShowNewDashboard(true); }}>
+          <button className="btn btn-primary" onClick={() => { setCreateError(''); setShowNewDashboard(true); }}>
             <HiOutlinePlus /> {t('dashboards.new_dashboard')}
           </button>
         </div>
