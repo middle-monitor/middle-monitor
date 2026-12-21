@@ -105,10 +105,11 @@ browser ──> frontend (React) ──> api ───────────�
 | `agent/`    | Host agent, served as binaries by the API |
 | `deploy/self-hosted/` | Docker Compose stack with a Caddy entry point |
 | `deploy/helm/` | Helm chart for Kubernetes |
+| `sdks/mcp/` | MCP server, so a coding agent can read the telemetry |
 
 ## SDKs and integrations
 
-Each lives in its own repository:
+The SDKs each live in their own repository; the MCP server lives here:
 
 | SDK | Install |
 | --- | --- |
@@ -118,6 +119,7 @@ Each lives in its own repository:
 | [Python](https://github.com/middle-monitor/sdk-python) | `pip install middle-monitor-sdk` |
 | [Rust](https://github.com/middle-monitor/sdk-rust) | see the repository README |
 | [Terraform provider](https://github.com/middle-monitor/terraform-provider-middmonitor) | `middle-monitor/middmonitor` |
+| [MCP server](sdks/mcp) | `npx -y @middle-monitor/mcp` |
 
 ## Development
 

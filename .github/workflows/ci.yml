@@ -77,6 +77,23 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  mcp:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sdks/mcp/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
   e2e:
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.62.1-noble

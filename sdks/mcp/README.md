@@ -1,0 +1,88 @@
+# @middle-monitor/mcp
+
+A [Model Context Protocol](https://modelcontextprotocol.io) server that lets a
+coding agent read your production telemetry: health, incidents, errors, logs,
+traces and metrics, from the same Middle Monitor instance your dashboard shows.
+
+Your agent wrote the code. This is how it reads what the code did in production.
+
+## Setup
+
+Create an organization API key in the dashboard (Settings, then API keys), then
+point your agent at this server.
+
+Claude Code:
+
+```bash
+claude mcp add middle-monitor \
+  --env MM_API_KEY=mm_your_key \
+  --env MM_ORG_SLUG=your-org \
+  -- npx -y @middle-monitor/mcp
+```
+
+Any client that reads `mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "middle-monitor": {
+      "command": "npx",
+      "args": ["-y", "@middle-monitor/mcp"],
+      "env": {
+        "MM_API_KEY": "mm_your_key",
+        "MM_ORG_SLUG": "your-org"
+      }
+    }
+  }
+}
+```
+
+| Variable | Required | Default |
+| --- | --- | --- |
+| `MM_API_KEY` | yes | — |
+| `MM_ORG_SLUG` | yes | — |
+| `MM_BASE_URL` | no | `https://api.middlemonitor.io` |
+
+Self-hosted instances set `MM_BASE_URL` to their own api, for example
+`http://localhost:8080`.
+
+## Tools
+
+| Tool | Answers |
+| --- | --- |
+| `get_health` | Is anything wrong right now? |
+| `list_incidents` | What broke, when, and is it still broken? |
+| `list_errors` | Which errors are the application throwing? |
+| `get_error` | This error, plus what the host was doing when it fired. |
+| `search_logs` | What do the logs say, by service, severity or trace id? |
+| `search_traces` | Which requests are slow or failing, and where in the span tree? |
+| `list_metric_names` | Which metrics does this organization report? |
+| `query_metrics` | How did a metric move over time? |
+| `explain_error` | Middle Monitor's own written explanation of an error. |
+
+Timestamps accept an RFC 3339 instant or an offset from now (`-15m`, `-2h`,
+`-7d`), so an agent can ask for "the last two hours" without computing a date.
+
+Log and trace searches take a Datadog-style query: `status:error service:api
+timeout`, or `q=trace_id:<id>` to pull every span of one trace.
+
+## Read-only
+
+The server issues `GET` requests only, plus the two cached `explain` endpoints,
+which compute an explanation and store it. It refuses any other path in
+`client.ts` before a request leaves the process.
+
+Note that an organization API key itself carries write access to the Middle
+Monitor API; that restriction lives in this server, not in the key. Treat the
+key as a credential with write scope.
+
+## Development
+
+```bash
+npm install
+npm test
+npm run build
+```
+
+Published from the [middle-monitor monorepo](https://github.com/middle-monitor/middle-monitor),
+under `sdks/mcp`. MIT, like the other Middle Monitor client libraries.
