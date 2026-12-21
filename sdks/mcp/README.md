@@ -84,5 +84,22 @@ npm test
 npm run build
 ```
 
+## Releasing
+
+The package versions independently of the Middle Monitor images and Helm chart,
+under its own tag namespace:
+
+```bash
+npm version patch          # or minor, major
+git push origin main
+git tag mcp-v0.1.1 && git push origin mcp-v0.1.1
+```
+
+The tag runs `.github/workflows/release-mcp.yml`, which refuses to publish when
+the tag and `package.json` disagree, then publishes with npm provenance. It
+needs an `NPM_TOKEN` repository secret with publish rights on the
+`@middle-monitor` scope. An npm version cannot be replaced once published, so a
+fix ships as a new version.
+
 Published from the [middle-monitor monorepo](https://github.com/middle-monitor/middle-monitor),
 under `sdks/mcp`. MIT, like the other Middle Monitor client libraries.
