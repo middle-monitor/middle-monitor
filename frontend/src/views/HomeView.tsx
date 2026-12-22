@@ -334,14 +334,12 @@ export default function HomeView() {
               </li>
             </ul>
             <div className='mm-hero-ctas'>
-              <a
-                href={`${GITHUB_REPO}/tree/main/sdks/mcp`}
-                target='_blank'
-                rel='noopener noreferrer'
+              <Link
+                to='/docs#mcp-tools'
                 className='mm-btn mm-btn-primary mm-btn-lg plausible-event-name=MCP+Docs'>
                 {t('home.mcp.cta_docs')}{' '}
                 <HiArrowRight className='mm-btn-icon-right' />
-              </a>
+              </Link>
               <a
                 href={GITHUB_REPO}
                 target='_blank'

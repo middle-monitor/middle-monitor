@@ -6,6 +6,8 @@ traces and metrics, from the same Middle Monitor instance your dashboard shows.
 
 Your agent wrote the code. This is how it reads what the code did in production.
 
+Documentation: [middlemonitor.io/docs#mcp-setup](https://middlemonitor.io/docs#mcp-setup)
+
 ## Setup
 
 Create an organization API key in the dashboard (Settings, then API keys), then
