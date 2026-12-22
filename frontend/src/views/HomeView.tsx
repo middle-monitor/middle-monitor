@@ -111,7 +111,7 @@ export default function HomeView() {
   ];
 
   // SDK snippets are code samples — kept untranslated on purpose. Package names
-  // and the global API mirror the SDK_REPOS table in DocumentationView.
+  // and the global API mirror the SDK repository table in DocumentationView.
   const SDK_LANGS = [
     {
       name: 'Go',

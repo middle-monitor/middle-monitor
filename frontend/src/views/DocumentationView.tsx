@@ -52,19 +52,6 @@ type CheckType =
 
 const GITHUB_ORG = 'https://github.com/middle-monitor';
 
-const SDK_REPOS = [
-  { label: 'Go', pkg: 'github.com/middle-monitor/sdk-go', url: `${GITHUB_ORG}/sdk-go` },
-  { label: 'Node.js', pkg: '@middle-monitor/sdk', url: `${GITHUB_ORG}/sdk-typescript` },
-  { label: 'Python', pkg: 'middle-monitor-sdk', url: `${GITHUB_ORG}/sdk-python` },
-  { label: 'Rust', pkg: 'middle-monitor-sdk', url: `${GITHUB_ORG}/sdk-rust` },
-  { label: 'Web (browser)', pkg: '@middle-monitor/web', url: `${GITHUB_ORG}/sdk-web` },
-  {
-    label: 'Terraform provider',
-    pkg: 'middle-monitor/middmonitor',
-    url: `${GITHUB_ORG}/terraform-provider-middmonitor`,
-  },
-];
-
 const CATEGORIES = [
   {
     id: 'demarrage',
@@ -2939,22 +2926,90 @@ service:
                   </tr>
                 </thead>
                 <tbody>
-                  {SDK_REPOS.map((repo) => (
-                    <tr key={repo.url}>
-                      <td>{repo.label}</td>
-                      <td>
-                        <code>{repo.pkg}</code>
-                      </td>
-                      <td>
-                        <a
-                          href={repo.url}
-                          target='_blank'
-                          rel='noopener noreferrer'>
-                          {repo.url.replace('https://github.com/', '')}
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                  <tr>
+                    <td>Go</td>
+                    <td>
+                      <code>github.com/middle-monitor/sdk-go</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-go`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-go
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Node.js</td>
+                    <td>
+                      <code>@middle-monitor/sdk</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-typescript`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-typescript
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Python</td>
+                    <td>
+                      <code>middle-monitor-sdk</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-python`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-python
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Rust</td>
+                    <td>
+                      <code>middle-monitor-sdk</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-rust`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-rust
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Web (browser)</td>
+                    <td>
+                      <code>@middle-monitor/web</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-web`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-web
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Terraform provider</td>
+                    <td>
+                      <code>middle-monitor/middmonitor</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/terraform-provider-middmonitor`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/terraform-provider-middmonitor
+                      </a>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
