@@ -2914,8 +2914,9 @@ service:
                   rel='noopener noreferrer'>
                   middle-monitor/middle-monitor
                 </a>
-                ), and every SDK and the Terraform provider are open source
-                under the MIT license:
+                ), and every SDK, the MCP server and the Terraform provider
+                are open source under the MIT license — the MCP server carries
+                its own license file inside the repository:
               </p>
               <table className='doc-param-table'>
                 <thead>
@@ -2993,6 +2994,20 @@ service:
                         target='_blank'
                         rel='noopener noreferrer'>
                         middle-monitor/sdk-web
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>MCP server</td>
+                    <td>
+                      <code>@middle-monitor/mcp</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/middle-monitor/tree/main/sdks/mcp`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/middle-monitor, sdks/mcp
                       </a>
                     </td>
                   </tr>
