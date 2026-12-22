@@ -43,6 +43,7 @@ function cleanText(raw) {
   return raw
     .replace(/\{'\s*'\}/g, ' ')
     .replace(/\{t\('([^']+)'\)\}/g, (_, key) => translate(key))
+    .replace(/\{API_URL\}/g, API_URL)
     .replace(/\{`([^`]*)`\}/g, '$1')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
     .replace(/<[^>]*>/g, ' ')

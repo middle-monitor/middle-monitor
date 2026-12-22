@@ -2979,7 +2979,10 @@ service:
               </div>
               <div className='doc-code-block'>
                 <div className='doc-code-header'>Installation</div>
-                <CodeBlock language='bash' code={'npm install @middle-monitor/web'} />
+                <CodeBlock
+                  language='bash'
+                  code={`npm install @middle-monitor/web`}
+                />
               </div>
               <div className='doc-code-block'>
                 <div className='doc-code-header'>Initialization</div>
