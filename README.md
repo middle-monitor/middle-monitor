@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="https://middlemonitor.io/demo"><b>Live demo</b></a> (no sign-up) ·
+  <a href="sdks/mcp">MCP server</a> ·
   <a href="https://middlemonitor.io/docs">Docs</a> ·
   <a href="#self-hosting">Self-hosting</a> ·
   <a href="https://middlemonitor.io">Website</a>
