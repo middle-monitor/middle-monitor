@@ -12,6 +12,6 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
 
 # coreutils: the disk metrics parse GNU df output.
 FROM alpine:3.24
-RUN apk add --no-cache ca-certificates coreutils
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates coreutils
 COPY --from=builder /middle-monitor-agent /usr/local/bin/middle-monitor-agent
 ENTRYPOINT ["/usr/local/bin/middle-monitor-agent"]
