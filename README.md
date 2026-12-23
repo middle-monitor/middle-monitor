@@ -31,6 +31,9 @@ the full product: run it yourself, or use the hosted version at
 
 ## What it does
 
+- **MCP server**: point Claude Code, Cursor or any MCP client at your own production and
+  let it read health, incidents, errors, logs, traces and metrics itself, read-only
+  ([docs](https://middlemonitor.io/docs#mcp-setup)).
 - **Checks**: HTTP, ping, SQL, TLS certificates and SNMP, run on a schedule from the backend.
 - **Nagios plugins**: the agent's collector mode runs your existing Nagios-compatible plugins,
   including check_nrpe for machines only a satellite can reach ([docs](https://middlemonitor.io/docs#zone-collector)).
