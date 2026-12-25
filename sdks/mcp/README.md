@@ -103,5 +103,10 @@ needs an `NPM_TOKEN` repository secret with publish rights on the
 `@middle-monitor` scope. An npm version cannot be replaced once published, so a
 fix ships as a new version.
 
+`server.json` is the entry in the official MCP registry. Bump both of its
+`version` fields along with `package.json` (a test compares them). Once the
+version is live on npm, publish the entry from the Actions tab with
+`.github/workflows/publish-mcp-registry.yml`, on `main`.
+
 Published from the [middle-monitor monorepo](https://github.com/middle-monitor/middle-monitor),
 under `sdks/mcp`. MIT, like the other Middle Monitor client libraries.

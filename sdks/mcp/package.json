@@ -1,6 +1,7 @@
 {
   "name": "@middle-monitor/mcp",
   "version": "0.1.0",
+  "mcpName": "io.github.middle-monitor/middle-monitor",
   "description": "Model Context Protocol server for Middle Monitor: let a coding agent read your production telemetry",
   "license": "MIT",
   "type": "module",
