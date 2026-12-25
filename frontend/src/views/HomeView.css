@@ -730,6 +730,16 @@
   }
 }
 
+.mm-eyebrow {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--mm-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .mm-integration-text h2 {
   font-size: 2rem;
   font-weight: 800;

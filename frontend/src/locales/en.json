@@ -84,6 +84,7 @@
   },
   "home": {
     "nav": {
+      "mcp": "MCP",
       "platform": "Platform",
       "features": "Features",
       "docs": "Docs",
@@ -93,11 +94,11 @@
       "get_started": "Get Started"
     },
     "hero": {
-      "badge": "Middle Monitor — Early Access",
-      "title_1": "When something breaks, you get",
-      "title_2": "the cause.",
-      "title_3": "Not five dashboards to cross-check.",
-      "subtitle": "Uptime checks, traces, errors, logs and host metrics in one place. SDKs for Go, TypeScript, Python and Rust, an agent that reports every 60 seconds, and correlation that runs on rules first and a model second.",
+      "badge": "Middle Monitor — MCP server out now",
+      "title_1": "Point your coding agent",
+      "title_2": "at production.",
+      "title_3": "It reads the logs, traces and errors itself.",
+      "subtitle": "Middle Monitor ships an MCP server, so Claude Code, Cursor or any MCP client queries your incidents, logs, traces and host metrics in one command. Underneath it, the whole platform: uptime checks, APM, error tracking and an agent on every host.",
       "cta_start": "Start Monitoring Free",
       "cta_demo": "View Live Demo",
       "cta_dashboard": "Go to Dashboard",
@@ -105,6 +106,17 @@
       "iso_log_info_auth": "INFO [auth] User logged in",
       "iso_log_err_db": "ERR [db] Connection timeout",
       "iso_log_info_payment": "INFO [payment] Processing tx_987"
+    },
+    "mcp": {
+      "eyebrow": "Model Context Protocol",
+      "title_1": "Your agent shipped the code.",
+      "title_2": "Now it can debug it.",
+      "subtitle": "An organization API key and two environment variables, and your agent answers \"why is checkout slow since the deploy\" from real telemetry instead of guessing. No enterprise plan, no SSO, no per-query billing.",
+      "feature_tools": "Nine tools: health, incidents, errors with the host behind them, log and trace search, metric queries.",
+      "feature_clients": "Works with Claude Code, Cursor and any MCP client. Self-hosted instances set one extra variable.",
+      "feature_readonly": "Read-only by construction: the server issues GET requests and refuses every other path.",
+      "cta_docs": "See the tools",
+      "cta_github": "Read the code"
     },
     "trust": {
       "text": "Works with what you already run"
@@ -1202,6 +1214,10 @@
     "sidebar_api_desc": "Authenticate and call the Middle Monitor REST API.",
     "sidebar_api_auth": "Authentication",
     "sidebar_api_endpoints": "Key Endpoints",
+    "sidebar_mcp": "MCP Server",
+    "sidebar_mcp_desc": "Let a coding agent read your telemetry.",
+    "sidebar_mcp_setup": "Setup",
+    "sidebar_mcp_tools": "Tools",
     "sidebar_terraform": "Terraform Provider",
     "sidebar_terraform_desc": "Manage Middle Monitor as Infrastructure-as-Code.",
     "sidebar_terraform_setup": "Setup",

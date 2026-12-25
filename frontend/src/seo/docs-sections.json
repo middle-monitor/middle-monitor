@@ -267,6 +267,26 @@
     "summary": "The SDKs are built on OpenTelemetry (OTLP) and add Middle Monitor features on top: error grouping, profiling and RCA correlation. Create an Error Service from the Errors page to get its token, which authenticates the errors, traces and profiles sent for that service. All four SDKs read the same environment variables when initialized without an explicit config (MIDDLE_MONITOR_API_URL, MIDDLE_MONITOR_SERVICE, MIDDLE_MONITOR_TOKEN, MIDDLE_MONITOR_PROTOCOL, MIDDLE_MONITOR_TRACES_SAMPLING and the log-level variables), each falling back to the matching OTEL_ standard variable. The Node.js package ships its own TypeScript definitions, so there is no separate TypeScript package. Without an SDK, any OTLP/HTTP exporter or OpenTelemetry Collector (otlphttp exporter) can send traces, logs and metrics with the service token as a Bearer header; payloads must be protobuf, OTLP JSON is not accepted."
   },
   {
+    "id": "sdk-web",
+    "title": "Web SDK (browser)",
+    "category": "Applications (APM)",
+    "excerpt": "Report frontend errors and trace fetch/XHR calls from the browser, in any framework.",
+    "keywords": [
+      "browser",
+      "frontend",
+      "web sdk",
+      "javascript",
+      "react",
+      "vue",
+      "angular",
+      "svelte",
+      "fetch",
+      "xhr",
+      "service token"
+    ],
+    "summary": "@middle-monitor/web reports frontend errors and traces fetch and XMLHttpRequest calls from the browser. It is framework-agnostic because it hooks into the browser rather than into a framework, and it is a separate package from the Node.js SDK, which pulls @opentelemetry/sdk-node and cannot be bundled for a browser. Call init() once before the app mounts: uncaught errors and unhandled rejections land in Errors, outgoing requests in Traces. Always use a service token, never an mm_ organization API key, because a browser bundle is public. Options cover tracesSampleRate (0.1 by default; errors are never sampled out), propagateTraceHeaderCorsUrls to extend traceparent to cross-origin backends, ignoreUrls, captureGlobalErrors and timeout. Unlike the server SDKs the browser cannot keep a trace because it failed: the sampling decision is made when the request starts."
+  },
+  {
     "id": "errors",
     "title": "Errors & Exceptions",
     "category": "Applications (APM)",
@@ -450,6 +470,38 @@
       "rate limit"
     ],
     "summary": "All endpoints are versioned under /api/v1 and return JSON, with organization-scoped resources nested under /api/v1/organizations/{slug}/. The whole API is described by an OpenAPI document served without authentication at /openapi.json, generated from the routes the server registers. List endpoints accept limit and offset and return the total in X-Total-Count; since and until bound a listing on incidents, errors and service results, in RFC 3339 or unix seconds. Hosts and host groups are unique by name per organization, so re-creating one answers 409 with the existing id in the body, while services, alert rules and notification channels have no natural key and a replayed creation duplicates. An Idempotency-Key header on a create makes a retry replay the first answer instead of creating a second row, which is what closes the gap for the resources with no natural key. The authentication, contact and public status endpoints are rate limited per IP and publish RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset, with Retry-After on a 429; organization-scoped routes are not limited today. Beyond the core resources the API covers host groups, webhook deliveries with replay, and the public agent release endpoints that publish the version, the sha256 and pinnable download URLs."
+  },
+  {
+    "id": "mcp-setup",
+    "title": "MCP Server Setup",
+    "category": "MCP Server",
+    "excerpt": "Give a coding agent read access to your telemetry over the Model Context Protocol.",
+    "keywords": [
+      "mcp",
+      "model context protocol",
+      "claude code",
+      "cursor",
+      "agent",
+      "ai",
+      "npx"
+    ],
+    "summary": "The @middle-monitor/mcp package is a Model Context Protocol server that gives a coding agent read access to the telemetry your dashboard shows. Register it with Claude Code, Cursor or any MCP client using an organization API key and your organization slug; it runs over stdio through npx, so there is nothing to install. The server issues GET requests only, plus the two cached explain endpoints, and refuses any other path before the request leaves the process."
+  },
+  {
+    "id": "mcp-tools",
+    "title": "MCP Tools",
+    "category": "MCP Server",
+    "excerpt": "The nine tools an agent can call: health, incidents, errors, logs, traces and metrics.",
+    "keywords": [
+      "mcp tools",
+      "agent",
+      "search logs",
+      "search traces",
+      "query metrics",
+      "incidents",
+      "errors"
+    ],
+    "summary": "Nine tools cover the read surface of the API: get_health, list_incidents, list_errors, get_error, search_logs, search_traces, list_metric_names, query_metrics and explain_error. Timestamp arguments accept an RFC 3339 instant or an offset from now such as -15m, -2h or -7d. Log and trace searches take the same faceted query syntax as the dashboard, so an agent can pull every span of one trace with q=trace_id:<id>."
   },
   {
     "id": "terraform-setup",
