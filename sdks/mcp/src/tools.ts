@@ -13,6 +13,11 @@ const LOG_FACETS =
 const TRACE_FACETS =
   "service:, operation:, host:, status:, kind:, plus trace_id, span_id and duration_ms.";
 
+const READS = { readOnlyHint: true, openWorldHint: false };
+
+// Writes a cached explanation, and may ask a language model for it.
+const EXPLAINS = { readOnlyHint: false, destructiveHint: false, openWorldHint: true };
+
 function jsonResult(result: ApiResult) {
   const payload = result.total === undefined ? result.data : { total: result.total, items: result.data };
   return { content: [{ type: "text" as const, text: JSON.stringify(payload, null, 2) }] };
@@ -25,6 +30,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       title: "Get health",
       description:
         "Current health of every monitored service and host in the organization. Start here: one call says whether anything is wrong.",
+      annotations: READS,
       inputSchema: {},
     },
     async () => jsonResult(await client.get("/dashboard/health")),
@@ -36,6 +42,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       title: "List incidents",
       description:
         "Incidents raised by alert rules, newest first. Filter by status, severity or service to answer what broke and when.",
+      annotations: READS,
       inputSchema: {
         status: z.string().optional().describe("open, acknowledged or resolved"),
         severity: z.string().optional().describe("critical, warning or info"),
@@ -63,6 +70,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       title: "List application errors",
       description:
         "Application errors reported by the SDKs. Grouped by default, so one row is one distinct error with its count rather than every occurrence.",
+      annotations: READS,
       inputSchema: {
         service: z.string().optional(),
         grouped: z.boolean().optional().describe("default true; set false for raw occurrences"),
@@ -90,6 +98,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       title: "Get one error with its infrastructure correlation",
       description:
         "One error in full, together with what the host was doing when it fired (cpu, memory, failing checks). Use it to tell an application fault from an infrastructure one.",
+      annotations: READS,
       inputSchema: {
         id: z.number().int().describe("error id from list_errors"),
       },
@@ -108,6 +117,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
     {
       title: "Search logs",
       description: `Full-text and faceted log search. Facets: ${LOG_FACETS}`,
+      annotations: READS,
       inputSchema: {
         q: z.string().optional().describe("query, e.g. status:error service:api timeout"),
         service: z.string().optional(),
@@ -135,6 +145,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       description:
         `Span search. Facets: ${TRACE_FACETS} ` +
         "Pass q=trace_id:<id> to pull every span of one trace, or status:ERROR to find failing requests.",
+      annotations: READS,
       inputSchema: {
         q: z.string().optional(),
         service: z.string().optional(),
@@ -160,6 +171,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       title: "List metric names",
       description:
         "Metric names the organization actually reports. Call this before query_metrics: guessing a name returns an empty series.",
+      annotations: READS,
       inputSchema: {
         prefix: z.string().optional(),
         start: z.string().optional().describe(TIME_HINT),
@@ -182,6 +194,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       title: "Query a metric series",
       description:
         "Time series for one metric, aggregated over a step. Use it to show a change over time, such as latency before and after a deploy.",
+      annotations: READS,
       inputSchema: {
         metric: z.string().describe("name from list_metric_names"),
         aggregation: z.string().optional().describe("avg, sum, min, max or count"),
@@ -209,6 +222,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
       title: "Explain an error",
       description:
         "Middle Monitor's own written explanation of an error, from its stack, its correlated infrastructure signals and the surrounding events. Cached; pass force to recompute.",
+      annotations: EXPLAINS,
       inputSchema: {
         id: z.number().int().describe("error id from list_errors"),
         force: z.boolean().optional().describe("recompute instead of returning the cached text"),

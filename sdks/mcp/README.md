@@ -13,7 +13,15 @@ Documentation: [middlemonitor.io/docs#mcp-setup](https://middlemonitor.io/docs#m
 Create an organization API key in the dashboard (Settings, then API keys), then
 point your agent at this server.
 
-Claude Code:
+The Middle Monitor API also serves these tools over HTTP, with nothing to run:
+
+```bash
+claude mcp add --transport http middle-monitor \
+  https://api.middlemonitor.io/api/v1/mcp \
+  --header "Authorization: Bearer mm_your_key"
+```
+
+To run it on your machine instead, with Claude Code:
 
 ```bash
 claude mcp add middle-monitor \
@@ -86,9 +94,9 @@ npm test
 npm run build
 ```
 
-The Claude plugin in `plugins/claude` runs the same tools from one file without
-dependencies. After a change in `src`, regenerate it with `npm run build:plugin`
-(a test fails otherwise) and raise `version` in its `plugin.json`.
+The api serves the same tools on `/api/v1/mcp`, from `backend/api/mcp_tools.json`.
+After a change in `src/tools.ts`, refresh that file with `npx vitest run -u` (a test
+fails otherwise). A new tool also needs its path in `backend/api/mcp_tools.go`.
 
 ## Releasing
 

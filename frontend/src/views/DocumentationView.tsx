@@ -7738,9 +7738,22 @@ curl -O "${API_URL}/api/v1/agents/download/1.4.2/linux/amd64"`}
               <p>
                 Create an organization API key in{' '}
                 <strong>Settings → API Keys</strong>, then register the server
-                with your client. It speaks stdio and is fetched on demand by{' '}
-                <code>npx</code>, so there is nothing to install and nothing to
-                keep up to date.
+                with your client. The API serves it over HTTP, so the key is all
+                it needs. A self-hosted instance has it on the same path, from
+                version 0.3.4.
+              </p>
+              <div className='doc-code-block'>
+                <div className='doc-code-header'>Claude Code, over HTTP</div>
+                <CodeBlock
+                  language='bash'
+                  code={`claude mcp add --transport http middle-monitor \\
+  https://api.middlemonitor.io/api/v1/mcp \\
+  --header "Authorization: Bearer mm_your_key"`}
+                />
+              </div>
+              <p>
+                The same tools also run on your machine, over stdio.{' '}
+                <code>npx</code> fetches the package on demand.
               </p>
               <p>
                 Source code:{' '}
@@ -7752,7 +7765,7 @@ curl -O "${API_URL}/api/v1/agents/download/1.4.2/linux/amd64"`}
                 </a>
               </p>
               <div className='doc-code-block'>
-                <div className='doc-code-header'>Claude Code</div>
+                <div className='doc-code-header'>Claude Code, over stdio</div>
                 <CodeBlock
                   language='bash'
                   code={`claude mcp add middle-monitor \\

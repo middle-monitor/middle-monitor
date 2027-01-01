@@ -118,6 +118,9 @@ func SetupAPIRouter(db *sql.DB, authService *services.AuthService) *mux.Router {
 	protected := api.PathPrefix("").Subrouter()
 	protected.Use(middleware.AuthMiddleware(authService))
 
+	// MCP endpoint: tool calls go back through this router as org requests.
+	protected.HandleFunc("/mcp", handleMCP(r)).Methods("GET", "POST")
+
 	// Current user. Reachable by unverified users (the gate is only on org routes)
 	// so the frontend can read email_verified and resend the verification email.
 	protected.HandleFunc("/auth/me", handleGetMe(authService)).Methods("GET")

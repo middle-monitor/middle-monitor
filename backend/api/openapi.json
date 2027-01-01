@@ -1788,6 +1788,62 @@
         "security": []
       }
     },
+    "/api/v1/mcp": {
+      "get": {
+        "operationId": "handleMCP",
+        "summary": "Mcp",
+        "tags": [
+          "api"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Always 405: the endpoint has no server-sent event stream."
+      },
+      "post": {
+        "operationId": "handleMCP",
+        "summary": "Mcp",
+        "tags": [
+          "api"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "description": "Model Context Protocol endpoint (streamable HTTP, no session): the read tools of @middle-monitor/mcp for the organization of the API key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/metrics": {
       "post": {
         "operationId": "handleSubmitMetrics",

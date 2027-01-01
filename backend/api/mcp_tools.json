@@ -1,0 +1,348 @@
+[
+  {
+    "name": "get_health",
+    "title": "Get health",
+    "description": "Current health of every monitored service and host in the organization. Start here: one call says whether anything is wrong.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_incidents",
+    "title": "List incidents",
+    "description": "Incidents raised by alert rules, newest first. Filter by status, severity or service to answer what broke and when.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "description": "open, acknowledged or resolved",
+          "type": "string"
+        },
+        "severity": {
+          "description": "critical, warning or info",
+          "type": "string"
+        },
+        "service": {
+          "type": "string"
+        },
+        "search": {
+          "description": "free text over the incident title",
+          "type": "string"
+        },
+        "since": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        },
+        "until": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        },
+        "limit": {
+          "description": "default 50",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_errors",
+    "title": "List application errors",
+    "description": "Application errors reported by the SDKs. Grouped by default, so one row is one distinct error with its count rather than every occurrence.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string"
+        },
+        "grouped": {
+          "description": "default true; set false for raw occurrences",
+          "type": "boolean"
+        },
+        "window": {
+          "description": "lookback such as 1h, 24h or 7d; default 24h",
+          "type": "string"
+        },
+        "since": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        },
+        "until": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        },
+        "limit": {
+          "description": "default 50",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_error",
+    "title": "Get one error with its infrastructure correlation",
+    "description": "One error in full, together with what the host was doing when it fired (cpu, memory, failing checks). Use it to tell an application fault from an infrastructure one.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "error id from list_errors"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "search_logs",
+    "title": "Search logs",
+    "description": "Full-text and faceted log search. Facets: service:, status:, severity:, host:, container:, pod:, namespace:, unit:. Bare words match the message body, the trace id and the span id.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "description": "query, e.g. status:error service:api timeout",
+          "type": "string"
+        },
+        "service": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string"
+        },
+        "start": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d. Default -24h.",
+          "type": "string"
+        },
+        "end": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d. Default now.",
+          "type": "string"
+        },
+        "size": {
+          "description": "default 50",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "search_traces",
+    "title": "Search traces",
+    "description": "Span search. Facets: service:, operation:, host:, status:, kind:, plus trace_id, span_id and duration_ms. Pass q=trace_id:<id> to pull every span of one trace, or status:ERROR to find failing requests.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "type": "string"
+        },
+        "service": {
+          "type": "string"
+        },
+        "start": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d. Default -1h.",
+          "type": "string"
+        },
+        "end": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d. Default now.",
+          "type": "string"
+        },
+        "size": {
+          "description": "default 50",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_metric_names",
+    "title": "List metric names",
+    "description": "Metric names the organization actually reports. Call this before query_metrics: guessing a name returns an empty series.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "type": "string"
+        },
+        "start": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        },
+        "end": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "query_metrics",
+    "title": "Query a metric series",
+    "description": "Time series for one metric, aggregated over a step. Use it to show a change over time, such as latency before and after a deploy.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "metric": {
+          "type": "string",
+          "description": "name from list_metric_names"
+        },
+        "aggregation": {
+          "description": "avg, sum, min, max or count",
+          "type": "string"
+        },
+        "group_by": {
+          "description": "label key to split the series on",
+          "type": "string"
+        },
+        "step": {
+          "description": "bucket width such as 1m or 5m",
+          "type": "string"
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "host_group_id": {
+          "type": "string"
+        },
+        "start": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        },
+        "end": {
+          "description": "RFC 3339 instant, or an offset from now like -15m, -2h, -7d.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "explain_error",
+    "title": "Explain an error",
+    "description": "Middle Monitor's own written explanation of an error, from its stack, its correlated infrastructure signals and the surrounding events. Cached; pass force to recompute.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "error id from list_errors"
+        },
+        "force": {
+          "description": "recompute instead of returning the cached text",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": true
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  }
+]

@@ -15,18 +15,23 @@ Things to ask:
 
 ## Setup
 
-You need a Middle Monitor organization that already receives data, and Node.js 20 or later.
+You need a Middle Monitor organization that already receives data.
 
-1. [Create an account](https://middlemonitor.io/get-started?utm_source=claude-plugin), or use your self-hosted instance.
+1. [Create an account](https://middlemonitor.io/get-started?utm_source=claude-plugin).
 2. In Middle Monitor, open Settings, then API Keys, and create a key.
-3. Install the plugin and enter the key and your organization slug when Claude asks. Self-hosted instances also set the API URL.
+3. Install the plugin and enter the key when Claude asks.
 
-## What it runs and sends
+This plugin talks to the hosted service. For a self-hosted instance (version 0.3.4 or later), add the same tools with your own API URL:
 
-- The plugin runs one local process, `server.mjs`, with Node.js. It installs nothing and has no dependencies. The file is generated from [`sdks/mcp`](https://github.com/middle-monitor/middle-monitor/tree/main/sdks/mcp).
-- It connects to one host only: the API URL you configured, `https://api.middlemonitor.io` by default. Each request carries your API key and the filters Claude chose, such as a service name or a time range.
+```
+claude mcp add --transport http middle-monitor https://YOUR_HOST/api/v1/mcp --header "Authorization: Bearer YOUR_API_KEY"
+```
+
+## What it sends
+
+- The plugin runs nothing on your computer. Claude calls one address, `https://api.middlemonitor.io/api/v1/mcp`, with your API key and the filters it chose, such as a service name or a time range.
 - It reads, and never changes your monitoring configuration. The one request that is not a plain read is `explain_error`, which asks Middle Monitor to write and cache an explanation. Middle Monitor may use a language model hosted by Groq for it, and sends the error name and message, file and line, service name, timestamp, and the method and URL of the failing request. It adds what surrounds the error: recent event messages, the names of related services and checks and the hosts they target, failing trace steps, and traffic figures. Log contents, request bodies and headers are not sent. See the [privacy policy](https://middlemonitor.io/privacy).
-- An organization API key can write to the Middle Monitor API. The plugin refuses to, but the key itself is not limited, so treat it as a write credential. Claude Code keeps it in its credential store.
+- An organization API key can write to the Middle Monitor API. These tools do not, but the key itself is not limited, so treat it as a write credential. Claude Code keeps it in its credential store.
 - What the tools return enters your conversation with Claude, including log lines and error messages.
 
 ## Support
