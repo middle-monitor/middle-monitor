@@ -52,8 +52,31 @@ func (s *querySpec) normalize(q string) string {
 		segments[i] = s.aliasRe.ReplaceAllStringFunc(segments[i], func(m string) string {
 			return s.aliases[strings.TrimSuffix(m, ":")] + ":"
 		})
+		segments[i] = levelRe.ReplaceAllStringFunc(segments[i], anyCaseLevel)
 	}
 	return strings.Join(segments, `"`)
+}
+
+// Levels are indexed as keywords, in upper case by the SDKs, while people and
+// agents type status:error.
+var levelRe = regexp.MustCompile(`\b(?:severity_text|status_code):[A-Za-z_]+\*?`)
+
+func anyCaseLevel(facet string) string {
+	field, level, _ := strings.Cut(facet, ":")
+	levels := levelSpellings(level)
+	if len(levels) == 1 {
+		return facet
+	}
+	return field + ":(" + strings.Join(levels, " OR ") + ")"
+}
+
+// levelSpellings keeps the level as typed next to its upper case form: a client
+// may have sent it in lower case.
+func levelSpellings(level string) []string {
+	if upper := strings.ToUpper(level); upper != level {
+		return []string{level, upper}
+	}
+	return []string{level}
 }
 
 // clause returns the OpenSearch clause for a query, or nil when it is empty.

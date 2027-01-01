@@ -282,7 +282,7 @@
           "type": "string"
         },
         "step": {
-          "description": "bucket width such as 1m or 5m",
+          "description": "bucket width in seconds, such as 300",
           "type": "string"
         },
         "host_id": {

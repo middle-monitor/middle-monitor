@@ -15,6 +15,8 @@ func TestNormalizeLogQueryRewritesDatadogAliases(t *testing.T) {
 	}{
 		{"service alias", "service:checkout", "service_name:checkout"},
 		{"status and severity both mean severity_text", "status:ERROR severity:WARN", "severity_text:ERROR severity_text:WARN"},
+		{"level typed in lower case", "status:error -severity:info", "severity_text:(error OR ERROR) -severity_text:(info OR INFO)"},
+		{"lower case level in a quoted phrase", `"status:error"`, `"status:error"`},
 		{"host alias", "host:web-01", "hostname:web-01"},
 		{"real field names pass through", "service_name:x severity_text:Y hostname:z", "service_name:x severity_text:Y hostname:z"},
 		{"alias inside operators and parens", "-service:web (status:ERROR OR status:WARN)", "-service_name:web (severity_text:ERROR OR severity_text:WARN)"},

@@ -16,6 +16,7 @@ func TestNormalizeTraceQueryRewritesDatadogAliases(t *testing.T) {
 		{"service alias", "service:catalog-service", "service_name:catalog-service"},
 		{"operation alias", "operation:GET", "operation_name:GET"},
 		{"status alias", "status:ERROR", "status_code:ERROR"},
+		{"status typed in lower case", "status:error", "status_code:(error OR ERROR)"},
 		{"kind alias", "kind:SPAN_KIND_SERVER", "span_kind:SPAN_KIND_SERVER"},
 		{"host alias", "host:web-01", "hostname:web-01"},
 		{"real field names pass through", "span_id:abc parent_span_id:def", "span_id:abc parent_span_id:def"},
