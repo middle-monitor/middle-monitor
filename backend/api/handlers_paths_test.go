@@ -19,6 +19,7 @@ func TestSubmitErrorEchoesTheStoredError(t *testing.T) {
 	defer db.Close()
 	mock.MatchExpectationsInOrder(false)
 
+	expectTokenOrg(mock, 3)
 	mock.ExpectQuery("INSERT INTO application_errors").
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(77)))
 	// The alert lookup runs in the background and may or may not land.
@@ -28,7 +29,7 @@ func TestSubmitErrorEchoesTheStoredError(t *testing.T) {
 
 	body := `{"name":"panic","message":"boom","file":"main.go","service":"api"}`
 	rec := httptest.NewRecorder()
-	handleSubmitError(db, nil)(rec, httptest.NewRequest("POST", "/api/v1/errors", strings.NewReader(body)))
+	handleSubmitError(db, nil)(rec, tokenRequest("/api/v1/errors", body))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body.String())

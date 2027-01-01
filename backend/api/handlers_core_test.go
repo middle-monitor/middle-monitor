@@ -73,10 +73,6 @@ func TestResolveIngestOrg(t *testing.T) {
 func TestSubmitErrorRequiresACompletePayload(t *testing.T) {
 	db, mock, _ := sqlmock.New()
 	defer db.Close()
-	mock.MatchExpectationsInOrder(false)
-	for i := 0; i < 4; i++ {
-		mock.ExpectQuery(".*").WillReturnError(errNoRows())
-	}
 
 	cases := map[string]string{
 		"not json":        `{`,
@@ -86,33 +82,68 @@ func TestSubmitErrorRequiresACompletePayload(t *testing.T) {
 		"missing service": `{"name":"n","message":"m","file":"f"}`,
 	}
 	for name, body := range cases {
+		expectTokenOrg(mock, 3)
 		rec := httptest.NewRecorder()
-		handleSubmitError(db, nil)(rec, httptest.NewRequest("POST", "/api/v1/errors", strings.NewReader(body)))
+		handleSubmitError(db, nil)(rec, tokenRequest("/api/v1/errors", body))
 		if rec.Code != http.StatusBadRequest {
 			t.Fatalf("%s: status %d, want 400", name, rec.Code)
 		}
 	}
 }
 
-// A payload authenticated with a service token is stored in that token's org,
-// never in the one the body claims.
-func TestSubmitErrorUsesTheTokenOrgNotTheBody(t *testing.T) {
+// Anyone can reach these endpoints: without a valid token, a caller could write
+// into any organization by naming it in the body.
+func TestIngestRejectsCallersWithoutAValidToken(t *testing.T) {
+	body := `{"name":"panic","message":"m","file":"f","service":"s","organization_id":999}`
+	for _, auth := range []string{"", "Bearer ", "Bearer nope"} {
+		db, mock, _ := sqlmock.New()
+		defer db.Close()
+		mock.MatchExpectationsInOrder(false)
+		for i := 0; i < 6; i++ {
+			mock.ExpectQuery("SELECT").WillReturnError(errNoRows())
+		}
+
+		handlers := map[string]http.HandlerFunc{
+			"errors":  handleSubmitError(db, nil),
+			"metrics": handleSubmitMetrics(db),
+		}
+		for name, handler := range handlers {
+			req := httptest.NewRequest("POST", "/x", strings.NewReader(body))
+			req.Header.Set("Authorization", auth)
+			rec := httptest.NewRecorder()
+			handler(rec, req)
+			if rec.Code != http.StatusUnauthorized {
+				t.Fatalf("%s with %q: status %d, want 401", name, auth, rec.Code)
+			}
+		}
+	}
+}
+
+// A payload is stored in its token's org, never in the one the body claims.
+func TestIngestUsesTheTokenOrgNotTheBody(t *testing.T) {
 	db, mock, _ := sqlmock.New()
 	defer db.Close()
 	mock.MatchExpectationsInOrder(false)
 
-	mock.ExpectQuery("SELECT organization_id FROM services").
-		WillReturnRows(sqlmock.NewRows([]string{"organization_id"}).AddRow(int64(3)))
-	mock.ExpectQuery("INSERT INTO application_errors").WillReturnError(errors.New("db down"))
-
-	body := `{"name":"panic","message":"m","file":"f","service":"s","organization_id":999,"http_method":"GET","http_url":"http://x/"}`
-	req := httptest.NewRequest("POST", "/api/v1/errors", strings.NewReader(body))
-	req.Header.Set("Authorization", "Bearer svc-token")
+	expectTokenOrg(mock, 3)
+	mock.ExpectQuery("INSERT INTO application_errors").
+		WithArgs(anyArgsAfterOrg(3, 13)...).
+		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
 	rec := httptest.NewRecorder()
-	handleSubmitError(db, nil)(rec, req)
+	handleSubmitError(db, nil)(rec, tokenRequest("/api/v1/errors",
+		`{"name":"panic","message":"m","file":"f","service":"s","organization_id":999,"http_method":"GET","http_url":"http://x/"}`))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("errors: status %d: %s", rec.Code, rec.Body.String())
+	}
 
-	if rec.Code != http.StatusInternalServerError {
-		t.Fatalf("status %d, want 500: %s", rec.Code, rec.Body.String())
+	expectTokenOrg(mock, 3)
+	mock.ExpectQuery("INSERT INTO system_metrics").
+		WithArgs(anyArgsAfterOrg(3, 7)...).
+		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(int64(1)))
+	rec = httptest.NewRecorder()
+	handleSubmitMetrics(db)(rec, tokenRequest("/api/v1/metrics", `{"service":"s","organization_id":999}`))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("metrics: status %d: %s", rec.Code, rec.Body.String())
 	}
 }
 
@@ -247,7 +278,6 @@ func TestMalformedBodiesAreRejected(t *testing.T) {
 		{"create host group", handleCreateHostGroup(db), nil},
 		{"update host group", handleUpdateHostGroup(db), map[string]string{"id": "4"}},
 		{"assign host group", handleAssignHostGroup(db), map[string]string{"id": "4"}},
-		{"submit metrics", handleSubmitMetrics(db), nil},
 		{"submit service", handleSubmitService(db), nil},
 		{"update service", handleUpdateService(db), map[string]string{"id": "4"}},
 		{"submit event", handleSubmitEvent(db), nil},
@@ -344,17 +374,20 @@ func TestLinkSuggestionsRequireAService(t *testing.T) {
 func TestSubmitMetricsRequiresAService(t *testing.T) {
 	db, mock, _ := sqlmock.New()
 	defer db.Close()
-	mock.MatchExpectationsInOrder(false)
-	mock.ExpectQuery(".*").WillReturnError(errors.New("db down"))
 
-	rec := httptest.NewRecorder()
-	handleSubmitMetrics(db)(rec, orgRequest("POST", "/x", `{"metric_type":"cpu"}`, nil))
-	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("status %d, want 400", rec.Code)
+	for _, body := range []string{`{`, `{"metric_type":"cpu"}`} {
+		expectTokenOrg(mock, 3)
+		rec := httptest.NewRecorder()
+		handleSubmitMetrics(db)(rec, tokenRequest("/api/v1/metrics", body))
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("%s: status %d, want 400", body, rec.Code)
+		}
 	}
 
-	rec = httptest.NewRecorder()
-	handleSubmitMetrics(db)(rec, orgRequest("POST", "/x", `{"service":"api","metric_type":"cpu"}`, nil))
+	expectTokenOrg(mock, 3)
+	mock.ExpectQuery("INSERT INTO system_metrics").WillReturnError(errors.New("db down"))
+	rec := httptest.NewRecorder()
+	handleSubmitMetrics(db)(rec, tokenRequest("/api/v1/metrics", `{"service":"api","metric_type":"cpu"}`))
 	if rec.Code != http.StatusInternalServerError {
 		t.Fatalf("status %d, want 500", rec.Code)
 	}
