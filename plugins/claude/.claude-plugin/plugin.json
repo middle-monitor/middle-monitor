@@ -1,0 +1,44 @@
+{
+  "name": "middle-monitor",
+  "displayName": "Middle Monitor",
+  "version": "0.1.0",
+  "description": "Ask why production is broken: Claude reads your incidents, errors, logs, traces and metrics from Middle Monitor and names the likely cause.",
+  "author": {
+    "name": "Middle Monitor",
+    "email": "contact@middlemonitor.io",
+    "url": "https://middlemonitor.io"
+  },
+  "homepage": "https://middlemonitor.io/?utm_source=claude-plugin",
+  "repository": "https://github.com/middle-monitor/middle-monitor",
+  "license": "MIT",
+  "keywords": ["monitoring", "observability", "incidents", "logs", "traces", "uptime"],
+  "icon": "./logo.png",
+  "documentationUrl": "https://middlemonitor.io/docs?utm_source=claude-plugin#mcp-setup",
+  "supportUrl": "https://middlemonitor.io/contact",
+  "privacyPolicyUrl": "https://middlemonitor.io/privacy",
+  "termsOfServiceUrl": "https://middlemonitor.io/terms",
+  "network": {
+    "hosts": ["api.middlemonitor.io"]
+  },
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "API key",
+      "description": "Organization API key, created in Middle Monitor under Settings > API Keys",
+      "sensitive": true,
+      "required": true
+    },
+    "org_slug": {
+      "type": "string",
+      "title": "Organization slug",
+      "description": "The part after /organizations/ in your dashboard URL",
+      "required": true
+    },
+    "base_url": {
+      "type": "string",
+      "title": "API URL",
+      "description": "Change it only for a self-hosted instance",
+      "default": "https://api.middlemonitor.io"
+    }
+  }
+}
