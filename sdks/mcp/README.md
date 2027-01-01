@@ -104,7 +104,8 @@ needs an `NPM_TOKEN` repository secret with publish rights on the
 fix ships as a new version.
 
 `server.json` is the entry in the official MCP registry. Bump both of its
-`version` fields along with `package.json` (a test compares them). Once the
+`version` fields along with `package.json`, and copy it into
+`frontend/public/.well-known/ai-catalog.json` (a test compares all three). Once the
 version is live on npm, publish the entry from the Actions tab with
 `.github/workflows/publish-mcp-registry.yml`, on `main`.
 
