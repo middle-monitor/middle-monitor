@@ -190,7 +190,7 @@
       "q7": "Existe-t-il une alternative à Pingdom, UptimeRobot ou Better Stack pour le monitoring de disponibilité ?",
       "a7": "Middle Monitor inclut des checks HTTP, ping, SQL, certificat et SNMP avec alerting sur incidents dans la même plateforme que vos traces et logs, sans avoir besoin d'un outil de disponibilité séparé comme Pingdom, UptimeRobot ou Better Stack.",
       "q8": "Quelles données sont envoyées à l'IA pour l'analyse de cause racine ?",
-      "a8": "Une charge utile minimale, envoyée à Groq : le nom et le message de l'erreur, le fichier et la ligne, le nom du service, l'horodatage, ainsi que la méthode et l'URL HTTP de la requête en échec — plus le statut, le type et la cible d'un check en échec. Les corps de requêtes, les en-têtes HTTP et les identifiants d'organisation sont retirés avant l'appel, et le contenu des logs n'est jamais transmis : seul leur nombre l'est. Les explications d'infrastructure comme la saturation CPU ou disque sont produites par des règles déterministes et n'atteignent jamais un modèle.",
+      "a8": "Une charge utile minimale, envoyée à Groq : le nom et le message de l'erreur, le fichier et la ligne, le nom du service, l'horodatage, ainsi que la méthode et l'URL HTTP de la requête en échec — plus le statut, le message, le type et la cible d'un check en échec. S'y ajoute le contexte : les messages des événements récents, les noms des services et checks liés, les étapes de trace en échec et des chiffres de trafic. Les corps de requêtes, les en-têtes HTTP et les identifiants d'organisation sont retirés avant l'appel, et le contenu des logs n'est jamais transmis : seul leur nombre l'est. Les explications d'infrastructure comme la saturation CPU ou disque sont produites par des règles déterministes et n'atteignent jamais un modèle.",
       "q9": "Middle Monitor est-il open source ? Puis-je l'héberger moi-même ?",
       "a9": "Le code est public sans être open source au sens strict, et oui, vous pouvez l'héberger vous-même. La plateforme et l'agent sont sur GitHub (github.com/middle-monitor/middle-monitor) sous licence FSL-1.1-ALv2 : libre d'utilisation, de modification et d'auto-hébergement pour tout usage sauf un service commercial concurrent, et chaque version passe sous Apache 2.0 au bout de deux ans. Les SDK et le provider Terraform sont sous licence MIT. Un seul fichier Docker Compose démarre toute la stack, et une instance auto-hébergée n'a aucune limite de plan."
     },
@@ -2421,7 +2421,7 @@
     "read_only": "Cette démo est en lecture seule."
   },
   "legal": {
-    "updated": "Dernière mise à jour : 2 décembre 2026",
+    "updated": "Dernière mise à jour : 2 janvier 2027",
     "contact_cta": "Des questions ? Contactez-nous.",
     "notice": {
       "title": "Mentions légales",
@@ -2431,7 +2431,7 @@
       "contact_title": "Contact",
       "contact_body": "Pour toute question sur le service, y compris les demandes juridiques, de facturation ou de confidentialité, utilisez le formulaire de contact du site. Nous répondons à chaque message dans les meilleurs délais.",
       "hosting_title": "Hébergement",
-      "hosting_body": "La plateforme et l'ensemble des données clients sont hébergés sur des serveurs situés dans l'Union européenne. Les données ne quittent pas l'Union européenne dans le cadre du fonctionnement normal du service.",
+      "hosting_body": "La plateforme et l'ensemble des données clients sont hébergés sur des serveurs situés dans l'Union européenne. Les explications par IA font exception : les données listées dans la politique de confidentialité sont envoyées à Groq, aux États-Unis.",
       "ip_title": "Propriété intellectuelle",
       "ip_body": "Le nom Middle Monitor, le logo et le contenu de ce site sont la propriété de l'éditeur. Les SDK et l'agent de supervision sont distribués sous la licence publiée dans leurs dépôts de code respectifs."
     },
@@ -2451,11 +2451,11 @@
       "analytics_title": "Mesure d'audience",
       "analytics_body": "Nous mesurons l'audience du site avec un outil auto-hébergé et sans cookies. Il ne collecte que des données agrégées (pages vues, provenance, famille de navigateur) et ne peut ni vous identifier ni vous suivre sur d'autres sites. Aucune donnée n'est partagée avec des régies publicitaires.",
       "hosting_title": "Où vos données sont stockées",
-      "hosting_body": "Toutes les données clients sont stockées et traitées sur des serveurs situés dans l'Union européenne.",
+      "hosting_body": "Toutes les données clients sont stockées sur des serveurs situés dans l'Union européenne, et y sont traitées, sauf ce que les explications par IA envoient à Groq, aux États-Unis (voir Partage et sous-traitants).",
       "retention_title": "Durée de conservation",
       "retention_body": "La télémétrie est conservée selon votre offre (7 jours en offre Free, 30 jours en Pro, configurable sur les offres sur mesure) puis supprimée automatiquement.\nLes données de compte sont conservées tant que votre compte existe et supprimées à sa fermeture. Les pièces de facturation sont conservées pendant la durée légale.",
       "sharing_title": "Partage et sous-traitants",
-      "sharing_body": "Nous ne vendons jamais de données personnelles. Nous ne partageons des données qu'avec les sous-traitants nécessaires au fonctionnement du service :\n- Stripe, pour le traitement des paiements ;\n- notre prestataire d'emails transactionnels, pour l'envoi des alertes et des emails de compte.\nChaque sous-traitant ne reçoit que les données nécessaires à son rôle.",
+      "sharing_body": "Nous ne vendons jamais de données personnelles. Nous ne partageons des données qu'avec les sous-traitants nécessaires au fonctionnement du service :\n- Stripe, pour le traitement des paiements ;\n- notre prestataire d'emails transactionnels, pour l'envoi des alertes et des emails de compte ;\n- Groq (États-Unis), qui fait tourner le modèle de langage des explications par IA.\nChaque sous-traitant ne reçoit que les données nécessaires à son rôle.\nRien n'est envoyé à Groq tant que personne ne demande l'explication d'une erreur ou d'un check en échec, depuis le tableau de bord ou l'API. Nous envoyons alors : le nom et le message de l'erreur, le fichier et la ligne, le nom du service, l'heure, ainsi que la méthode et l'URL de la requête en échec ; ou le statut, le message, le type et la cible du check en échec. Nous y ajoutons le contexte : les messages des événements récents, les noms des services et checks liés et les hôtes qu'ils ciblent, les étapes de trace en échec et des chiffres de trafic. Nous n'envoyons ni le contenu des logs, ni les corps de requêtes, ni les en-têtes HTTP, ni l'identifiant de votre organisation. Les messages d'erreur, les URL et les messages d'événements peuvent contenir des données personnelles si vos applications y en mettent. Certaines explications viennent de règles fixes et n'envoient rien.\nL'outil Uptime Roast envoie aussi à Groq les résultats de ses vérifications publiques du site que vous saisissez. Les instances auto-hébergées utilisent le fournisseur de modèle qu'elles configurent, ou aucun.",
       "security_title": "Sécurité",
       "security_body": "Tous les échanges avec et au sein de la plateforme utilisent TLS. Les mots de passe sont hachés, l'accès API est authentifié par des tokens à portée limitée et l'accès aux systèmes de production est restreint.",
       "cookies_title": "Cookies et stockage local",
