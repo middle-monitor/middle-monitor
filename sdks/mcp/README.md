@@ -86,6 +86,10 @@ npm test
 npm run build
 ```
 
+The Claude plugin in `plugins/claude` runs the same tools from one file without
+dependencies. After a change in `src`, regenerate it with `npm run build:plugin`
+(a test fails otherwise) and raise `version` in its `plugin.json`.
+
 ## Releasing
 
 The package versions independently of the Middle Monitor images and Helm chart,

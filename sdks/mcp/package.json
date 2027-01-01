@@ -37,7 +37,8 @@
     "build": "tsc",
     "test": "vitest run",
     "lint": "tsc --noEmit",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "build:plugin": "node plugin/build.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -45,6 +46,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   }
