@@ -199,7 +199,7 @@ export function registerTools(server: McpServer, client: MiddleMonitorClient): v
         metric: z.string().describe("name from list_metric_names"),
         aggregation: z.string().optional().describe("avg, sum, min, max or count"),
         group_by: z.string().optional().describe("label key to split the series on"),
-        step: z.string().optional().describe("bucket width such as 1m or 5m"),
+        step: z.string().optional().describe("bucket width in seconds, such as 300"),
         host_id: z.string().optional(),
         host_group_id: z.string().optional(),
         start: z.string().optional().describe(TIME_HINT),

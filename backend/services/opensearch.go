@@ -804,7 +804,7 @@ func (s *OpenSearchService) SearchLogs(query string, service string, severity st
 	}
 	if severity != "" {
 		mustClauses = append(mustClauses, map[string]interface{}{
-			"term": map[string]string{"severity_text": severity},
+			"terms": map[string]interface{}{"severity_text": levelSpellings(severity)},
 		})
 	}
 	for field, value := range extraFilters {
@@ -873,7 +873,7 @@ func (s *OpenSearchService) SearchLogsDatadog(rawQuery, service, severity string
 	}
 	if severity != "" {
 		mustClauses = append(mustClauses, map[string]interface{}{
-			"term": map[string]string{"severity_text": severity},
+			"terms": map[string]interface{}{"severity_text": levelSpellings(severity)},
 		})
 	}
 	if startTime != "" && endTime != "" {
