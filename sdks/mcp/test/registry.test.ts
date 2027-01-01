@@ -21,4 +21,10 @@ describe("server.json", () => {
   it("keeps the description within the registry limit", () => {
     expect(server.description.length).toBeLessThanOrEqual(100);
   });
+
+  // Directories read the site's catalog, so a stale copy would advertise an old version.
+  it("is the entry the site's AI catalog publishes", () => {
+    const catalog = read("../../frontend/public/.well-known/ai-catalog.json");
+    expect(catalog.entries[0].data).toEqual(server);
+  });
 });
