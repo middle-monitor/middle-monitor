@@ -190,7 +190,7 @@
       "q7": "Is there an alternative to Pingdom, UptimeRobot or Better Stack for uptime monitoring?",
       "a7": "Middle Monitor includes HTTP, ping, SQL, certificate and SNMP checks with incident alerting in the same platform as your traces and logs, so you don't need a separate uptime tool like Pingdom, UptimeRobot or Better Stack.",
       "q8": "What data is sent to the AI for root cause analysis?",
-      "a8": "A minimal payload, sent to Groq: the error name and message, file and line, service name, timestamp, and the HTTP method and URL of the failing request — plus the status, type and target of a failing check. Request bodies, HTTP headers and organization identifiers are stripped before the call, and log contents are never transmitted: only their count is. Infrastructure explanations such as CPU or disk saturation are produced by deterministic rules and never reach a model at all.",
+      "a8": "A minimal payload, sent to Groq: the error name and message, file and line, service name, timestamp, and the HTTP method and URL of the failing request — plus the status, message, type and target of a failing check. It comes with its surroundings: recent event messages, the names of related services and checks, failing trace steps and traffic figures. Request bodies, HTTP headers and organization identifiers are stripped before the call, and log contents are never transmitted: only their count is. Infrastructure explanations such as CPU or disk saturation are produced by deterministic rules and never reach a model at all.",
       "q9": "Is Middle Monitor open source? Can I self-host it?",
       "a9": "It is source-available rather than open source, and yes, you can self-host it. The platform and the agent are on GitHub (github.com/middle-monitor/middle-monitor) under the FSL-1.1-ALv2 license: free to use, modify and self-host for any purpose except offering it as a competing commercial service, and each release becomes Apache 2.0 after two years. The SDKs and the Terraform provider are MIT-licensed. One Docker Compose file starts the whole stack, and a self-hosted instance has no plan limits."
     },
@@ -2421,7 +2421,7 @@
     "read_only": "This demo is read-only."
   },
   "legal": {
-    "updated": "Last updated: December 2, 2026",
+    "updated": "Last updated: January 2, 2027",
     "contact_cta": "Questions? Contact us.",
     "notice": {
       "title": "Legal Notice",
@@ -2431,7 +2431,7 @@
       "contact_title": "Contact",
       "contact_body": "For any question about the service, including legal, billing and privacy requests, use the contact form on this site. We answer every message as soon as possible.",
       "hosting_title": "Hosting",
-      "hosting_body": "The platform and all customer data are hosted on servers located in the European Union. Data does not leave the European Union in the normal operation of the service.",
+      "hosting_body": "The platform and all customer data are hosted on servers located in the European Union. AI explanations are the exception: the data listed in the privacy policy is sent to Groq, in the United States.",
       "ip_title": "Intellectual property",
       "ip_body": "The Middle Monitor name, logo and the content of this website are the property of the publisher. The SDKs and the monitoring agent are distributed under the license published in their respective source repositories."
     },
@@ -2451,11 +2451,11 @@
       "analytics_title": "Analytics",
       "analytics_body": "We measure site traffic with a self-hosted, cookieless analytics tool. It collects aggregated usage data only (pages viewed, referrer, browser family) and cannot identify you or follow you across other sites. No data is shared with advertising networks.",
       "hosting_title": "Where your data is stored",
-      "hosting_body": "All customer data is stored and processed on servers located in the European Union.",
+      "hosting_body": "All customer data is stored on servers located in the European Union, and processed there except for what AI explanations send to Groq, in the United States (see Sharing and subprocessors).",
       "retention_title": "Data retention",
       "retention_body": "Telemetry is retained according to your plan (7 days on the Free plan, 30 days on Pro, configurable on custom plans) and is then deleted automatically.\nAccount data is kept for as long as your account exists and deleted when the account is closed. Invoicing records are kept for the duration required by law.",
       "sharing_title": "Sharing and subprocessors",
-      "sharing_body": "We never sell personal data. We share data only with the subprocessors needed to run the service:\n- Stripe, for payment processing;\n- our transactional email provider, to deliver alert and account emails.\nEach subprocessor only receives the data required for its role.",
+      "sharing_body": "We never sell personal data. We share data only with the subprocessors needed to run the service:\n- Stripe, for payment processing;\n- our transactional email provider, to deliver alert and account emails;\n- Groq (United States), which runs the language model behind AI explanations.\nEach subprocessor only receives the data required for its role.\nNothing is sent to Groq until someone asks for the explanation of an error or a failed check, in the dashboard or through the API. We then send: the error name and message, file and line, service name, time, and the method and URL of the failing request; or the status, message, type and target of the failed check. We add what surrounds it: recent event messages, the names of related services and checks and the hosts they target, failing trace steps, and traffic figures. We do not send log contents, request bodies, HTTP headers or your organization identifier. Error messages, URLs and event messages can contain personal data if your applications put it there. Some explanations come from fixed rules and send nothing.\nThe Uptime Roast tool also sends Groq the results of its public checks on the site you enter. Self-hosted instances use the model provider they configure, or none.",
       "security_title": "Security",
       "security_body": "All traffic to and inside the platform uses TLS. Passwords are hashed, API access is authenticated with scoped tokens, and access to production systems is restricted.",
       "cookies_title": "Cookies and local storage",
