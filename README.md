@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="https://middlemonitor.io/demo"><b>Live demo</b></a> (no sign-up) ·
+  <a href="sdks/mcp">MCP server</a> ·
   <a href="https://middlemonitor.io/docs">Docs</a> ·
   <a href="#self-hosting">Self-hosting</a> ·
   <a href="https://middlemonitor.io">Website</a>
@@ -31,6 +32,9 @@ the full product: run it yourself, or use the hosted version at
 
 ## What it does
 
+- **MCP server**: point Claude Code, Cursor or any MCP client at your own production and
+  let it read health, incidents, errors, logs, traces and metrics itself, read-only
+  ([docs](https://middlemonitor.io/docs#mcp-setup)).
 - **Checks**: HTTP, ping, SQL, TLS certificates and SNMP, run on a schedule from the backend.
 - **Nagios plugins**: the agent's collector mode runs your existing Nagios-compatible plugins,
   including check_nrpe for machines only a satellite can reach ([docs](https://middlemonitor.io/docs#zone-collector)).
@@ -105,10 +109,11 @@ browser ──> frontend (React) ──> api ───────────�
 | `agent/`    | Host agent, served as binaries by the API |
 | `deploy/self-hosted/` | Docker Compose stack with a Caddy entry point |
 | `deploy/helm/` | Helm chart for Kubernetes |
+| `sdks/mcp/` | MCP server, so a coding agent can read the telemetry |
 
 ## SDKs and integrations
 
-Each lives in its own repository:
+The SDKs each live in their own repository; the MCP server lives here:
 
 | SDK | Install |
 | --- | --- |
@@ -118,6 +123,7 @@ Each lives in its own repository:
 | [Python](https://github.com/middle-monitor/sdk-python) | `pip install middle-monitor-sdk` |
 | [Rust](https://github.com/middle-monitor/sdk-rust) | see the repository README |
 | [Terraform provider](https://github.com/middle-monitor/terraform-provider-middmonitor) | `middle-monitor/middmonitor` |
+| [MCP server](sdks/mcp) | `npx -y @middle-monitor/mcp` |
 
 ## Development
 

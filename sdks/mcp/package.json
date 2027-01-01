@@ -1,0 +1,51 @@
+{
+  "name": "@middle-monitor/mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.middle-monitor/middle-monitor",
+  "description": "Model Context Protocol server for Middle Monitor: let a coding agent read your production telemetry",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "middle-monitor-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/middle-monitor/middle-monitor.git",
+    "directory": "sdks/mcp"
+  },
+  "homepage": "https://middlemonitor.io",
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "observability",
+    "monitoring",
+    "middle-monitor"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

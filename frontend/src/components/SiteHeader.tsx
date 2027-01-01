@@ -40,6 +40,9 @@ export function SiteHeader({ active, leadingActions, trailingActions }: SiteHead
         </Link>
 
         <nav className='site-nav'>
+          <a href='/#mcp' className='site-nav-link site-nav-secondary'>
+            {t('home.nav.mcp')}
+          </a>
           <a href='/#platform' className='site-nav-link site-nav-secondary'>
             {t('home.nav.platform')}
           </a>

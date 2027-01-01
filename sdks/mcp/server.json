@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.middle-monitor/middle-monitor",
+  "title": "Middle Monitor",
+  "description": "Read your production health, incidents, errors, logs, traces and metrics from a coding agent.",
+  "websiteUrl": "https://middlemonitor.io/docs?utm_source=mcp-registry#mcp-setup",
+  "repository": {
+    "url": "https://github.com/middle-monitor/middle-monitor",
+    "source": "github",
+    "subfolder": "sdks/mcp"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@middle-monitor/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MM_API_KEY",
+          "description": "Organization API key, created in Settings > API keys",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "MM_ORG_SLUG",
+          "description": "Organization slug, as shown in the dashboard URL",
+          "isRequired": true
+        },
+        {
+          "name": "MM_BASE_URL",
+          "description": "API URL of a self-hosted instance",
+          "default": "https://api.middlemonitor.io"
+        }
+      ]
+    }
+  ]
+}

@@ -43,6 +43,7 @@ function cleanText(raw) {
   return raw
     .replace(/\{'\s*'\}/g, ' ')
     .replace(/\{t\('([^']+)'\)\}/g, (_, key) => translate(key))
+    .replace(/\{API_URL\}/g, API_URL)
     .replace(/\{`([^`]*)`\}/g, '$1')
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
     .replace(/<[^>]*>/g, ' ')
@@ -133,8 +134,16 @@ function extract() {
     nextPara.lastIndex = index;
     const para = nextPara.exec(view);
 
+    // A <section className='doc-section'> is a chapter, not a documented block:
+    // its own heading and intro belong to no section file, and without this the
+    // parser would file them under whichever block came last.
+    const nextChapter = /<section id='[a-z0-9-]+' className='doc-section'>/g;
+    nextChapter.lastIndex = index;
+    const chapter = nextChapter.exec(view);
+
     const candidates = [
       nextSection && sectionIds.has(nextSection[1]) ? { kind: 'section', at: nextSection.index, m: nextSection } : null,
+      chapter ? { kind: 'chapter', at: chapter.index, m: chapter } : null,
       heading ? { kind: 'heading', at: heading.index, m: heading } : null,
       nextCode !== -1 ? { kind: 'code', at: nextCode } : null,
       (() => {
@@ -149,6 +158,12 @@ function extract() {
     if (candidates.length === 0) break;
     candidates.sort((a, b) => a.at - b.at);
     const next = candidates[0];
+
+    if (next.kind === 'chapter') {
+      current = null;
+      index = next.at + next.m[0].length;
+      continue;
+    }
 
     if (next.kind === 'section') {
       current = next.m[1];

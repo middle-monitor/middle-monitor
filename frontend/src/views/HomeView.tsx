@@ -58,6 +58,12 @@ const SOCIAL_LINKS: { label: string; href: string; icon: IconType }[] = [
   { label: 'DEV', href: 'https://dev.to/middlemonitor', icon: SiDevdotto },
 ];
 
+const MCP_LINES = [
+  '$ export MM_API_KEY=mm_your_key MM_ORG_SLUG=your-org',
+  '$ claude mcp add middle-monitor -- npx -y @middle-monitor/mcp',
+  '# then ask: why is checkout slow since the 14:12 deploy?',
+];
+
 const SELF_HOST_LINES = [
   '$ git clone https://github.com/middle-monitor/middle-monitor.git',
   '$ cd middle-monitor/deploy/self-hosted',
@@ -105,7 +111,7 @@ export default function HomeView() {
   ];
 
   // SDK snippets are code samples — kept untranslated on purpose. Package names
-  // and the global API mirror the SDK_REPOS table in DocumentationView.
+  // and the global API mirror the SDK repository table in DocumentationView.
   const SDK_LANGS = [
     {
       name: 'Go',
@@ -299,6 +305,77 @@ export default function HomeView() {
           <span className='mm-trust-logo'>Rust</span>
           <span className='mm-trust-logo'>Docker</span>
           <span className='mm-trust-logo'>Kubernetes</span>
+        </div>
+      </section>
+
+      {/* MCP: the first argument, before the platform tour */}
+      <section id='mcp' className='mm-integration'>
+        <div className='mm-container mm-integration-grid'>
+          <div className='mm-integration-text'>
+            <span className='mm-eyebrow'>{t('home.mcp.eyebrow')}</span>
+            <h2>
+              {t('home.mcp.title_1')}
+              <br />
+              <span className='mm-text-gradient'>{t('home.mcp.title_2')}</span>
+            </h2>
+            <p>{t('home.mcp.subtitle')}</p>
+            <ul className='mm-feature-list'>
+              <li>
+                <HiOutlineSquares2X2 className='mm-feat-icon' />{' '}
+                <span>{t('home.mcp.feature_tools')}</span>
+              </li>
+              <li>
+                <HiOutlineCommandLine className='mm-feat-icon' />{' '}
+                <span>{t('home.mcp.feature_clients')}</span>
+              </li>
+              <li>
+                <HiOutlineLockClosed className='mm-feat-icon' />{' '}
+                <span>{t('home.mcp.feature_readonly')}</span>
+              </li>
+            </ul>
+            <div className='mm-hero-ctas'>
+              <Link
+                to='/docs#mcp-tools'
+                className='mm-btn mm-btn-primary mm-btn-lg plausible-event-name=MCP+Docs'>
+                {t('home.mcp.cta_docs')}{' '}
+                <HiArrowRight className='mm-btn-icon-right' />
+              </Link>
+              <a
+                href={GITHUB_REPO}
+                target='_blank'
+                rel='noopener noreferrer'
+                className='mm-btn mm-btn-outline mm-btn-lg plausible-event-name=GitHub+Open'>
+                <SiGithub className='mm-btn-icon-left' />{' '}
+                {t('home.mcp.cta_github')}
+              </a>
+            </div>
+          </div>
+
+          <div className='mm-code-window'>
+            <div className='mm-code-header'>
+              <div className='mm-code-tabs'>
+                <span className='mm-code-tab active'>
+                  <HiOutlineCommandLine /> MCP
+                </span>
+              </div>
+            </div>
+            <div className='mm-code-body'>
+              {MCP_LINES.map((line) => (
+                <div key={line} className='mm-code-line'>
+                  {line.startsWith('$') ? (
+                    <>
+                      <span className='mm-prompt'>$</span>{' '}
+                      <span className='mm-cmd'>{line.slice(2)}</span>
+                    </>
+                  ) : line.startsWith('#') ? (
+                    <span className='mm-comment'>{line}</span>
+                  ) : (
+                    <span className='mm-cmd'>{line}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

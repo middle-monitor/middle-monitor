@@ -49,6 +49,15 @@ function homeBody() {
     <p>${esc(h.hero.subtitle)}</p>
     <p><a href="/get-started">${esc(h.hero.cta_start)}</a> &middot; <a href="/demo">${esc(h.hero.cta_demo)}</a></p>
     <section>
+      <h2>${esc(h.mcp.title_1)} ${esc(h.mcp.title_2)}</h2>
+      <p>${esc(h.mcp.subtitle)}</p>
+      <ul>
+        <li>${esc(h.mcp.feature_tools)}</li>
+        <li>${esc(h.mcp.feature_clients)}</li>
+        <li>${esc(h.mcp.feature_readonly)}</li>
+      </ul>
+    </section>
+    <section>
       <h2>${esc(h.platform.section_title_1)} ${esc(h.platform.section_title_2)}</h2>
       <p>${esc(h.platform.section_subtitle)}</p>
       <ul>

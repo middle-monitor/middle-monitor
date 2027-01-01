@@ -5,8 +5,8 @@
   "pages": {
     "home": {
       "path": "/",
-      "title": "Middle Monitor — Unified Observability for Your Whole Stack",
-      "description": "The unified observability platform that correlates traces, metrics, logs and errors so you find the root cause in seconds, not hours. OpenTelemetry-native."
+      "title": "Middle Monitor — Observability Your Coding Agent Can Read",
+      "description": "Observability with an MCP server: point Claude Code or Cursor at your production and it reads the incidents, logs, traces and host metrics itself. Uptime checks, APM and error tracking underneath. OpenTelemetry-native."
     },
     "pricing": {
       "path": "/pricing",

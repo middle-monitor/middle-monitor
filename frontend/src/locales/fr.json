@@ -84,6 +84,7 @@
   },
   "home": {
     "nav": {
+      "mcp": "MCP",
       "platform": "Plateforme",
       "features": "Fonctionnalités",
       "docs": "Documentation",
@@ -93,11 +94,11 @@
       "get_started": "Commencer"
     },
     "hero": {
-      "badge": "Middle Monitor — Accès anticipé",
-      "title_1": "Quand ça casse, vous obtenez",
-      "title_2": "la cause.",
-      "title_3": "Pas cinq dashboards à recouper.",
-      "subtitle": "Checks de disponibilité, traces, erreurs, logs et métriques système au même endroit. Des SDK Go, TypeScript, Python et Rust, un agent qui remonte toutes les 60 secondes, et une corrélation qui passe par des règles d'abord, un modèle ensuite.",
+      "badge": "Middle Monitor — serveur MCP disponible",
+      "title_1": "Branchez votre agent de code",
+      "title_2": "sur la production.",
+      "title_3": "Il lit les logs, les traces et les erreurs lui-même.",
+      "subtitle": "Middle Monitor fournit un serveur MCP : Claude Code, Cursor ou n'importe quel client MCP interroge vos incidents, vos logs, vos traces et vos métriques système en une commande. Dessous, la plateforme complète : checks de disponibilité, APM, suivi d'erreurs et un agent sur chaque hôte.",
       "cta_start": "Commencer le monitoring gratuitement",
       "cta_demo": "Voir la démo live",
       "cta_dashboard": "Aller au tableau de bord",
@@ -105,6 +106,17 @@
       "iso_log_info_auth": "INFO [auth] Utilisateur connecté",
       "iso_log_err_db": "ERR [db] Délai de connexion dépassé",
       "iso_log_info_payment": "INFO [payment] Traitement tx_987"
+    },
+    "mcp": {
+      "eyebrow": "Model Context Protocol",
+      "title_1": "Votre agent a écrit le code.",
+      "title_2": "Il peut maintenant le déboguer.",
+      "subtitle": "Une clé d'API d'organisation et deux variables d'environnement, et votre agent répond à \"pourquoi le paiement est lent depuis le déploiement\" à partir de vraie télémétrie, pas au jugé. Pas de plan entreprise, pas de SSO, pas de facturation à la requête.",
+      "feature_tools": "Neuf outils : santé, incidents, erreurs avec l'hôte derrière elles, recherche de logs et de traces, requêtes de métriques.",
+      "feature_clients": "Compatible Claude Code, Cursor et tout client MCP. Les instances auto-hébergées ajoutent une variable.",
+      "feature_readonly": "En lecture seule par construction : le serveur n'émet que des GET et refuse tout autre chemin.",
+      "cta_docs": "Voir les outils",
+      "cta_github": "Lire le code"
     },
     "trust": {
       "text": "Fonctionne avec ce que vous faites déjà tourner"
@@ -1202,6 +1214,10 @@
     "sidebar_api_desc": "Authentifiez-vous et appelez l'API REST de Middle Monitor.",
     "sidebar_api_auth": "Authentification",
     "sidebar_api_endpoints": "Endpoints principaux",
+    "sidebar_mcp": "Serveur MCP",
+    "sidebar_mcp_desc": "Donnez votre t\u00e9l\u00e9m\u00e9trie \u00e0 lire \u00e0 un agent de code.",
+    "sidebar_mcp_setup": "Configuration",
+    "sidebar_mcp_tools": "Outils",
     "sidebar_terraform": "Provider Terraform",
     "sidebar_terraform_desc": "Gérez Middle Monitor en Infrastructure-as-Code.",
     "sidebar_terraform_setup": "Configuration",

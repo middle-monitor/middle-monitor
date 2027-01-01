@@ -52,19 +52,6 @@ type CheckType =
 
 const GITHUB_ORG = 'https://github.com/middle-monitor';
 
-const SDK_REPOS = [
-  { label: 'Go', pkg: 'github.com/middle-monitor/sdk-go', url: `${GITHUB_ORG}/sdk-go` },
-  { label: 'Node.js', pkg: '@middle-monitor/sdk', url: `${GITHUB_ORG}/sdk-typescript` },
-  { label: 'Python', pkg: 'middle-monitor-sdk', url: `${GITHUB_ORG}/sdk-python` },
-  { label: 'Rust', pkg: 'middle-monitor-sdk', url: `${GITHUB_ORG}/sdk-rust` },
-  { label: 'Web (browser)', pkg: '@middle-monitor/web', url: `${GITHUB_ORG}/sdk-web` },
-  {
-    label: 'Terraform provider',
-    pkg: 'middle-monitor/middmonitor',
-    url: `${GITHUB_ORG}/terraform-provider-middmonitor`,
-  },
-];
-
 const CATEGORIES = [
   {
     id: 'demarrage',
@@ -231,6 +218,24 @@ const CATEGORIES = [
         id: 'api-endpoints',
         labelKey: 'docs.sidebar_api_endpoints',
         icon: HiOutlineDocumentText,
+      },
+    ],
+  },
+  {
+    id: 'mcp',
+    labelKey: 'docs.sidebar_mcp',
+    descKey: 'docs.sidebar_mcp_desc',
+    icon: HiOutlineCommandLine,
+    items: [
+      {
+        id: 'mcp-setup',
+        labelKey: 'docs.sidebar_mcp_setup',
+        icon: HiOutlineDocumentText,
+      },
+      {
+        id: 'mcp-tools',
+        labelKey: 'docs.sidebar_mcp_tools',
+        icon: HiOutlineCube,
       },
     ],
   },
@@ -2909,8 +2914,9 @@ service:
                   rel='noopener noreferrer'>
                   middle-monitor/middle-monitor
                 </a>
-                ), and every SDK and the Terraform provider are open source
-                under the MIT license:
+                ), and every SDK, the MCP server and the Terraform provider
+                are open source under the MIT license — the MCP server carries
+                its own license file inside the repository:
               </p>
               <table className='doc-param-table'>
                 <thead>
@@ -2921,22 +2927,104 @@ service:
                   </tr>
                 </thead>
                 <tbody>
-                  {SDK_REPOS.map((repo) => (
-                    <tr key={repo.url}>
-                      <td>{repo.label}</td>
-                      <td>
-                        <code>{repo.pkg}</code>
-                      </td>
-                      <td>
-                        <a
-                          href={repo.url}
-                          target='_blank'
-                          rel='noopener noreferrer'>
-                          {repo.url.replace('https://github.com/', '')}
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                  <tr>
+                    <td>Go</td>
+                    <td>
+                      <code>github.com/middle-monitor/sdk-go</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-go`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-go
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Node.js</td>
+                    <td>
+                      <code>@middle-monitor/sdk</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-typescript`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-typescript
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Python</td>
+                    <td>
+                      <code>middle-monitor-sdk</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-python`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-python
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Rust</td>
+                    <td>
+                      <code>middle-monitor-sdk</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-rust`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-rust
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Web (browser)</td>
+                    <td>
+                      <code>@middle-monitor/web</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/sdk-web`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/sdk-web
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>MCP server</td>
+                    <td>
+                      <code>@middle-monitor/mcp</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/middle-monitor/tree/main/sdks/mcp`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/middle-monitor, sdks/mcp
+                      </a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Terraform provider</td>
+                    <td>
+                      <code>middle-monitor/middmonitor</code>
+                    </td>
+                    <td>
+                      <a
+                        href={`${GITHUB_ORG}/terraform-provider-middmonitor`}
+                        target='_blank'
+                        rel='noopener noreferrer'>
+                        middle-monitor/terraform-provider-middmonitor
+                      </a>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -2961,7 +3049,10 @@ service:
               </div>
               <div className='doc-code-block'>
                 <div className='doc-code-header'>Installation</div>
-                <CodeBlock language='bash' code={'npm install @middle-monitor/web'} />
+                <CodeBlock
+                  language='bash'
+                  code={`npm install @middle-monitor/web`}
+                />
               </div>
               <div className='doc-code-block'>
                 <div className='doc-code-header'>Initialization</div>
@@ -7612,6 +7703,273 @@ curl -O "${API_URL}/api/v1/agents/download/1.4.2/linux/amd64"`}
                     cannot be undone.
                   </p>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <hr className='doc-divider' />
+
+          {/* MCP */}
+          <section id='mcp' className='doc-section'>
+            <h2>
+              MCP Server
+              <ShareAnchor />
+            </h2>
+            <p>
+              <code>@middle-monitor/mcp</code> is a{' '}
+              <a
+                href='https://modelcontextprotocol.io'
+                target='_blank'
+                rel='noopener noreferrer'>
+                Model Context Protocol
+              </a>{' '}
+              server: it gives a coding agent — Claude Code, Cursor, or any MCP
+              client — read access to the same telemetry your dashboard shows.
+              The agent that wrote the code can then read what the code did in
+              production, instead of asking you to paste logs into a chat
+              window.
+            </p>
+
+            <div id='mcp-setup' className='doc-subsection'>
+              <h3>
+                Setup
+                <ShareAnchor />
+              </h3>
+              <p>
+                Create an organization API key in{' '}
+                <strong>Settings → API Keys</strong>, then register the server
+                with your client. It speaks stdio and is fetched on demand by{' '}
+                <code>npx</code>, so there is nothing to install and nothing to
+                keep up to date.
+              </p>
+              <p>
+                Source code:{' '}
+                <a
+                  href={`${GITHUB_ORG}/middle-monitor/tree/main/sdks/mcp`}
+                  target='_blank'
+                  rel='noopener noreferrer'>
+                  middle-monitor/middle-monitor, under sdks/mcp
+                </a>
+              </p>
+              <div className='doc-code-block'>
+                <div className='doc-code-header'>Claude Code</div>
+                <CodeBlock
+                  language='bash'
+                  code={`claude mcp add middle-monitor \\
+  --env MM_API_KEY=mm_your_key \\
+  --env MM_ORG_SLUG=your-org \\
+  -- npx -y @middle-monitor/mcp`}
+                />
+              </div>
+              <div className='doc-code-block'>
+                <div className='doc-code-header'>
+                  Any client that reads mcp.json
+                </div>
+                <CodeBlock
+                  language='json'
+                  code={`{
+  "mcpServers": {
+    "middle-monitor": {
+      "command": "npx",
+      "args": ["-y", "@middle-monitor/mcp"],
+      "env": {
+        "MM_API_KEY": "mm_your_key",
+        "MM_ORG_SLUG": "your-org"
+      }
+    }
+  }
+}`}
+                />
+              </div>
+              <table className='doc-api-table' style={{ marginBottom: '2rem' }}>
+                <thead>
+                  <tr>
+                    <th>Variable</th>
+                    <th>Required</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <code>MM_API_KEY</code>
+                    </td>
+                    <td>yes</td>
+                    <td>
+                      Organization API key (<code>mm_…</code>).
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>MM_ORG_SLUG</code>
+                    </td>
+                    <td>yes</td>
+                    <td>
+                      Your organization slug, visible in the dashboard URL.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>MM_BASE_URL</code>
+                    </td>
+                    <td>no</td>
+                    <td>
+                      API root. The package defaults to{' '}
+                      <code>https://api.middlemonitor.io</code>; a self-hosted
+                      instance points this at its own API.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className='doc-callout'>
+                The server issues <code>GET</code> requests only, plus the two
+                cached <code>explain</code> endpoints, and refuses any other
+                path before the request leaves the process. Note that an
+                organization API key itself carries write access to the API:
+                that restriction lives in the server, not in the key. Treat the
+                key as the write-scoped credential it is, and keep it out of
+                source control.
+              </div>
+            </div>
+
+            <div id='mcp-tools' className='doc-subsection'>
+              <h3>
+                Tools
+                <ShareAnchor />
+              </h3>
+              <p>
+                Nine tools, each one mapped to a REST endpoint documented above:
+              </p>
+              <table className='doc-api-table' style={{ marginBottom: '2rem' }}>
+                <thead>
+                  <tr>
+                    <th>Tool</th>
+                    <th>Main arguments</th>
+                    <th>Answers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <code>get_health</code>
+                    </td>
+                    <td>—</td>
+                    <td>Is anything wrong right now?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>list_incidents</code>
+                    </td>
+                    <td>
+                      <code>status</code>, <code>severity</code>,{' '}
+                      <code>service</code>, <code>since</code>,{' '}
+                      <code>until</code>
+                    </td>
+                    <td>What broke, when, and is it still broken?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>list_errors</code>
+                    </td>
+                    <td>
+                      <code>service</code>, <code>grouped</code>,{' '}
+                      <code>window</code>, <code>since</code>,{' '}
+                      <code>until</code>
+                    </td>
+                    <td>Which errors is the application throwing?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>get_error</code>
+                    </td>
+                    <td>
+                      <code>id</code>
+                    </td>
+                    <td>This error, and what the host was doing when it fired.</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>search_logs</code>
+                    </td>
+                    <td>
+                      <code>q</code>, <code>service</code>,{' '}
+                      <code>severity</code>, <code>start</code>,{' '}
+                      <code>end</code>
+                    </td>
+                    <td>What do the logs say, by service, severity or trace?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>search_traces</code>
+                    </td>
+                    <td>
+                      <code>q</code>, <code>service</code>, <code>start</code>,{' '}
+                      <code>end</code>
+                    </td>
+                    <td>Which requests are slow or failing, and where?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>list_metric_names</code>
+                    </td>
+                    <td>
+                      <code>prefix</code>, <code>start</code>, <code>end</code>
+                    </td>
+                    <td>Which metrics does this organization report?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>query_metrics</code>
+                    </td>
+                    <td>
+                      <code>metric</code>, <code>aggregation</code>,{' '}
+                      <code>group_by</code>, <code>step</code>,{' '}
+                      <code>host_id</code>
+                    </td>
+                    <td>How did a metric move over time?</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>explain_error</code>
+                    </td>
+                    <td>
+                      <code>id</code>, <code>force</code>
+                    </td>
+                    <td>Middle Monitor&apos;s own explanation of an error.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                Every timestamp argument accepts an RFC 3339 instant or an
+                offset from now — <code>-15m</code>, <code>-2h</code>,{' '}
+                <code>-7d</code> — so an agent can ask for the last two hours
+                without first working out what time it is.
+              </p>
+              <p>
+                <code>search_logs</code> and <code>search_traces</code> take the
+                same query syntax as the dashboard. Logs facet on{' '}
+                <code>service:</code>, <code>status:</code>,{' '}
+                <code>severity:</code>, <code>host:</code>,{' '}
+                <code>container:</code>, <code>pod:</code>,{' '}
+                <code>namespace:</code> and <code>unit:</code>; traces on{' '}
+                <code>service:</code>, <code>operation:</code>,{' '}
+                <code>host:</code>, <code>status:</code> and <code>kind:</code>.
+                Bare words match the message body, the trace id and the span id,
+                so <code>q=trace_id:abc123</code> pulls one request end to end.
+              </p>
+              <div className='doc-code-block'>
+                <div className='doc-code-header'>
+                  What this looks like in practice
+                </div>
+                <CodeBlock
+                  language='text'
+                  code={`You: why did checkout get slow after the 14:12 deploy?
+
+The agent calls get_health, sees checkout degraded, then
+query_metrics on the host CPU, search_traces for the slow
+spans and search_logs on the matching trace ids — and
+answers with the span and the log line, not a guess.`}
+                />
               </div>
             </div>
           </section>
