@@ -41,6 +41,9 @@ const described = {
     'Called by a zone collector, with its install token: records it and the commands it declares, and returns the command checks of its zone.',
   'POST /api/v1/collectors/results':
     'Called by a zone collector, with its install token, to post up to 2000 command check results. Queued for the worker; answers 202.',
+  'GET /api/v1/mcp': 'Always 405: the endpoint has no server-sent event stream.',
+  'POST /api/v1/mcp':
+    'Model Context Protocol endpoint (streamable HTTP, no session): the read tools of @middle-monitor/mcp for the organization of the API key.',
   'GET /api/v1/schemas/webhook-payload.json': 'JSON Schema of the structured webhook payload.',
   'GET /api/v1/organizations/{org_slug}/hosts/{id}/ingest-cost':
     "A host's metric points per minute over the last 10 minutes, per scrape target (series, interval, histogram bucket share, heaviest metrics), with the organization's points-per-minute limit.",

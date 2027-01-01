@@ -1,12 +1,10 @@
 {
   "mcpServers": {
     "middle-monitor": {
-      "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"],
-      "env": {
-        "MM_API_KEY": "${user_config.api_key}",
-        "MM_ORG_SLUG": "${user_config.org_slug}",
-        "MM_BASE_URL": "${user_config.base_url}"
+      "type": "http",
+      "url": "https://api.middlemonitor.io/api/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer ${user_config.api_key}"
       }
     }
   }

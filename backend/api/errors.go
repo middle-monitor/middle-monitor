@@ -281,3 +281,33 @@ var (
 	ErrGitHubLoginDisabled  = errors.New("github sign-in is not configured")
 	ErrGitHubHandoffInvalid = errors.New("sign-in link expired, try again")
 )
+
+// Answers of the MCP endpoint, read by an agent.
+var (
+	ErrMCPCallFailed        = errors.New("the api call behind this tool failed")
+	ErrMCPMessageInvalid    = errors.New("not a json-rpc 2.0 message")
+	ErrMCPMethodUnknown     = errors.New("method not found")
+	ErrMCPStreamUnsupported = errors.New("no event stream here, use POST")
+	ErrMCPToolUnknown       = errors.New("unknown tool")
+)
+
+// MCPArgumentError reports a tool argument the published schema refuses.
+type MCPArgumentError struct {
+	Name string
+	Want string
+}
+
+func (e *MCPArgumentError) Error() string {
+	return fmt.Sprintf("argument %s must be %s", e.Name, e.Want)
+}
+
+// MCPCallError carries the REST answer behind a failed tool call.
+type MCPCallError struct {
+	Path       string
+	StatusCode int
+	Body       string
+}
+
+func (e *MCPCallError) Error() string {
+	return fmt.Sprintf("api %s: %d %.200s", e.Path, e.StatusCode, e.Body)
+}
