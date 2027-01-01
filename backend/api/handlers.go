@@ -49,11 +49,13 @@ func resolveIngestOrg(db *sql.DB, token string) (int64, bool) {
 func handleSubmitError(db *sql.DB, opensearch *services.OpenSearchService) http.HandlerFunc {
 	errorService := services.NewErrorService(db)
 	return func(w http.ResponseWriter, r *http.Request) {
-		// Resolve org from a service token or an org API key ("mm_..."). If the
-		// token resolves to neither, we still accept and fall back to org 1.
-		orgIDFromToken, _ := resolveIngestOrg(db, r.Header.Get("Authorization"))
+		orgID, ok := resolveIngestOrg(db, r.Header.Get("Authorization"))
+		if !ok {
+			respondError(w, http.StatusUnauthorized, ErrTokenInvalid)
+			return
+		}
 
-		// Cap the request body: this endpoint is public (no auth) and a single
+		// Cap the request body: this endpoint is internet-facing and a single
 		// oversized payload shouldn't be able to exhaust memory. 1 MiB is far
 		// above any legitimate error payload (SDKs cap http_body at ~2 KB).
 		r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
@@ -69,9 +71,8 @@ func handleSubmitError(db *sql.DB, opensearch *services.OpenSearchService) http.
 			return
 		}
 
-		if orgIDFromToken != 0 {
-			appErr.OrganizationID = orgIDFromToken
-		}
+		// The token decides the organization, never the body.
+		appErr.OrganizationID = orgID
 
 		// Log HTTP info for debugging
 		if appErr.HTTPURL != nil {
@@ -463,6 +464,12 @@ func handleGetServiceResultCorrelation(db *sql.DB) http.HandlerFunc {
 func handleSubmitMetrics(db *sql.DB) http.HandlerFunc {
 	metricService := services.NewMetricService(db)
 	return func(w http.ResponseWriter, r *http.Request) {
+		orgID, ok := resolveIngestOrg(db, r.Header.Get("Authorization"))
+		if !ok {
+			respondError(w, http.StatusUnauthorized, ErrTokenInvalid)
+			return
+		}
+
 		var metric models.SystemMetric
 		if err := json.NewDecoder(r.Body).Decode(&metric); err != nil {
 			respondError(w, http.StatusBadRequest, ErrRequestBodyInvalid)
@@ -473,6 +480,8 @@ func handleSubmitMetrics(db *sql.DB) http.HandlerFunc {
 			respondError(w, http.StatusBadRequest, ErrServiceFieldMissing)
 			return
 		}
+
+		metric.OrganizationID = orgID
 
 		result, err := metricService.CreateMetric(metric)
 		if err != nil {

@@ -85,6 +85,29 @@ func orgRequest(method, target, body string, vars map[string]string) *http.Reque
 	return r
 }
 
+// expectTokenOrg makes the next ingest token lookup resolve to orgID.
+func expectTokenOrg(mock sqlmock.Sqlmock, orgID int64) {
+	mock.ExpectQuery("SELECT organization_id FROM services").
+		WillReturnRows(sqlmock.NewRows([]string{"organization_id"}).AddRow(orgID))
+}
+
+// tokenRequest builds an ingest request carrying a service token.
+func tokenRequest(target, body string) *http.Request {
+	r := httptest.NewRequest("POST", target, strings.NewReader(body))
+	r.Header.Set("Authorization", "Bearer svc-token")
+	return r
+}
+
+// anyArgsAfterOrg matches an insert of n columns whose first one is orgID.
+func anyArgsAfterOrg(orgID int64, n int) []driver.Value {
+	args := make([]driver.Value, n)
+	args[0] = orgID
+	for i := 1; i < n; i++ {
+		args[i] = sqlmock.AnyArg()
+	}
+	return args
+}
+
 // A host scope that matches nothing must return nothing: silently widening to
 // the whole org would show another host's metrics under a host filter.
 func TestSeriesHostScopeNeverWidensToTheWholeOrg(t *testing.T) {
