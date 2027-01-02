@@ -24,6 +24,7 @@ ENV VITE_SELF_HOSTED=$VITE_SELF_HOSTED
 RUN npm run build
 
 FROM nginx:alpine
+RUN apk --no-cache upgrade
 # Rendered by the image entrypoint (envsubst) so the CSP can allow ANALYTICS_ORIGIN.
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 ENV ANALYTICS_ORIGIN=

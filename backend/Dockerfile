@@ -46,7 +46,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o payments ./cmd/p
 
 # Stage 4: Final payments image
 FROM alpine:3.24 AS payments
-RUN apk --no-cache add ca-certificates
+RUN apk --no-cache upgrade && apk --no-cache add ca-certificates
 WORKDIR /app
 COPY --from=payments-builder /app/payments .
 EXPOSE 8081
@@ -54,7 +54,7 @@ CMD ["./payments"]
 
 # Stage 5: Final api image
 FROM alpine:3.24 AS api
-RUN apk --no-cache add ca-certificates tzdata
+RUN apk --no-cache upgrade && apk --no-cache add ca-certificates tzdata
 WORKDIR /app
 COPY --from=backend-builder /app/api .
 COPY --from=agent-builder /agent/dist ./agent/dist/
@@ -67,7 +67,7 @@ CMD ["./api"]
 
 # Stage 6: Final receiver image
 FROM alpine:3.24 AS receiver
-RUN apk --no-cache add ca-certificates
+RUN apk --no-cache upgrade && apk --no-cache add ca-certificates
 WORKDIR /app
 COPY --from=backend-builder /app/receiver .
 COPY --from=agent-builder /agent/dist ./agent/dist/
@@ -80,7 +80,7 @@ CMD ["./receiver"]
 
 # Stage 7: Final worker image
 FROM alpine:3.24 AS worker
-RUN apk --no-cache add ca-certificates
+RUN apk --no-cache upgrade && apk --no-cache add ca-certificates
 WORKDIR /app
 COPY --from=backend-builder /app/worker .
 CMD ["./worker"]
