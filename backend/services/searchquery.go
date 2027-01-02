@@ -48,6 +48,7 @@ func newQuerySpec(aliases map[string]string, indexFields, fields []string) *quer
 func (s *querySpec) normalize(q string) string {
 	segments := strings.Split(q, `"`)
 	for i := 0; i < len(segments); i += 2 { // even indexes are outside quotes
+		segments[i] = slashEscaper.Replace(segments[i])
 		segments[i] = s.spaceRe.ReplaceAllString(segments[i], "$1:")
 		segments[i] = s.aliasRe.ReplaceAllStringFunc(segments[i], func(m string) string {
 			return s.aliases[strings.TrimSuffix(m, ":")] + ":"
@@ -57,13 +58,23 @@ func (s *querySpec) normalize(q string) string {
 	return strings.Join(segments, `"`)
 }
 
+// Lucene reads a bare slash as the start of a regular expression, so a path
+// such as /checkout is a syntax error, or a pattern when it holds two slashes.
+var slashEscaper = strings.NewReplacer(`\/`, `\/`, `/`, `\/`)
+
 // Levels are indexed as keywords, in upper case by the SDKs, while people and
 // agents type status:error.
 var levelRe = regexp.MustCompile(`\b(?:severity_text|status_code):[A-Za-z_]+\*?`)
 
+const otlpStatusPrefix = "STATUS_CODE_"
+
 func anyCaseLevel(facet string) string {
 	field, level, _ := strings.Cut(facet, ":")
 	levels := levelSpellings(level)
+	// The receiver stores span statuses under their OTLP name.
+	if field == "status_code" && !strings.HasPrefix(strings.ToUpper(level), otlpStatusPrefix) {
+		levels = append(levels, otlpStatusPrefix+strings.ToUpper(level))
+	}
 	if len(levels) == 1 {
 		return facet
 	}

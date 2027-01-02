@@ -15,8 +15,9 @@ func TestNormalizeTraceQueryRewritesDatadogAliases(t *testing.T) {
 	}{
 		{"service alias", "service:catalog-service", "service_name:catalog-service"},
 		{"operation alias", "operation:GET", "operation_name:GET"},
-		{"status alias", "status:ERROR", "status_code:ERROR"},
-		{"status typed in lower case", "status:error", "status_code:(error OR ERROR)"},
+		{"status alias", "status:ERROR", "status_code:(ERROR OR STATUS_CODE_ERROR)"},
+		{"status typed in lower case", "status:error", "status_code:(error OR ERROR OR STATUS_CODE_ERROR)"},
+		{"status under its stored name", "status:STATUS_CODE_ERROR", "status_code:STATUS_CODE_ERROR"},
 		{"kind alias", "kind:SPAN_KIND_SERVER", "span_kind:SPAN_KIND_SERVER"},
 		{"host alias", "host:web-01", "hostname:web-01"},
 		{"real field names pass through", "span_id:abc parent_span_id:def", "span_id:abc parent_span_id:def"},
@@ -80,7 +81,7 @@ func TestBuildTraceQueryClauseShape(t *testing.T) {
 	if qs["lenient"] != true {
 		t.Errorf("lenient = %v, want true", qs["lenient"])
 	}
-	if qs["query"] != "status_code:ERROR checkout" {
-		t.Errorf("query = %v, want status_code:ERROR checkout", qs["query"])
+	if qs["query"] != "status_code:(ERROR OR STATUS_CODE_ERROR) checkout" {
+		t.Errorf("query = %v, want status_code:(ERROR OR STATUS_CODE_ERROR) checkout", qs["query"])
 	}
 }
