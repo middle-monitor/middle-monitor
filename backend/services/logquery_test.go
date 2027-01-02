@@ -18,6 +18,10 @@ func TestNormalizeLogQueryRewritesDatadogAliases(t *testing.T) {
 		{"level typed in lower case", "status:error -severity:info", "severity_text:(error OR ERROR) -severity_text:(info OR INFO)"},
 		{"lower case level in a quoted phrase", `"status:error"`, `"status:error"`},
 		{"host alias", "host:web-01", "hostname:web-01"},
+		// Lucene takes a bare slash for a regular expression and refuses the query.
+		{"path", "service:web /api/orders", `service_name:web \/api\/orders`},
+		{"slash already escaped", `\/checkout`, `\/checkout`},
+		{"path in a quoted phrase", `"POST /checkout"`, `"POST /checkout"`},
 		{"real field names pass through", "service_name:x severity_text:Y hostname:z", "service_name:x severity_text:Y hostname:z"},
 		{"alias inside operators and parens", "-service:web (status:ERROR OR status:WARN)", "-service_name:web (severity_text:ERROR OR severity_text:WARN)"},
 		{"lucene operators untouched", "a && service:b || NOT c", "a && service_name:b || NOT c"},
