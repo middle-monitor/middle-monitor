@@ -719,7 +719,7 @@ function ErrorsView() {
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table className='table'>
+              <table className='table error-apps-table'>
                 <thead>
                   <tr>
                     <th>{t('errors_view.table.status')}</th>

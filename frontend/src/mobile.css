@@ -1,0 +1,379 @@
+/* Phone layout of the dashboard. Everything stays inside this media query, so
+   the desktop never sees it. Rules start with .app to outrank the view
+   stylesheets, which lazy routes load after this file. */
+@media (max-width: 767px) {
+  /* ── Shell ── */
+  .app .main-content::before {
+    content: 'Middle Monitor';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 98;
+    display: flex;
+    align-items: center;
+    height: 3.25rem;
+    padding-left: 3.5rem;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-primary);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .app .content-wrapper {
+    padding-top: 4rem;
+  }
+
+  .app .sidebar-mobile-toggle {
+    top: 0.4375rem;
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .app .demo-banner {
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  /* iOS zooms the page when a focused field is under 16px. */
+  .app input,
+  .app select,
+  .app textarea {
+    font-size: 1rem;
+  }
+
+  /* ── Page headers: title, then the controls on their own line ── */
+  .app .page-header,
+  .app .view-header,
+  .app .incidents-header,
+  .app .alert-rules-header,
+  .app .metrics-explorer-header,
+  .app .traces-header,
+  .app .profiling-header,
+  .app .host-detail-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  /* These wrappers are laid out with inline styles. */
+  .app .page-header div {
+    flex-wrap: wrap;
+  }
+
+  .app .page-header > div,
+  .app .page-header > div > div,
+  .app .incidents-header > div,
+  .app .host-detail-header > div {
+    flex-shrink: 1 !important;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .app .refresh-control-status:not(.refresh-control-status-failed) {
+    display: none;
+  }
+
+  .app select.refresh-control-select {
+    font-size: 0.875rem;
+  }
+
+  .app .date-range-trigger,
+  .app .services-date-trigger {
+    white-space: nowrap;
+  }
+
+  .app .date-range-trigger svg {
+    flex-shrink: 0;
+  }
+
+  /* ── Status counters: one row instead of one screen ── */
+  .app .services-stats,
+  .app .hosts-stats,
+  .app .incidents-stats,
+  .app .metrics-stats-cards {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .app .services-stat-card,
+  .app .hosts-stat-card,
+  .app .incident-stat-card,
+  .app .metrics-stat-card {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: 0.625rem 0.25rem;
+    text-align: center;
+  }
+
+  .app .services-stat-icon,
+  .app .hosts-stat-icon,
+  .app .incident-stat-icon,
+  .app .metrics-stat-icon {
+    display: none;
+  }
+
+  .app .services-stat-content,
+  .app .hosts-stat-content {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app .services-stat-value,
+  .app .hosts-stat-value,
+  .app .incident-stat-value,
+  .app .metrics-stat-value {
+    font-size: 1.25rem;
+  }
+
+  .app .services-stat-label,
+  .app .hosts-stat-label,
+  .app .incident-stat-label,
+  .app .metrics-stat-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* The icons carried the status colour. */
+  .app .services-stat-healthy .services-stat-value,
+  .app .hosts-stat-healthy .hosts-stat-value {
+    color: var(--status-success);
+  }
+
+  .app .services-stat-failing .services-stat-value,
+  .app .hosts-stat-failing .hosts-stat-value {
+    color: var(--status-error);
+  }
+
+  .app .services-stat-warning .services-stat-value,
+  .app .hosts-stat-warning .hosts-stat-value {
+    color: var(--status-warning);
+  }
+
+  .app .overview-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+  }
+
+  .app .overview-stat-card {
+    padding: 0.75rem;
+  }
+
+  .app .overview-stat-header {
+    margin-bottom: 0.25rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+
+  .app .overview-stat-value {
+    font-size: 1.5rem;
+  }
+
+  /* ── Filters ── */
+  .app .services-filters {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(6rem, 1fr);
+    gap: 0.5rem;
+  }
+
+  .app .services-filters .services-search {
+    order: -1;
+    grid-column: 1 / -1;
+  }
+
+  .app .services-filters > button,
+  .app .services-type-filter {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.8125rem;
+  }
+
+  /* ── Services and hosts: tables become lists, the worst state first ── */
+  .app .services-table-wrapper,
+  .app .hosts-table-wrapper {
+    overflow: visible;
+  }
+
+  .app .services-table,
+  .app .hosts-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .app .services-table thead,
+  .app .hosts-table thead {
+    display: none;
+  }
+
+  .app .services-table tbody,
+  .app .hosts-table tbody {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app .services-row,
+  .app .hosts-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .app .services-row td,
+  .app .hosts-row td {
+    display: block;
+    flex-shrink: 0;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .app .services-row td:nth-child(2),
+  .app .hosts-row td:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app .services-row-failing,
+  .app .hosts-row-failing,
+  .app .hosts-row-critical {
+    order: -2;
+  }
+
+  .app .services-row-warning,
+  .app .hosts-row-warning {
+    order: -1;
+  }
+
+  /* Name and current value stay; host, type and sparkline are one tap away. */
+  .app .services-row td:nth-child(n + 3):not(:nth-last-child(2)) {
+    display: none;
+  }
+
+  /* Name and health stay. */
+  .app .hosts-row td:nth-child(n + 3):not(:nth-child(7)) {
+    display: none;
+  }
+
+  .app .services-host-url {
+    max-width: 100%;
+  }
+
+  .app .host-detail-meta {
+    flex-wrap: wrap;
+  }
+
+  /* ── Logs and traces: one card per entry ── */
+  .app .logs-table,
+  .app .logs-table tbody,
+  .app .traces-table,
+  .app .traces-table tbody {
+    display: block;
+  }
+
+  .app .logs-table thead,
+  .app .traces-table thead {
+    display: none;
+  }
+
+  .app .log-row,
+  .app .trace-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .app .log-row td,
+  .app .trace-row td {
+    padding: 0;
+    border: 0;
+  }
+
+  .app .log-row .log-body,
+  .app .trace-row .trace-operation {
+    order: 1;
+    flex: 1 0 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    white-space: normal;
+  }
+
+  .app .log-row .log-body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .app .trace-row td:nth-child(4) {
+    display: none;
+  }
+
+  .app .trace-row .trace-duration {
+    margin-left: auto;
+  }
+
+  .app .log-row .log-timestamp,
+  .app .trace-row .trace-timestamp {
+    font-size: 0.6875rem;
+  }
+
+  .app .log-detail-row,
+  .app .log-detail-row td,
+  .app .trace-detail-row,
+  .app .trace-detail-row td {
+    display: block;
+  }
+
+  /* ── Incidents, alert rules ── */
+  .app .incident-card {
+    padding: 0.875rem;
+  }
+
+  .app .alert-rules-view {
+    padding: 0;
+  }
+
+  /* ── Errors by application: status, name, count ── */
+  .app .error-apps-table th:nth-child(3),
+  .app .error-apps-table td:nth-child(3),
+  .app .error-apps-table th:nth-child(5),
+  .app .error-apps-table td:nth-child(5) {
+    display: none;
+  }
+
+  /* ── Tables that stay tables ── */
+  .app .table th,
+  .app .table td,
+  .app .profiling-table th,
+  .app .profiling-table td {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .app .profiling-table th:nth-child(3),
+  .app .profiling-table td:nth-child(3),
+  .app .profiling-table th:nth-child(4),
+  .app .profiling-table td:nth-child(4) {
+    display: none;
+  }
+}
