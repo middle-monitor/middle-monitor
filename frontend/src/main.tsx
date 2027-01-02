@@ -9,6 +9,7 @@ import { ServiceModalProvider } from './contexts/ServiceModalContext'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { queryClient } from './queryClient'
 import './index.css'
+import './mobile.css'
 import './i18n';
 
 // Self-monitoring: the dashboard is instrumented with the product's own public
